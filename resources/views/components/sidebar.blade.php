@@ -25,6 +25,18 @@
             ],
         ],
         [
+            'group' => 'Pembelajaran',
+            'items' => [
+                [
+                    'label' => 'Ruang Pembelajaran',
+                    'icon' => 'book-open',
+                    'url' => route('lms.rooms.index'),
+                    'active' => request()->routeIs('lms.*'),
+                    'badge' => null,
+                ],
+            ],
+        ],
+        [
             'group' => 'Administrasi & Keuangan',
             'items' => [
                 [
