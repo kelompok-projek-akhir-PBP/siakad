@@ -63,7 +63,7 @@ class MaterialController extends Controller
         $room = $learningMaterial->teaching_assignment()->with(['subject', 'classroom.major'])->first();
         abort_unless($this->access->canAccess($request->user(), $room), 403);
 
-        if ($request->user()->hasRole('student') && $learningMaterial->published_at === null) {
+        if ($this->access->isStudent($request->user()) && $learningMaterial->published_at === null) {
             abort(404);
         }
 

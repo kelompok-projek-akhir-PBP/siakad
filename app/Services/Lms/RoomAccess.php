@@ -12,10 +12,34 @@ use Illuminate\Database\Eloquent\Builder;
 
 class RoomAccess
 {
+    private array $teacherIds = [];
+    private array $studentIds = [];
+    public function teacherId(User $user): ?int
+    {
+        if (! array_key_exists($user->id, $this->teacherIds)) {
+            $id = Teacher::where('user_id', $user->id)->value('id');
+            $this->teacherIds[$user->id] = $id === null ? null : (int) $id;
+        }
+        return $this->teacherIds[$user->id];
+    }
+
+    public function studentId(User $user): ?int
+    {
+        if (! array_key_exists($user->id, $this->studentIds)) {
+            $id = Student::where('user_id', $user->id)->value('id');
+            $this->studentIds[$user->id] = $id === null ? null : (int) $id;
+        }
+        return $this->studentIds[$user->id];
+    }
+
+    public function isStudent(User $user): bool
+    {
+        return $this->studentId($user) !== null;
+    }
+
     public function query(User $user): Builder
     {
         $semester = Semester::where('is_active', true)->first();
-
         $query = TeachingAssignment::query()
             ->with(['subject', 'classroom.major', 'teacher']);
 
@@ -25,40 +49,30 @@ class RoomAccess
 
         $query->where('semester_id', $semester->id);
 
-        if ($user->hasRole('admin')) {
-            return $query;
+        if ($teacherId = $this->teacherId($user)) {
+            return $query->where('teacher_id', $teacherId);
         }
 
-        if ($user->hasRole('teacher')) {
-            $teacherId = Teacher::where('user_id', $user->id)->value('id');
-            return $query->where('teacher_id', $teacherId ?? 0);
-        }
-
-        if ($user->hasRole('student')) {
-            $studentId = Student::where('user_id', $user->id)->value('id');
-            $classroomId = ClassEnrollment::where('student_id', $studentId ?? 0)
+        if ($studentId = $this->studentId($user)) {
+            $classroomId = ClassEnrollment::where('student_id', $studentId)
                 ->where('academic_year_id', $semester->academic_year_id)
                 ->value('classroom_id');
+
             return $query->where('classroom_id', $classroomId ?? 0);
         }
-
-        return $query->whereRaw('1 = 0');
-    }
-
-    public function canManage(User $user, TeachingAssignment $room): bool
-    {
-        if (! $user->hasRole('teacher')) {
-            return false;
-        }
-
-        $teacherId = Teacher::where('user_id', $user->id)->value('id');
-        return $teacherId !== null
-            && (int) $room->teacher_id === (int) $teacherId
-            && (bool) $room->semester()->value('is_active');
+        return $query;
     }
 
     public function canAccess(User $user, TeachingAssignment $room): bool
     {
         return $this->query($user)->whereKey($room->id)->exists();
+    }
+
+    public function canManage(User $user, TeachingAssignment $room): bool
+    {
+        $teacherId = $this->teacherId($user);
+        return $teacherId !== null
+            && (int) $room->teacher_id === $teacherId
+            && (bool) $room->semester()->value('is_active');
     }
 }

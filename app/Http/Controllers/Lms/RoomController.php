@@ -24,13 +24,10 @@ class RoomController extends Controller
     public function show(Request $request, TeachingAssignment $teachingAssignment)
     {
         $user = $request->user();
-
         abort_unless($this->access->canAccess($user, $teachingAssignment), 403);
-
         $teachingAssignment->load(['subject', 'classroom.major', 'teacher']);
-
         $materials = LearningMaterial::where('teaching_assignment_id', $teachingAssignment->id)
-            ->when($user->hasRole('student'), fn ($q) => $q->whereNotNull('published_at'))
+            ->when($this->access->isStudent($user), fn ($q) => $q->whereNotNull('published_at'))
             ->withCount('attachments')
             ->latest()
             ->get();
