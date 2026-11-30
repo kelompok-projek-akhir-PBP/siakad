@@ -49,6 +49,15 @@
                 </dl>
             </x-ui.card>
 
+            @if ($canManage)
+                <x-ui.card title="Rekap">
+                    <p class="text-sm text-gray-600 mb-4">Lihat siapa yang sudah mengumpulkan beserta nilainya.</p>
+                    <x-ui.button :href="route('lms.tasks.submissions', $task)" class="w-full">
+                        Lihat Rekap Nilai
+                    </x-ui.button>
+                </x-ui.card>
+            @endif
+
             @if ($isStudent)
                 <x-ui.card title="Pengerjaan">
                     @if ($submission)
