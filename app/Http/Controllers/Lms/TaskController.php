@@ -7,6 +7,7 @@ use App\Http\Requests\Lms\StoreTaskRequest;
 use App\Models\LmsTask;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
+use App\Models\LmsTaskSubmission;
 use App\Services\Lms\RoomAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,15 +64,23 @@ class TaskController extends Controller
     {
         $room = $lmsTask->teaching_assignment()->with(['subject', 'classroom.major'])->first();
         abort_unless($this->access->canAccess($request->user(), $room), 403);
-        if ($this->access->isStudent($request->user()) && $lmsTask->published_at === null) {
+        $studentId = $this->access->studentId($request->user());
+
+        if ($studentId !== null && $lmsTask->published_at === null) {
             abort(404);
         }
+
+        $submission = $studentId
+            ? LmsTaskSubmission::where('lms_task_id', $lmsTask->id)->where('student_id', $studentId)->first()
+            : null;
 
         $lmsTask->loadCount('questions');
         return view('pages.lms.tasks.show', [
             'task' => $lmsTask,
             'room' => $room,
             'canManage' => $this->access->canManage($request->user(), $room),
+            'isStudent' => $studentId !== null,
+            'submission' => $submission,
         ]);
     }
 }

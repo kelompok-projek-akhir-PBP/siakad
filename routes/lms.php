@@ -3,6 +3,7 @@
 use App\Http\Controllers\Lms\MaterialController;
 use App\Http\Controllers\Lms\RoomController;
 use App\Http\Controllers\Lms\TaskController;
+use App\Http\Controllers\Lms\TaskAttemptController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
@@ -16,4 +17,7 @@ Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
     Route::get('/rooms/{teachingAssignment}/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
     Route::post('/rooms/{teachingAssignment}/tasks', [TaskController::class, 'store'])->name('tasks.store');
     Route::get('/tasks/{lmsTask}', [TaskController::class, 'show'])->name('tasks.show');
+
+    Route::get('/tasks/{lmsTask}/work', [TaskAttemptController::class, 'show'])->name('tasks.work');
+    Route::post('/tasks/{lmsTask}/submit', [TaskAttemptController::class, 'submit'])->name('tasks.submit');
 });
