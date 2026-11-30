@@ -7,6 +7,7 @@ use App\Models\TeachingAssignment;
 use App\Services\Lms\RoomAccess;
 use App\Models\LearningMaterial;
 use Illuminate\Http\Request;
+use App\Models\LmsTask;
 
 class RoomController extends Controller
 {
@@ -26,15 +27,25 @@ class RoomController extends Controller
         $user = $request->user();
         abort_unless($this->access->canAccess($user, $teachingAssignment), 403);
         $teachingAssignment->load(['subject', 'classroom.major', 'teacher']);
+
+        $isStudent = $this->access->isStudent($user);
+
         $materials = LearningMaterial::where('teaching_assignment_id', $teachingAssignment->id)
-            ->when($this->access->isStudent($user), fn ($q) => $q->whereNotNull('published_at'))
+            ->when($isStudent, fn ($q) => $q->whereNotNull('published_at'))
             ->withCount('attachments')
+            ->latest()
+            ->get();
+
+        $tasks = LmsTask::where('teaching_assignment_id', $teachingAssignment->id)
+            ->when($isStudent, fn ($q) => $q->whereNotNull('published_at'))
+            ->withCount('questions')
             ->latest()
             ->get();
 
         return view('pages.lms.rooms.show', [
             'room' => $teachingAssignment,
             'materials' => $materials,
+            'tasks' => $tasks,
             'canManage' => $this->access->canManage($user, $teachingAssignment),
         ]);
     }
