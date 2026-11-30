@@ -14,6 +14,7 @@
             <div class="mb-4">
                 <x-ui.button :href="route('lms.materials.create', $room)">Tambah Materi</x-ui.button>
             </div>
+            <x-ui.button variant="outline" :href="route('lms.tasks.create', $room)">Tambah Tugas</x-ui.button>
         @endif
 
         @forelse ($materials as $material)
