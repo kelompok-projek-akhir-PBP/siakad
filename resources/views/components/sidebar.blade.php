@@ -1,4 +1,6 @@
 @php
+    $onLms = request()->routeIs('lms.*');
+    $isTeacherUser = auth()->check() && app(\App\Services\Lms\RoomAccess::class)->teacherId(auth()->user()) !== null;
     $menuGroups = [
         [
             'group' => 'Utama',
@@ -28,11 +30,20 @@
             'group' => 'Pembelajaran',
             'items' => [
                 [
-                    'label' => 'Ruang Pembelajaran',
-                    'icon' => 'book-open',
-                    'url' => route('lms.rooms.index'),
-                    'active' => request()->routeIs('lms.*'),
+                    'label' => 'Ruang Mengajar',
+                    'icon' => 'graduation-cap',
+                    'url' => route('lms.teaching.index'),
+                    'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser),
                     'badge' => null,
+                    'can' => 'lms.mengajar',
+                ],
+                [
+                    'label' => 'Ruang Belajar',
+                    'icon' => 'book-open',
+                    'url' => route('lms.learning.index'),
+                    'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser),
+                    'badge' => null,
+                    'can' => 'lms.belajar',
                 ],
             ],
         ],
@@ -62,21 +73,32 @@
         ],
     ];
 
+    $currentUser = auth()->user();
+    $menuGroups = collect($menuGroups)
+        ->map(function ($group) use ($currentUser) {
+            $group['items'] = array_values(array_filter(
+                $group['items'],
+                fn ($item) => empty($item['can']) || $currentUser?->can($item['can'])
+            ));
+
+            return $group;
+        })
+        ->filter(fn ($group) => ! empty($group['items']))
+        ->values()
+        ->all();
+
     $userName = auth()->user()->name ?? 'Administrator';
     $userRole = auth()->user()->role ?? (auth()->user()->email ?? 'Akademik');
     $userInitials = strtoupper(substr($userName, 0, 2));
 @endphp
 
-<!-- Mobile Backdrop Overlay -->
 <div id="sidebar-backdrop"
      onclick="window.closeMobileSidebar()"
      class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
 
-<!-- Sidebar Container -->
 <aside id="main-sidebar"
        {{ $attributes->merge(['class' => 'w-64 bg-white dark:bg-gray-900 border-r border-gray-200/80 dark:border-gray-800 flex flex-col h-screen shrink-0 font-sans select-none shadow-xs transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
 
-    <!-- Header / Brand Logo -->
     <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
         <a href="{{ url('/') }}" class="flex items-center gap-3 group min-w-0" title="SIAKAD Portal Akademik">
             <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xs group-hover:bg-primary/90 transition-colors duration-200 shrink-0">
@@ -92,7 +114,6 @@
             </div>
         </a>
 
-        <!-- Tombol Tutup Khusus Layar Mobile -->
         <button type="button"
                 onclick="window.closeMobileSidebar()"
                 title="Tutup Menu"
@@ -101,20 +122,16 @@
         </button>
     </div>
 
-    <!-- Navigation Menu List (Looping dari $menuGroups) -->
     <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 bg-white dark:bg-gray-900 transition-colors">
         @foreach ($menuGroups as $group)
             <div>
-                <!-- Group Header Title (Expanded) -->
                 @if (!empty($group['group']))
                     <p class="sidebar-text px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-gray-400 dark:text-gray-500">
                         {{ $group['group'] }}
                     </p>
-                    <!-- Divider saat sidebar dalam posisi collapsed -->
                     <div class="sidebar-divider hidden my-2 mx-1 border-t border-gray-100 dark:border-gray-800"></div>
                 @endif
 
-                <!-- Menu Items -->
                 <ul class="space-y-1">
                     @foreach ($group['items'] as $item)
                         @php
@@ -135,7 +152,6 @@
                                     <span class="sidebar-text truncate">{{ $item['label'] }}</span>
                                 </div>
 
-                                <!-- Optional Badge -->
                                 @if (!empty($item['badge']))
                                     @php
                                         $badgeVariant = $item['badge_variant'] ?? 'primary';
@@ -153,7 +169,6 @@
                                 @endif
                             </a>
 
-                            <!-- Optional Submenu Children -->
                             @if ($hasChildren)
                                 <ul class="sidebar-text mt-1 ml-6 pl-2.5 border-l border-gray-100 dark:border-gray-800 space-y-1">
                                     @foreach ($item['children'] as $child)
@@ -179,7 +194,6 @@
         @endforeach
     </div>
 
-    <!-- Footer / User Profile & Logout -->
     <div class="p-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
         <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 shadow-2xs">
             <div class="flex items-center gap-2.5 min-w-0" title="{{ $userName }} ({{ $userRole }})">
@@ -208,7 +222,6 @@
     </div>
 </aside>
 
-<!-- JavaScript Pengatur Collapse/Expand & Responsif Mobile -->
 <script>
     (function () {
         const sidebar = document.getElementById('main-sidebar');
@@ -216,7 +229,6 @@
         const header = document.getElementById('sidebar-header');
         const profileCard = document.getElementById('sidebar-profile-card');
 
-        // Fungsi apply status collapsed / expanded pada desktop
         function setSidebarCollapsedState(isCollapsed) {
             if (!sidebar) return;
 
@@ -225,16 +237,13 @@
                 sidebar.classList.add('w-20');
                 sidebar.setAttribute('data-collapsed', 'true');
 
-                // Sembunyikan elemen teks
                 sidebar.querySelectorAll('.sidebar-text').forEach(el => el.classList.add('hidden'));
 
-                // Posisikan icon di tengah
                 sidebar.querySelectorAll('.sidebar-nav-item').forEach(el => {
                     el.classList.add('justify-center', 'px-0');
                     el.classList.remove('justify-between', 'px-3');
                 });
 
-                // Munculkan garis pemisah kategori
                 sidebar.querySelectorAll('.sidebar-divider').forEach(el => el.classList.remove('hidden'));
 
                 if (header) {
@@ -253,16 +262,13 @@
                 sidebar.classList.add('w-64');
                 sidebar.setAttribute('data-collapsed', 'false');
 
-                // Tampilkan elemen teks
                 sidebar.querySelectorAll('.sidebar-text').forEach(el => el.classList.remove('hidden'));
 
-                // Kembalikan posisi item ke layout normal
                 sidebar.querySelectorAll('.sidebar-nav-item').forEach(el => {
                     el.classList.remove('justify-center', 'px-0');
                     el.classList.add('justify-between', 'px-3');
                 });
 
-                // Sembunyikan garis pemisah kategori
                 sidebar.querySelectorAll('.sidebar-divider').forEach(el => el.classList.add('hidden'));
 
                 if (header) {
@@ -279,10 +285,8 @@
             }
         }
 
-        // Global toggle function
         window.toggleSidebar = function () {
             if (window.innerWidth < 768) {
-                // Di layar mobile: buka/tutup drawer
                 const isOpen = !sidebar.classList.contains('-translate-x-full');
                 if (isOpen) {
                     window.closeMobileSidebar();
@@ -290,7 +294,6 @@
                     window.openMobileSidebar();
                 }
             } else {
-                // Di layar desktop: collapse / expand
                 const isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
                 setSidebarCollapsedState(!isCollapsed);
             }
@@ -308,7 +311,6 @@
             if (backdrop) backdrop.classList.add('hidden');
         };
 
-        // Inisialisasi awal saat halaman dibuka
         const storedCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
         if (window.innerWidth >= 768 && storedCollapsed) {
             setSidebarCollapsedState(true);

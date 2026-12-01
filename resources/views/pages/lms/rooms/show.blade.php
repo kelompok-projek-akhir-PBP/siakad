@@ -2,7 +2,8 @@
 
 <x-layout.main :title="$room->subject->name">
     <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <a href="{{ $backUrl }}" class="text-xs text-primary hover:underline">← Kembali ke daftar ruang</a>
+        <h1 class="text-xl font-semibold mt2 text-gray-900 dark:text-white">
             {{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }}
         </h1>
         <p class="text-sm text-gray-500 mt-1">Pengampu: {{ $room->teacher->name }}</p>
