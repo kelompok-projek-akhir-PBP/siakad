@@ -23,13 +23,13 @@ class TaskAttemptController extends Controller
     public function show(Request $request, LmsTask $lmsTask)
     {
         [$room, $studentId] = $this->context($request, $lmsTask);
+        abort_if($lmsTask->published_at === null, 404);
 
         if ($this->hasSubmitted($lmsTask, $studentId) || $lmsTask->due_at->isPast()) {
             return redirect()->route('lms.tasks.show', $lmsTask);
         }
 
         $seed = $this->shuffler->seed($lmsTask, $studentId);
-
         $questions = $this->shuffler
             ->shuffle($lmsTask->questions()->with('options')->get(), $seed)
             ->map(function ($question) use ($lmsTask, $studentId) {
@@ -43,34 +43,43 @@ class TaskAttemptController extends Controller
             'task' => $lmsTask,
             'room' => $room->load(['subject', 'classroom.major']),
             'questions' => $questions,
+            'version' => $this->grader->version($lmsTask),
         ]);
     }
 
     public function submit(Request $request, LmsTask $lmsTask)
     {
-        [, $studentId] = $this->context($request, $lmsTask);
+        [$room, $studentId] = $this->context($request, $lmsTask);
 
         $request->validate([
+            'version' => ['required', 'string'],
             'answers' => ['nullable', 'array'],
             'answers.*' => ['nullable', 'integer'],
         ]);
 
+        if ($lmsTask->published_at === null) {
+            toastr()->error('Tugas ini sedang disembunyikan oleh guru, jawabanmu tidak dapat dikumpulkan.');
+            return redirect()->route('lms.rooms.show', $room);
+        }
+
         if ($lmsTask->due_at->isPast()) {
             toastr()->error('Tenggat sudah lewat, tugas tidak dapat dikumpulkan.');
-
             return redirect()->route('lms.tasks.show', $lmsTask);
+        }
+
+        if ($request->input('version') !== $this->grader->version($lmsTask)) {
+            toastr()->error('Soal tugas ini diperbarui oleh guru. Silakan kerjakan ulang dari awal.');
+            return redirect()->route('lms.tasks.work', $lmsTask);
         }
 
         try {
             $submission = $this->grader->grade($lmsTask, $studentId, $request->input('answers', []));
         } catch (UniqueConstraintViolationException) {
             toastr()->warning('Kamu sudah mengumpulkan tugas ini.');
-
             return redirect()->route('lms.tasks.show', $lmsTask);
         }
 
         toastr()->success('Tugas berhasil dikumpulkan. Nilaimu: '.(float) $submission->score);
-
         return redirect()->route('lms.tasks.show', $lmsTask);
     }
 
@@ -78,11 +87,8 @@ class TaskAttemptController extends Controller
     {
         $room = $task->teaching_assignment()->first();
         abort_unless($this->access->canAccess($request->user(), $room), 403);
-
         $studentId = $this->access->studentId($request->user());
         abort_if($studentId === null, 403);
-        abort_if($task->published_at === null, 404);
-
         return [$room, $studentId];
     }
 

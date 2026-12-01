@@ -12,6 +12,7 @@
 
     <form id="task-form" action="{{ route('lms.tasks.submit', $task) }}" method="POST" class="space-y-4">
         @csrf
+        <input type="hidden" name="version" value="{{ $version }}">
 
         @foreach ($questions as $i => $question)
             <x-ui.card>

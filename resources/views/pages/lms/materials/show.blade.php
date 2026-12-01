@@ -13,6 +13,34 @@
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
+    @if ($canManage)
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+            @if ($material->published_at === null)
+                <form action="{{ route('lms.materials.publish', $material) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <x-ui.button type="submit" variant="success">Terbitkan</x-ui.button>
+                </form>
+            @else
+                <form action="{{ route('lms.materials.unpublish', $material) }}" method="POST"
+                    onsubmit="return confirm('Sembunyikan materi ini? Siswa tidak dapat melihatnya sampai diterbitkan kembali.')">
+                    @csrf
+                    @method('PATCH')
+                    <x-ui.button type="submit" variant="outline-secondary">Sembunyikan (Simpan ke Draf)</x-ui.button>
+                </form>
+            @endif
+
+            <x-ui.button variant="outline" :href="route('lms.materials.edit', $material)">Edit</x-ui.button>
+
+            <form action="{{ route('lms.materials.destroy', $material) }}" method="POST"
+                onsubmit="return confirm('Hapus materi ini beserta lampirannya? Tindakan ini tidak dapat dibatalkan.')">
+                @csrf
+                @method('DELETE')
+                <x-ui.button type="submit" variant="danger">Hapus</x-ui.button>
+            </form>
+        </div>
+    @endif
+
     <x-ui.card>
         @if ($material->body)
             <div class="text-sm text-gray-700 leading-relaxed mb-4">{!! nl2br(e($material->body)) !!}</div>

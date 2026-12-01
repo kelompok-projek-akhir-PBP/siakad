@@ -19,8 +19,8 @@
     </header>
 
     <div class="grid grid-cols-12 gap-4">
-        {{-- Kolom kiri: informasi tugas --}}
-        <div class="col-span-12 lg:col-span-8">
+        {{-- Kolom kiri --}}
+        <div class="col-span-12 lg:col-span-8 space-y-4">
             <x-ui.card title="Petunjuk Pengerjaan">
                 @if ($task->description)
                     <div class="text-sm text-gray-700 leading-relaxed">{!! nl2br(e($task->description)) !!}</div>
@@ -28,9 +28,32 @@
                     <p class="text-sm text-gray-400">Tidak ada petunjuk pengerjaan.</p>
                 @endif
             </x-ui.card>
+
+            @if ($canManage && $questions)
+                <x-ui.card title="Pratinjau Soal dan Kunci Jawaban" subtitle="Hanya terlihat oleh guru pengampu">
+                    <div class="space-y-5">
+                        @foreach ($questions as $i => $question)
+                            <div>
+                                <p class="text-sm font-semibold text-gray-800 mb-2">{{ $i + 1 }}. {{ $question->question_text }}</p>
+                                <ul class="space-y-1">
+                                    @foreach ($question->options as $j => $option)
+                                        <li class="flex items-start gap-2 text-sm rounded-md px-2.5 py-1.5 {{ $option->is_correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium' : 'text-gray-700' }}">
+                                            <span>{{ chr(65 + $j) }}.</span>
+                                            <span class="flex-1">{{ $option->option_text }}</span>
+                                            @if ($option->is_correct)
+                                                <span class="text-[11px] font-semibold">Kunci</span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                    </div>
+                </x-ui.card>
+            @endif
         </div>
 
-        {{-- Kolom kanan: ringkasan + status pengerjaan --}}
+        {{-- Kolom kanan --}}
         <div class="col-span-12 lg:col-span-4 space-y-4">
             <x-ui.card title="Ringkasan">
                 <dl class="space-y-3 text-sm">
@@ -50,11 +73,43 @@
             </x-ui.card>
 
             @if ($canManage)
-                <x-ui.card title="Rekap">
-                    <p class="text-sm text-gray-600 mb-4">Lihat siapa yang sudah mengumpulkan beserta nilainya.</p>
-                    <x-ui.button :href="route('lms.tasks.submissions', $task)" class="w-full">
-                        Lihat Rekap Nilai
-                    </x-ui.button>
+                <x-ui.card title="Kelola">
+                    <div class="space-y-2">
+                        @if ($task->published_at === null)
+                            <form action="{{ route('lms.tasks.publish', $task) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <x-ui.button type="submit" variant="success" class="w-full">Terbitkan</x-ui.button>
+                            </form>
+                        @else
+                            <form action="{{ route('lms.tasks.unpublish', $task) }}" method="POST"
+                                onsubmit="return confirm('Sembunyikan tugas ini? Siswa tidak dapat melihat maupun mengerjakannya, dan siswa yang sedang mengerjakan tidak bisa mengumpulkan. Data pengumpulan yang sudah ada tetap tersimpan.')">
+                                @csrf
+                                @method('PATCH')
+                                <x-ui.button type="submit" variant="outline-secondary" class="w-full">Sembunyikan (Simpan ke Draf)</x-ui.button>
+                            </form>
+                        @endif
+
+                        <x-ui.button :href="route('lms.tasks.submissions', $task)" class="w-full">Lihat Rekap Nilai</x-ui.button>
+                        <x-ui.button variant="outline" :href="route('lms.tasks.edit', $task)" class="w-full">Edit</x-ui.button>
+
+                        @unless ($locked)
+                            <form action="{{ route('lms.tasks.destroy', $task) }}" method="POST"
+                                onsubmit="return confirm('Hapus tugas ini beserta seluruh soalnya? Tindakan ini tidak dapat dibatalkan.')">
+                                @csrf
+                                @method('DELETE')
+                                <x-ui.button type="submit" variant="danger" class="w-full">Hapus</x-ui.button>
+                            </form>
+                        @endunless
+                    </div>
+
+                    <p class="text-xs text-gray-400 mt-3">
+                        @if ($locked)
+                            Sudah ada pengumpulan: soal dan kunci terkunci, dan tugas tidak dapat dihapus. Untuk menyembunyikan, gunakan tombol di atas.
+                        @elseif ($task->published_at !== null)
+                            Soal dan kunci hanya bisa diubah saat draf. Sembunyikan tugas terlebih dahulu untuk mengeditnya.
+                        @endif
+                    </p>
                 </x-ui.card>
             @endif
 

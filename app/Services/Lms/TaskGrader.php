@@ -52,4 +52,9 @@ class TaskGrader
             return $submission;
         });
     }
+
+    public function version(LmsTask $task): string
+    {
+        return md5($task->questions()->orderBy('id')->pluck('id')->implode(','));
+    }
 }
