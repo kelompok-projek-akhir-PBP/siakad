@@ -147,27 +147,23 @@ class ExamController extends Controller
             return back();
         }
 
-        if ($exam->hasClosed()) {
+        if ($exam->hasClosed() && ! $exam->attempts()->exists()) {
             toastr()->error('Waktu tutup sudah lewat. Ubah jadwal lewat Edit sebelum menerbitkan.');
-
             return back();
         }
 
         if (! $exam->questions()->exists()) {
             toastr()->error('Ujian belum memiliki soal.');
-
             return back();
         }
 
         if (! $exam->classrooms()->exists()) {
             toastr()->error('Ujian belum memiliki kelas peserta.');
-
             return back();
         }
 
         $exam->update(['status' => 'diterbitkan']);
         toastr()->success('Ujian berhasil diterbitkan');
-
         return back();
     }
 
@@ -177,15 +173,12 @@ class ExamController extends Controller
             return back();
         }
 
-        if ($exam->isLocked()) {
-            toastr()->error('Ujian sudah dibuka, tidak dapat dikembalikan ke draf.');
-
-            return back();
-        }
-
+        $wasRunning = $exam->isOpen();
         $exam->update(['status' => 'draf']);
-        toastr()->success('Ujian dikembalikan ke draf');
 
+        toastr()->success($wasRunning
+            ? 'Ujian dihentikan dan disembunyikan. Siswa yang sedang mengerjakan tidak dapat melanjutkan.'
+            : 'Ujian dikembalikan ke draf');
         return back();
     }
 

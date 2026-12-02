@@ -1,6 +1,14 @@
 @use('App\Support\ClassroomName')
 
-@php([$phaseLabel, $phaseVariant] = $exam->phase())
+@php
+    [$phaseLabel, $phaseVariant] = $exam->phase();
+
+    $unpublishWarning = $exam->isOpen()
+        ? 'Ujian sedang berlangsung. Siswa yang sedang mengerjakan akan langsung dihentikan dan tidak bisa melanjutkan sampai ujian diterbitkan kembali. Lanjutkan?'
+        : ($exam->resultsAnnounced()
+            ? 'Ujian ini sudah diumumkan. Siswa tidak akan bisa melihat nilainya sampai diterbitkan kembali. Lanjutkan?'
+            : 'Kembalikan ujian ke draf? Siswa tidak akan melihatnya lagi.');
+@endphp
 
 <x-layout.main :title="$exam->title">
     <header class="mb-3">
@@ -100,12 +108,12 @@
                             @method('PATCH')
                             <x-ui.button type="submit" variant="success" class="w-full">Terbitkan</x-ui.button>
                         </form>
-                    @elseif (! $locked)
+                    @else
                         <form action="{{ route('cbt.admin.exams.unpublish', $exam) }}" method="POST"
-                              onsubmit="return confirm('Kembalikan ujian ke draf? Siswa tidak akan melihatnya lagi.')">
+                              onsubmit="return confirm({{ \Illuminate\Support\Js::from($unpublishWarning) }})">
                             @csrf
                             @method('PATCH')
-                            <x-ui.button type="submit" variant="outline-secondary" class="w-full">Kembalikan ke Draf</x-ui.button>
+                            <x-ui.button type="submit" variant="outline-secondary" class="w-full">Sembunyikan (Simpan ke Draf)</x-ui.button>
                         </form>
                     @endif
 
@@ -123,8 +131,6 @@
 
                 @if ($exam->attempts_count > 0)
                     <p class="text-xs text-gray-400 mt-3">Sudah ada pengerjaan siswa, ujian tidak dapat dihapus.</p>
-                @elseif ($locked && $exam->isPublished())
-                    <p class="text-xs text-gray-400 mt-3">Ujian sudah dibuka, tidak bisa dikembalikan ke draf.</p>
                 @endif
             </x-ui.card>
         </div>

@@ -58,6 +58,14 @@
                     'badge' => null,
                     'can' => 'cbt.kelola',
                 ],
+                [
+                    'label' => 'Ujian Saya',
+                    'icon' => 'clipboard-check',
+                    'url' => route('cbt.exams.index'),
+                    'active' => request()->routeIs('cbt.exams.*'),
+                    'badge' => null,
+                    'can' => 'cbt.ikut',
+                ],
             ],
         ],  
         [
