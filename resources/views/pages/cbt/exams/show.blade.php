@@ -58,6 +58,11 @@
                     </p>
 
                 @elseif (in_array($state, ['can_start', 'in_progress']))
+                    @if ($attempt?->is_locked)
+                        <x-ui.alert type="danger" title="Kamu dikeluarkan dari sesi" class="mb-4">
+                            Pelanggaran mencapai batas. Hubungi pengawas, lalu masukkan token terbaru untuk melanjutkan. Waktu ujian tetap berjalan.
+                        </x-ui.alert>
+                    @endif
                     <ul class="list-disc ml-5 text-sm text-gray-600 space-y-1 mb-4">
                         <li>Waktu ujian dihitung sampai <strong>{{ $exam->close_at->format('d M Y H:i') }}</strong>, bukan sejak kamu mulai. Mulai terlambat berarti waktumu lebih singkat.</li>
                         <li>Hanya ada satu kesempatan. Setelah dikumpulkan, jawaban tidak bisa diubah.</li>

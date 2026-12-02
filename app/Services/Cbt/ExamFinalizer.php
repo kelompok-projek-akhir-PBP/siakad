@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class ExamFinalizer
 {
+    public function __construct(private ExamAnswerSaver $saver)
+    {
+    }
+
     public function finalizeIfOverdue(ExamAttempt $attempt): ExamAttempt
     {
         if ($attempt->isSubmitted()) {
@@ -32,13 +36,14 @@ class ExamFinalizer
             }
 
             $exam = Exam::findOrFail($locked->exam_id);
+
+            if ($answers !== []) {
+                $this->saver->save($locked, $exam, $answers);
+            }
+
             $questions = $exam->questions()
                 ->with('options:id,exam_question_id,is_correct')
                 ->get(['id', 'exam_id']);
-
-            if ($answers !== []) {
-                $this->storeAnswers($locked, $questions, $answers);
-            }
 
             $correctIds = $questions
                 ->flatMap(fn ($q) => $q->options->where('is_correct', true)->pluck('id'))
@@ -72,46 +77,5 @@ class ExamFinalizer
 
             return $locked;
         });
-    }
-
-    private function storeAnswers(ExamAttempt $attempt, $questions, array $answers): void
-    {
-        $optionsByQuestion = $questions
-            ->mapWithKeys(fn ($q) => [$q->id => $q->options->pluck('id')->all()])
-            ->all();
-
-        $now = now();
-        $rows = [];
-
-        foreach ($answers as $questionId => $optionId) {
-            if ($optionId === null || $optionId === '') {
-                continue;
-            }
-
-            $questionId = (int) $questionId;
-            $optionId = (int) $optionId;
-
-            if (! in_array($optionId, $optionsByQuestion[$questionId] ?? [], true)) {
-                continue;
-            }
-
-            $rows[] = [
-                'exam_attempt_id' => $attempt->id,
-                'exam_question_id' => $questionId,
-                'selected_option_id' => $optionId,
-                'answered_at' => $now,
-                'is_correct' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-
-        if ($rows !== []) {
-            ExamAnswer::upsert(
-                $rows,
-                ['exam_attempt_id', 'exam_question_id'],
-                ['selected_option_id', 'answered_at', 'updated_at']
-            );
-        }
     }
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\Cbt\Admin\ExamController;
 use App\Http\Controllers\Cbt\Admin\ExamQuestionController;
 use App\Http\Controllers\Cbt\ExamAttemptController;
 use App\Http\Controllers\Cbt\StudentExamController;
+use App\Http\Controllers\Cbt\ExamSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->prefix('cbt')->name('cbt.')->group(function () {
@@ -26,5 +27,11 @@ Route::middleware(['auth'])->prefix('cbt')->name('cbt.')->group(function () {
             ->name('start');
         Route::get('/{exam}/kerjakan', [ExamAttemptController::class, 'work'])->name('work');
         Route::post('/{exam}/kumpulkan', [ExamAttemptController::class, 'submit'])->name('submit');
+        Route::post('/{exam}/simpan', [ExamSessionController::class, 'save'])
+            ->middleware('throttle:20,1')
+            ->name('save');
+        Route::post('/{exam}/pelanggaran', [ExamSessionController::class, 'violation'])
+            ->middleware('throttle:30,1')
+            ->name('violation');
     });
 });

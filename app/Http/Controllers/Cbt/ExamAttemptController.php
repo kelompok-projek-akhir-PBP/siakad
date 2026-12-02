@@ -54,6 +54,10 @@ class ExamAttemptController extends Controller
         }
 
         $attempt ??= $this->createAttempt($exam, $studentId);
+        if ($attempt->is_locked) {
+            $attempt->update(['is_locked' => false]);
+        }
+
         $request->session()->put($this->sessionKey($exam), true);
         return redirect()->route('cbt.exams.work', $exam);
     }
@@ -79,6 +83,12 @@ class ExamAttemptController extends Controller
             return redirect()->route('cbt.exams.show', $exam);
         }
 
+        if ($attempt->is_locked) {
+            $request->session()->forget($this->sessionKey($exam));
+            toastr()->warning('Kamu dikeluarkan dari sesi. Masukkan token terbaru untuk melanjutkan.');
+            return redirect()->route('cbt.exams.show', $exam);
+        }
+
         $questions = $exam->questions()
             ->select(['id', 'exam_id', 'question_text', 'sort_order'])
             ->orderBy('sort_order')
@@ -88,11 +98,23 @@ class ExamAttemptController extends Controller
             ->get();
 
         $questions = $this->shuffler->arrange($questions, (int) $attempt->shuffle_seed);
+        $saved = ExamAnswer::where('exam_attempt_id', $attempt->id)
+            ->whereNotNull('selected_option_id')
+            ->get(['exam_question_id', 'selected_option_id', 'answered_at'])
+            ->mapWithKeys(fn ($a) => [
+                $a->exam_question_id => [
+                    'option' => (int) $a->selected_option_id,
+                    'at' => $a->answered_at->getTimestamp() * 1000,
+                ],
+            ])
+            ->all();
+
         return view('pages.cbt.exams.work', [
             'exam' => $exam->load('subject'),
             'questions' => $questions,
-            'saved' => ExamAnswer::where('exam_attempt_id', $attempt->id)
-                ->pluck('selected_option_id', 'exam_question_id'),
+            'saved' => $saved,
+            'warnings' => $attempt->violations()->count(),
+            'warningLimit' => (int) config('siakad.cbt.warning_limit', 5),
             'remainingSeconds' => max(0, $exam->close_at->getTimestamp() - now()->getTimestamp()),
         ]);
     }
@@ -116,6 +138,11 @@ class ExamAttemptController extends Controller
 
         if ($attempt->isSubmitted()) {
             toastr()->info('Kamu sudah mengumpulkan ujian ini.');
+            return redirect()->route('cbt.exams.show', $exam);
+        }
+
+        if ($attempt->is_locked) {
+            toastr()->warning('Kamu dikeluarkan dari sesi. Masukkan token terbaru untuk melanjutkan.');
             return redirect()->route('cbt.exams.show', $exam);
         }
 
