@@ -1,6 +1,6 @@
 <x-layout.main title="Tahun Ajaran">
     <header class="mb-3">
-        <h1>Tahun Ajaran</h1>
+        <h1 class="text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
         <hr class="text-gray-200 my-5">
     </header>
     <div>

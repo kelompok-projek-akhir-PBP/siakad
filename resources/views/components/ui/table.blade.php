@@ -10,7 +10,16 @@
                 <thead class="bg-gray-50/80 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-secondary">
                     <tr>
                         @foreach ($headers as $header)
-                            <th scope="col" class="px-5 py-3.5 text-center">{{ $header }}</th>
+                            @php
+                                $label = is_array($header) ? ($header['label'] ?? '') : $header;
+                                $align = is_array($header) ? ($header['align'] ?? 'center') : 'center';
+                                $width = is_array($header) && !empty($header['width']) ? "width: {$header['width']};" : '';
+                            @endphp
+                            <th
+                                scope="col" class="px-5 py-3.5 text-{{ $align }}"
+                                @if($width) style="{{ $width }}"@endif>
+                                {{ $label }}
+                            </th>
                         @endforeach
                     </tr>
                 </thead>

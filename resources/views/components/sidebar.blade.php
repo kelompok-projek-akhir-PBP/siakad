@@ -21,7 +21,14 @@
                     'url' => route('academic-years.index'),
                     'active' => request()->routeIs('academic-years.*'),
                     'badge' => null,
-                ]
+                ],
+                [
+                    'label' => 'Jurusan',
+                    'icon' => 'graduation-cap', // nama ikon dari Lucide
+                    'url' => route('majors.index'),
+                    'active' => request()->routeIs('majors.*'),
+                    'badge' => null,
+                ],
             ],
         ],
         [

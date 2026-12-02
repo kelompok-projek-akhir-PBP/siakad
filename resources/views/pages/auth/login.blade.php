@@ -36,7 +36,7 @@
         
                     <a href="{{ route('password.request') }}">Lupa Password</a>
         
-                    <x-ui.button variant="primary" type="submit">Login</x-ui.button>
+                    <x-ui.button variant="primary" type="submit" class="ml-3">Login</x-ui.button>
                 </x-ui.card>
             </div>
         </form>
