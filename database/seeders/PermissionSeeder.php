@@ -19,6 +19,9 @@ class PermissionSeeder extends Seeder
         $defaults = [
             'lms.mengajar' => ['teacher'],
             'lms.belajar' => ['student'],
+
+            'cbt.kelola' => ['admin'],
+            'cbt.ikut' => ['student'],
         ];
 
         foreach ($defaults as $permissionName => $roleNames) {
@@ -29,5 +32,6 @@ class PermissionSeeder extends Seeder
                     ->givePermissionTo($permission);
             }
         }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

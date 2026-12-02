@@ -23,4 +23,9 @@ class Classroom extends Model
     public function teaching_assignments(){
         return $this->hasMany(TeachingAssignment::class);
     }
+
+    public function exams()
+    {
+        return $this->belongsToMany(Exam::class, 'exam_classes');
+    }
 }
