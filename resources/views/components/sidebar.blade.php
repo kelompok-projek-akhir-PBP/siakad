@@ -48,6 +48,19 @@
             ],
         ],
         [
+            'group' => 'Ujian (CBT)',
+            'items' => [
+                [
+                    'label' => 'Kelola Ujian',
+                    'icon' => 'clipboard-list',
+                    'url' => route('cbt.admin.exams.index'),
+                    'active' => request()->routeIs('cbt.admin.*'),
+                    'badge' => null,
+                    'can' => 'cbt.kelola',
+                ],
+            ],
+        ],  
+        [
             'group' => 'Administrasi & Keuangan',
             'items' => [
                 [

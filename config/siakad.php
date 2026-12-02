@@ -7,4 +7,10 @@ return [
         'max_files' => 2,
         'max_file_kb' => 5120,
     ],
+
+    'cbt' => [
+        'warning_limit' => 5,
+        'long_exam_hours' => 4,
+        'token_length' => 6,
+    ],
 ];
