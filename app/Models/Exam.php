@@ -80,6 +80,27 @@ class Exam extends Model
         return $this->results_announced_at !== null;
     }
 
+    public function phase(): array
+    {
+        if (! $this->isPublished()) {
+            return ['Draf', 'neutral'];
+        }
+
+        if ($this->resultsAnnounced()) {
+            return ['Diumumkan', 'success'];
+        }
+
+        if ($this->hasClosed()) {
+            return ['Selesai', 'secondary'];
+        }
+
+        if ($this->isOpen()) {
+            return ['Berlangsung', 'warning'];
+        }
+
+        return ['Terjadwal', 'primary'];
+    }
+
     public function durationInMinutes(): int
     {
         return (int) $this->open_at->diffInMinutes($this->close_at);
