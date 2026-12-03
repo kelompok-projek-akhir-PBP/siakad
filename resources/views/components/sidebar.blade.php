@@ -23,10 +23,45 @@
                     'badge' => null,
                 ],
                 [
+                    'label' => 'Semester',
+                    'icon' => 'calendar-days',
+                    'url' => route('semesters.index'),
+                    'active' => request()->routeIs('semesters.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Mata Pelajaran',
+                    'icon' => 'book-open',
+                    'url' => route('subjects.index'),
+                    'active' => request()->routeIs('subjects.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Jam Pelajaran',
+                    'icon' => 'clock',
+                    'url' => route('period-slots.index'),
+                    'active' => request()->routeIs('period-slots.*'),
+                    'badge' => null,
+                ],
+                [
                     'label' => 'Jurusan',
                     'icon' => 'graduation-cap', // nama ikon dari Lucide
                     'url' => route('majors.index'),
                     'active' => request()->routeIs('majors.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Siswa',
+                    'icon' => 'users',
+                    'url' => route('students.index'),
+                    'active' => request()->routeIs('students.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Guru',
+                    'icon' => 'user-check',
+                    'url' => route('teachers.index'),
+                    'active' => request()->routeIs('teachers.*'),
                     'badge' => null,
                 ],
             ],
@@ -56,8 +91,41 @@
             ],
         ],
         [
+            'group' => 'Academic',
+            'items' => [
+                [
+                    'label' => 'Kelas',
+                    'icon' => 'school',
+                    'url' => route('classrooms.index'),
+                    'active' => request()->routeIs('classrooms.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Penugasan Mengajar',
+                    'icon' => 'book-open',
+                    'url' => route('teaching-assignments.index'),
+                    'active' => request()->routeIs('teaching-assignments.*'),
+                    'badge' => null,
+                ],
+            ],
+        ],
+        [
             'group' => 'Sistem & Pengaturan',
             'items' => [
+                [
+                    'label' => 'Pengguna',
+                    'icon' => 'shield-check',
+                    'url' => route('users.index'),
+                    'active' => request()->routeIs('users.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Role',
+                    'icon' => 'key-round',
+                    'url' => route('roles.index'),
+                    'active' => request()->routeIs('roles.*'),
+                    'badge' => null,
+                ],
                 [
                     'label' => 'Pengaturan',
                     'icon' => 'settings',

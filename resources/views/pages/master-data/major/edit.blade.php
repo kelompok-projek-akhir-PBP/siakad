@@ -1,7 +1,7 @@
 <x-layout.main title="Jurusan">
     <header class="mb-3">
-        <h1 class="text-gray-800 dark:text-gray-200">Jurusan</h1>
-        <hr class="text-gray-200 my-5">
+        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Jurusan</h1>
+        <hr class="border-gray-200 dark:border-gray-800 my-5">
     </header>
 
     <div>
@@ -36,11 +36,11 @@
 
                 <div class="mb-3 text-end">
                     @if ($major->is_active)
-                        <input id="is_active" name="is_active_checkbox" type="checkbox" checked>
+                        <input id="is_active" name="is_active_checkbox" type="checkbox" checked class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
                     @else
-                        <input id="is_active" name="is_active_checkbox" type="checkbox">
+                        <input id="is_active" name="is_active_checkbox" type="checkbox" class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
                     @endif
-                    <label for="is_active" class="select-none cursor-pointer">Jurusan Aktif</label>
+                    <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Jurusan Aktif</label>
                 </div>
 
 

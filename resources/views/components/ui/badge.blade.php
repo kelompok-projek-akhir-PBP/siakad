@@ -13,13 +13,13 @@
     };
 
     $variantClasses = match ($variant) {
-        'secondary' => 'bg-secondary/10 text-secondary border border-secondary/20',
-        'light' => 'bg-primary-subtle text-secondary border border-primary-light/40 font-semibold',
-        'success' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-        'warning' => 'bg-amber-50 text-amber-700 border border-amber-200',
-        'danger' => 'bg-red-50 text-red-700 border border-red-200',
-        'neutral' => 'bg-gray-100 text-gray-700 border border-gray-200',
-        default => 'bg-primary-subtle text-primary border border-primary-light/60',
+        'secondary' => 'bg-secondary/10 dark:bg-secondary/30 text-secondary dark:text-blue-300 border border-secondary/20 dark:border-secondary/40',
+        'light' => 'bg-primary-subtle dark:bg-primary/20 text-secondary dark:text-primary-light border border-primary-light/40 dark:border-primary/30 font-semibold',
+        'success' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60',
+        'warning' => 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60',
+        'danger' => 'bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60',
+        'neutral' => 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700',
+        default => 'bg-primary-subtle dark:bg-primary/20 text-primary dark:text-primary-light border border-primary-light/60 dark:border-primary/30',
     };
 
     $dotColor = match ($variant) {

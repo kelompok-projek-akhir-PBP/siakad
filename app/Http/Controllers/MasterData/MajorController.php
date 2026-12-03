@@ -15,11 +15,13 @@ class MajorController extends Controller
      */
     public function index(Request $request)
     {
+        $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
+
         $majors = Major::query()->when($request->input('search'), function ($query, $search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%");
             });
-        })->latest()->paginate(10)->withQueryString();
+        })->latest()->paginate($perPage)->withQueryString();
 
         return view('pages.master-data.major.index', compact('majors'));
     }
@@ -41,6 +43,7 @@ class MajorController extends Controller
         $requestData['is_active'] = isset($request->is_active_checkbox);
         Major::create($requestData);
         toastr()->success('Berhasil menambahkan data jurusan');
+
         return back();
     }
 
@@ -58,6 +61,7 @@ class MajorController extends Controller
     public function edit(string $id)
     {
         $major = Major::findOrFail($id);
+
         return view('pages.master-data.major.edit', compact('major'));
     }
 
@@ -71,17 +75,27 @@ class MajorController extends Controller
         $requestData['is_active'] = isset($request->is_active_checkbox);
         $major->update($requestData);
         toastr()->success('Berhasil memperbarui data jurusan');
+
         return redirect()->route('majors.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
+        if ($request->filled('ids')) {
+            $ids = (array) $request->input('ids');
+            Major::whereIn('id', $ids)->delete();
+            toastr()->success('Berhasil menghapus '.count($ids).' data jurusan');
+
+            return back();
+        }
+
         $major = Major::findOrFail($id);
         $major->delete();
         toastr()->success('Berhasil menghapus data jurusan');
+
         return back();
     }
 }
