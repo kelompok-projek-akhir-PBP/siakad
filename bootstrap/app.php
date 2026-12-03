@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function () {
             Route::middleware('web')->group(base_path('routes/lms.php'));
+            Route::middleware('web')->group(base_path('routes/cbt.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
