@@ -1,8 +1,11 @@
 @use('App\Support\ClassroomName')
 
 @php
+    $lockMode = $lockMode ?? null;
     $isEdit = $exam !== null;
-    $selected = collect(old('classroom_ids', $selectedClassroomIds))->map(fn ($id) => (int) $id)->all();
+    $contentLocked = $lockMode !== null;   // mapel, kategori, kelas
+    $scheduleLocked = $lockMode === 'full'; // jadwal
+    $selected = collect(old('classroom_ids', $selectedClassroomIds ?? []))->map(fn ($id) => (int) $id)->all();
 @endphp
 
 @if ($errors->any())
@@ -13,9 +16,14 @@
     </x-ui.alert>
 @endif
 
-@if ($locked)
-    <x-ui.alert type="warning" title="Ujian sudah dibuka" class="mb-4">
-        Hanya judul yang bisa diubah. Mata pelajaran, jadwal, dan kelas peserta terkunci.
+@if ($lockMode === 'full')
+    <x-ui.alert type="warning" title="Ujian sedang diterbitkan" class="mb-4">
+        Hanya judul yang bisa diubah. Untuk mengubah jadwal, mapel, dan kelas peserta, klik
+        <strong>Sembunyikan (Simpan ke Draf)</strong> di halaman detail ujian, lalu edit kembali.
+    </x-ui.alert>
+@elseif ($lockMode === 'content')
+    <x-ui.alert type="warning" title="Sudah ada pengerjaan siswa" class="mb-4">
+        Judul dan jadwal masih bisa diubah. Mapel, kategori, dan kelas peserta terkunci agar data pengerjaan siswa tetap konsisten.
     </x-ui.alert>
 @endif
 
@@ -31,7 +39,7 @@
 
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-12 md:col-span-8">
-                <x-ui.select name="subject_id" label="Mata Pelajaran" required :disabled="$locked" placeholder="-- Pilih mata pelajaran --">
+                <x-ui.select name="subject_id" label="Mata Pelajaran" required :disabled="$contentLocked" placeholder="-- Pilih mata pelajaran --">
                     @foreach ($subjects as $subject)
                         <x-ui.option :value="$subject->id" :selected="(int) old('subject_id', $exam?->subject_id) === $subject->id">
                             {{ $subject->name }}
@@ -40,7 +48,7 @@
                 </x-ui.select>
             </div>
             <div class="col-span-12 md:col-span-4">
-                <x-ui.select name="category" label="Kategori" required :disabled="$locked" placeholder="-- Pilih --">
+                <x-ui.select name="category" label="Kategori" required :disabled="$contentLocked" placeholder="-- Pilih --">
                     @foreach (['UTS' => 'UTS', 'UAS' => 'UAS', 'LAINNYA' => 'Lainnya'] as $value => $label)
                         <x-ui.option :value="$value" :selected="old('category', $exam?->category) === $value">{{ $label }}</x-ui.option>
                     @endforeach
@@ -51,11 +59,11 @@
 
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-12 md:col-span-6">
-                <x-ui.input name="open_at" type="datetime-local" label="Waktu Buka" required :disabled="$locked"
+                <x-ui.input name="open_at" type="datetime-local" label="Waktu Buka" required :disabled="$scheduleLocked"
                             value="{{ $exam?->open_at?->format('Y-m-d\TH:i') }}" />
             </div>
             <div class="col-span-12 md:col-span-6">
-                <x-ui.input name="close_at" type="datetime-local" label="Waktu Tutup" required :disabled="$locked"
+                <x-ui.input name="close_at" type="datetime-local" label="Waktu Tutup" required :disabled="$scheduleLocked"
                             value="{{ $exam?->close_at?->format('Y-m-d\TH:i') }}" />
             </div>
         </div>
@@ -70,7 +78,8 @@
                 </label>
             </div>
             <p class="text-[11px] text-gray-400 mt-1">
-                Durasi dihitung otomatis dari selisih waktu buka dan tutup. Siswa yang terlambat hanya mendapat sisa waktu hingga tutup.
+                Durasi dihitung otomatis dari selisih waktu buka dan tutup. Waktu buka boleh sama dengan sekarang,
+                ujian mulai saat diterbitkan. Siswa yang terlambat hanya mendapat sisa waktu hingga tutup.
             </p>
         </div>
 
@@ -84,7 +93,7 @@
                         <label class="flex items-center gap-2 text-sm text-gray-700 border border-gray-200 rounded-lg px-3 py-2 cursor-pointer select-none">
                             <input type="checkbox" name="classroom_ids[]" value="{{ $classroom->id }}"
                                    {{ in_array($classroom->id, $selected, true) ? 'checked' : '' }}
-                                   {{ $locked ? 'disabled' : '' }}>
+                                   {{ $contentLocked ? 'disabled' : '' }}>
                             {{ ClassroomName::of($classroom) }}
                         </label>
                     @endforeach

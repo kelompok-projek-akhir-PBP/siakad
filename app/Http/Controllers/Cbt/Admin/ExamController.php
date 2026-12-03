@@ -64,7 +64,6 @@ class ExamController extends Controller
             ]);
 
             $exam->classrooms()->sync($data['classroom_ids']);
-
             return $exam;
         });
 
@@ -84,9 +83,9 @@ class ExamController extends Controller
             ->count();
 
         return view('pages.cbt.admin.exams.show', [
-            'exam' => $exam, // token tersedia lewat $exam->token (hanya untuk admin)
+            'exam' => $exam,
             'participantCount' => $participantCount,
-            'locked' => $exam->isLocked(),
+            'locked' => $exam->questionsLocked(),
             'durationMinutes' => $exam->durationInMinutes(),
         ]);
     }
@@ -94,11 +93,12 @@ class ExamController extends Controller
     public function edit(Exam $exam)
     {
         $exam->load('classrooms');
+        $lockMode = $exam->isLocked() ? 'full' : ($exam->hasAttempts() ? 'content' : null);
 
         return view('pages.cbt.admin.exams.edit', $this->formData() + [
             'exam' => $exam,
             'selectedClassroomIds' => $exam->classrooms->pluck('id')->all(),
-            'locked' => $exam->isLocked(),
+            'lockMode' => $lockMode,
         ]);
     }
 
@@ -108,7 +108,19 @@ class ExamController extends Controller
 
         if ($exam->isLocked()) {
             $exam->update(['title' => $data['title']]);
-            toastr()->success('Judul ujian diperbarui. Bagian lain terkunci karena ujian sudah dibuka.');
+            toastr()->success('Judul ujian diperbarui. Sembunyikan ujian (ke draf) untuk mengubah bagian lain.');
+
+            return redirect()->route('cbt.admin.exams.show', $exam);
+        }
+
+        if ($exam->hasAttempts()) {
+            $exam->update([
+                'title' => $data['title'],
+                'open_at' => $request->date('open_at'),
+                'close_at' => $request->date('close_at'),
+            ]);
+            toastr()->success('Judul dan jadwal diperbarui. Mapel, kategori, dan kelas terkunci karena sudah ada pengerjaan siswa.');
+
             return redirect()->route('cbt.admin.exams.show', $exam);
         }
 
@@ -132,7 +144,6 @@ class ExamController extends Controller
     {
         if ($exam->attempts()->exists()) {
             toastr()->error('Ujian sudah memiliki pengerjaan siswa, tidak dapat dihapus.');
-
             return back();
         }
 

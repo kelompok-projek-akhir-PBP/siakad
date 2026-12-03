@@ -55,7 +55,7 @@
                 <p class="text-sm text-gray-600 mb-4">
                     {{ $exam->questions_count }} soal pilihan ganda.
                     @if ($locked)
-                        Soal dan kunci jawaban terkunci karena ujian sudah dibuka.
+                        Soal dan kunci jawaban terkunci karena ujian sedang diterbitkan atau sudah ada pengerjaan siswa. Sembunyikan ke draf untuk mengubahnya (hanya bisa jika belum ada pengerjaan).
                     @endif
                 </p>
                 <div class="flex gap-2">

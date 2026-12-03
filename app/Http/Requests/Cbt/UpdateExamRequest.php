@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Cbt;
 
 use App\Services\Cbt\ExamAccess;
+use Illuminate\Support\Arr;
 
 class UpdateExamRequest extends StoreExamRequest
 {
@@ -20,9 +21,8 @@ class UpdateExamRequest extends StoreExamRequest
 
         $rules = parent::rules();
 
-        $timestamp = strtotime((string) $this->input('open_at'));
-        if ($timestamp !== false && $timestamp === $exam->open_at->getTimestamp()) {
-            $rules['open_at'] = ['required', 'date'];
+        if ($exam->hasAttempts()) {
+            return Arr::only($rules, ['title', 'open_at', 'close_at', 'confirm_long_duration']);
         }
         return $rules;
     }

@@ -276,9 +276,8 @@
                     : 'Tanpa peringatan';
             }
 
-            function showOverlay(mode) {
-                overlayHint.classList.add('hidden');
-
+            let overlayMode = 'start';
+            function renderOverlay(mode) {
                 if (mode === 'start') {
                     overlayTitle.textContent = 'Siap mengerjakan?';
                     overlayText.textContent = fsSupported
@@ -290,8 +289,19 @@
                     overlayText.textContent = 'Kamu keluar dari halaman ujian atau layar penuh. Kejadian ini dicatat. Kamu akan dikeluarkan dari sesi pada peringatan ke-' + nextLock() + '. Waktu ujian tetap berjalan.';
                     overlayBtn.textContent = 'Kembali ke Ujian';
                 }
+            }
 
+            function showOverlay(mode) {
+                overlayMode = mode;
+                overlayHint.classList.add('hidden');
+                renderOverlay(mode);
                 overlay.classList.remove('hidden');
+            }
+
+            function refreshOverlay() {
+                if (overlayMode === 'violation' && !overlay.classList.contains('hidden')) {
+                    renderOverlay('violation');
+                }
             }
 
             async function reportViolation(type) {
@@ -315,7 +325,7 @@
                         if (typeof data.warnings === 'number') {
                             warnings = data.warnings;
                             updateWarningLabel();
-                            if (!halted) showOverlay('violation');
+                            refreshOverlay();
                         }
 
                         sync(data);

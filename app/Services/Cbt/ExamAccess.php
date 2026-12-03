@@ -94,7 +94,7 @@ class ExamAccess
 
     public function canEditContent(User $user, Exam $exam): bool
     {
-        return $this->canManage($user, $exam) && ! $exam->isLocked();
+        return $this->canManage($user, $exam) && ! $exam->questionsLocked();
     }
 
     private function student(User $user): ?array

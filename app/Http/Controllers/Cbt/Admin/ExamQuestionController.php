@@ -15,14 +15,16 @@ class ExamQuestionController extends Controller
         return view('pages.cbt.admin.questions.index', [
             'exam' => $exam->load('subject'),
             'questions' => $this->loadQuestions($exam),
-            'locked' => $exam->isLocked(),
+            'locked' => $exam->questionsLocked(),
         ]);
     }
 
     public function edit(Exam $exam)
     {
-        if ($exam->isLocked()) {
-            toastr()->error('Ujian sudah dibuka, soal dan kunci jawaban terkunci.');
+        if ($exam->questionsLocked()) {
+            toastr()->error($exam->isLocked()
+                ? 'Ujian sedang diterbitkan. Sembunyikan ujian (ke draf) dulu untuk mengubah soal.'
+                : 'Sudah ada pengerjaan siswa, soal dan kunci jawaban terkunci.');
 
             return redirect()->route('cbt.admin.exams.questions.index', $exam);
         }
@@ -46,7 +48,7 @@ class ExamQuestionController extends Controller
         $saved = DB::transaction(function () use ($request, $exam) {
             $fresh = Exam::whereKey($exam->id)->lockForUpdate()->firstOrFail();
 
-            if ($fresh->isLocked()) {
+            if ($fresh->questionsLocked()) {
                 return false;
             }
 
@@ -55,7 +57,7 @@ class ExamQuestionController extends Controller
         });
 
         if (! $saved) {
-            toastr()->error('Ujian sudah dibuka, soal tidak dapat diubah lagi.');
+            toastr()->error('Ujian baru saja diterbitkan atau sudah ada pengerjaan, soal tidak dapat diubah.');
             return redirect()->route('cbt.admin.exams.questions.index', $exam);
         }
 

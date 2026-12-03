@@ -60,7 +60,21 @@ class Exam extends Model
 
     public function isLocked(): bool
     {
-        return now()->greaterThanOrEqualTo($this->open_at);
+        return $this->isPublished();
+    }
+
+    public function hasAttempts(): bool
+    {
+        if (array_key_exists('attempts_count', $this->attributes)) {
+            return (int) $this->attributes['attempts_count'] > 0;
+        }
+
+        return $this->attempts()->exists();
+    }
+
+    public function questionsLocked(): bool
+    {
+        return $this->isLocked() || $this->hasAttempts();
     }
 
     public function isOpen(): bool

@@ -19,7 +19,7 @@
     @endif
 
     <x-ui.alert type="warning" title="Perhatian" class="mb-4">
-        Menyimpan akan mengganti seluruh soal ujian ini. Setelah ujian dibuka, soal dan kunci jawaban terkunci dan tidak bisa diubah, termasuk bila ada soal yang salah.
+        Menyimpan akan mengganti seluruh soal ujian ini. Setelah ujian diterbitkan atau ada siswa yang mulai mengerjakan, soal dan kunci jawaban terkunci dan tidak bisa diubah, termasuk bila ada soal yang salah. Periksa dulu sebelum menerbitkan.
     </x-ui.alert>
 
     <x-ui.card>

@@ -8,7 +8,7 @@
 
     @if ($locked)
         <x-ui.alert type="warning" title="Soal terkunci" class="mb-4">
-            Ujian sudah dibuka, soal dan kunci jawaban tidak dapat diubah lagi.
+            Soal dan kunci jawaban terkunci karena ujian sedang diterbitkan atau sudah ada pengerjaan siswa. Sembunyikan ke draf untuk mengubahnya (hanya bisa jika belum ada pengerjaan).
         </x-ui.alert>
     @else
         <div class="mb-4">
