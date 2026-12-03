@@ -21,7 +21,26 @@
                     'url' => route('academic-years.index'),
                     'active' => request()->routeIs('academic-years.*'),
                     'badge' => null,
-                ]
+                ],
+                [
+                    'label' => 'Jurusan',
+                    'icon' => 'graduation-cap', // nama ikon dari Lucide
+                    'url' => route('majors.index'),
+                    'active' => request()->routeIs('majors.*'),
+                    'badge' => null,
+                ],
+            ],
+        ],
+        [
+            'group' => 'Pembelajaran',
+            'items' => [
+                [
+                    'label' => 'Ruang Pembelajaran',
+                    'icon' => 'book-open',
+                    'url' => route('lms.rooms.index'),
+                    'active' => request()->routeIs('lms.*'),
+                    'badge' => null,
+                ],
             ],
         ],
         [

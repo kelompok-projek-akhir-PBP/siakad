@@ -1,6 +1,6 @@
 <x-layout.main title="Tahun Ajaran">
     <header class="mb-3">
-        <h1>Tahun Ajaran</h1>
+        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
         <hr class="text-gray-200 my-5">
     </header>
     <div class="grid grid-cols-12 gap-4">
@@ -14,7 +14,7 @@
                             id="name"
                             type="text"
                             label="Nama Tahun Ajaran"
-                            placeholder="contoh:2026/2027"
+                            placeholder="Contoh: 2026 / 2027"
                             value="{{ old('name') }}"
                             required
                         />
@@ -43,7 +43,7 @@
                     </div>
                     <div class="mb-3 text-end">
                         <input id="is_active" name="is_active_checkbox" type="checkbox">
-                        <label for="is_active" class="select-none cursor-pointer">Tahun Ajaran Aktif</label>
+                        <label for="is_active" class="select-none cursor-pointer text-sm">Tahun Ajaran Aktif</label>
                     </div>
                     <div class="my-5 grid grid-cols-12 gap-2">
                         <div class="col-span-12">
@@ -69,12 +69,12 @@
                 </form>
                 <x-ui.table :striped="True" :headers="['No', 'Nama', 'Tanggal Mulai', 'Tanggal Selesai', 'Aktif', 'Aksi']">
                     @foreach ($academicYears as $index => $item)
-                        <tr>
+                        <tr class="text-center">
                             <td class="p-3">{{ $index + 1 }}</td>
                             <td>{{ $item->name }}</td>
-                            <td class="text-center">{{ $item->start_date }}</td>
-                            <td class="text-center">{{ $item->end_date }}</td>
-                            <td class="text-center" >{{ $item->is_active }}</td>
+                            <td>{{ $item->start_date }}</td>
+                            <td>{{ $item->end_date }}</td>
+                            <td >{{ $item->is_active }}</td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
                                     <div>
@@ -82,7 +82,7 @@
                                             <x-lucide-pencil class="w-4 h-4" />
                                         </x-ui.button>
                                     </div>
-                                    <form action="{{ route('academic-years.destroy', $item->id) }}" method="POST">
+                                    <form action="{{ route('academic-years.destroy', $item->id) }}" method="POST" class="delete-form">
                                         @csrf
                                         @method('DELETE')
                                         <x-ui.button type="submit" variant="danger">
