@@ -37,9 +37,8 @@ class ExamSessionController extends Controller
         }
 
         $attempt = $this->findAttempt($exam, $this->access->studentId($user));
-
         if ($attempt === null) {
-            return $this->reply($exam, 'stopped');
+            return $this->reply($exam, 'reset');
         }
 
         if ($attempt->isSubmitted()) {
@@ -79,7 +78,7 @@ class ExamSessionController extends Controller
 
         $attempt = $this->findAttempt($exam, $this->access->studentId($user));
         if ($attempt === null) {
-            return $this->reply($exam, 'stopped');
+            return $this->reply($exam, 'reset');
         }
 
         if ($attempt->isSubmitted()) {

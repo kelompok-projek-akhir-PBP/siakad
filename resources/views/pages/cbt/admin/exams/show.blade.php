@@ -117,6 +117,7 @@
                         </form>
                     @endif
 
+                    <x-ui.button :href="route('cbt.admin.exams.results', $exam)" class="w-full">Peserta &amp; Hasil</x-ui.button>
                     <x-ui.button variant="outline" :href="route('cbt.admin.exams.edit', $exam)" class="w-full">Edit</x-ui.button>
 
                     @if ($exam->attempts_count === 0)

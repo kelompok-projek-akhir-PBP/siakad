@@ -59,7 +59,7 @@
                 violationUrl: @json(route('cbt.exams.violation', $exam)),
                 showUrl: @json(route('cbt.exams.show', $exam)),
                 indexUrl: @json(route('cbt.exams.index')),
-                storageKey: 'cbt-answers-{{ $exam->id }}-{{ auth()->id() }}',
+                storageKey: 'cbt-answers-{{ $exam->id }}-{{ auth()->id() }}-{{ $attemptId }}',
                 interval: {{ (int) config('siakad.cbt.autosave_interval_seconds', 60) }} * 1000,
                 jitter: 5000,
                 limit: {{ (int) $warningLimit }},
@@ -197,6 +197,9 @@
                 switch (data.status) {
                     case 'ok':
                         return true;
+                    case 'reset':
+                        halt('Pengerjaan direset', 'Pengerjaanmu direset oleh admin. Masukkan token untuk memulai ulang dari awal.', CONFIG.showUrl);
+                        break;
                     case 'stopped':
                         halt('Ujian dihentikan', 'Ujian ini dihentikan oleh admin. Jawaban yang sudah tersimpan tetap aman.', CONFIG.indexUrl);
                         break;

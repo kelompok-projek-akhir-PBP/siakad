@@ -113,6 +113,7 @@ class ExamAttemptController extends Controller
             'exam' => $exam->load('subject'),
             'questions' => $questions,
             'saved' => $saved,
+            'attemptId' => $attempt->id,
             'warnings' => $attempt->violations()->count(),
             'warningLimit' => (int) config('siakad.cbt.warning_limit', 5),
             'remainingSeconds' => max(0, $exam->close_at->getTimestamp() - now()->getTimestamp()),
