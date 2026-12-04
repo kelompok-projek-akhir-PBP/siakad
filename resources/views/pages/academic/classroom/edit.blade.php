@@ -19,7 +19,8 @@
                         </x-ui.select>
                     </div>
                     <div class="col-span-12 md:col-span-6">
-                        <x-ui.select name="major_id" id="major_id" label="Jurusan" placeholder="Pilih Jurusan" required>
+                        <input type="hidden" name="major_id" value="{{ $classroom->major_id }}">
+                        <x-ui.select name="major_id_display" id="major_id" label="Jurusan" placeholder="Pilih Jurusan" disabled>
                             @foreach ($majors as $major)
                                 <x-ui.option value="{{ $major->id }}" :selected="old('major_id', $classroom->major_id) == $major->id">
                                     {{ $major->name }} ({{ $major->abbrevation }})
@@ -28,14 +29,16 @@
                         </x-ui.select>
                     </div>
                 </div>
-                <div class="mb-3">
-                    <x-ui.select name="teacher_id" id="teacher_id" label="Wali Kelas" placeholder="Pilih Wali Kelas (Opsional)">
-                        @foreach ($teachers as $teacher)
-                            <x-ui.option value="{{ $teacher->id }}" :selected="old('teacher_id', $classroom->teacher_id) == $teacher->id">
-                                {{ $teacher->nip }} - {{ $teacher->name }}
-                            </x-ui.option>
-                        @endforeach
-                    </x-ui.select>
+                <div class="grid grid-cols-12 gap-4 mb-3">
+                    <div class="col-span-12 md:col-span-6">
+                        <x-ui.select name="teacher_id" id="teacher_id" label="Wali Kelas" placeholder="Pilih Wali Kelas (Opsional)">
+                            @foreach ($teachers as $teacher)
+                                <x-ui.option value="{{ $teacher->id }}" :selected="old('teacher_id', $classroom->teacher_id) == $teacher->id">
+                                    {{ $teacher->nip }} - {{ $teacher->name }}
+                                </x-ui.option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
                 </div>
                 <div class="grid grid-cols-12 gap-4 mb-3">
                     <div class="col-span-12 md:col-span-6">
@@ -75,6 +78,7 @@
                 'students' => $students,
                 'enrolledByYear' => $enrolledByYear,
                 'selectedStudentIds' => $enrolledStudentIds,
+                'isEdit' => true,
             ])
         </div>
             </form>

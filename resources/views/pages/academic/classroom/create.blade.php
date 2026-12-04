@@ -38,14 +38,16 @@
                     </div>
                 </div>
 
-                <div>
-                    <x-ui.select name="teacher_id" id="teacher_id" label="Wali Kelas" placeholder="Pilih Wali Kelas (Opsional)">
-                        @foreach ($teachers as $teacher)
-                            <x-ui.option value="{{ $teacher->id }}" :selected="old('teacher_id') == $teacher->id">
-                                {{ $teacher->nip }} - {{ $teacher->name }}
-                            </x-ui.option>
-                        @endforeach
-                    </x-ui.select>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <x-ui.select name="teacher_id" id="teacher_id" label="Wali Kelas" placeholder="Pilih Wali Kelas (Opsional)">
+                            @foreach ($teachers as $teacher)
+                                <x-ui.option value="{{ $teacher->id }}" :selected="old('teacher_id') == $teacher->id">
+                                    {{ $teacher->nip }} - {{ $teacher->name }}
+                                </x-ui.option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

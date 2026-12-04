@@ -79,19 +79,7 @@
             ],
         ],
         [
-            'group' => 'Administrasi & Keuangan',
-            'items' => [
-                [
-                    'label' => 'Laporan Akademik',
-                    'icon' => 'line-chart',
-                    'url' => url('/laporan'),
-                    'active' => request()->is('laporan*'),
-                    'badge' => null,
-                ]
-            ],
-        ],
-        [
-            'group' => 'Academic',
+            'group' => 'Akademik',
             'items' => [
                 [
                     'label' => 'Kelas',
@@ -105,6 +93,13 @@
                     'icon' => 'book-open',
                     'url' => route('teaching-assignments.index'),
                     'active' => request()->routeIs('teaching-assignments.*'),
+                    'badge' => null,
+                ],
+                [
+                    'label' => 'Jadwal Pelajaran',
+                    'icon' => 'calendar-days',
+                    'url' => route('schedules.index'),
+                    'active' => request()->routeIs('schedules.*'),
                     'badge' => null,
                 ],
             ],
@@ -137,8 +132,9 @@
         ],
     ];
 
-    $userName = auth()->user()->name ?? 'Administrator';
-    $userRole = auth()->user()->role ?? (auth()->user()->email ?? 'Akademik');
+    $authUser = auth()->user();
+    $userName = $authUser?->student?->name ?? $authUser?->teacher?->name ?? $authUser?->name ?? 'Administrator';
+    $userRole = $authUser?->role ?? ($authUser?->email ?? 'Akademik');
     $userInitials = strtoupper(substr($userName, 0, 2));
 @endphp
 
@@ -255,12 +251,30 @@
     </div>
 
     <!-- Footer / User Profile & Logout -->
-    <div class="p-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
-        <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 shadow-2xs">
+    <div class="p-3 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 shrink-0 relative">
+        <div id="sidebar-profile-menu" class="hidden absolute bottom-full left-3 -mb-1 min-w-[180px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-lg overflow-hidden z-50">
+            <a href="{{ route('profile.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <x-lucide-user class="w-4 h-4 text-gray-400" />
+                <span>Profile</span>
+            </a>
+            <form method="POST" action="{{ route('logout.post') }}" class="m-0 border-t border-gray-100 dark:border-gray-800">
+                @csrf
+                <button type="submit" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer">
+                    <x-lucide-log-out class="w-4 h-4" />
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+
+        <button type="button" id="sidebar-profile-card" class="w-full flex items-center justify-between p-2 rounded-xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 shadow-2xs hover:border-gray-200 dark:hover:border-gray-700 transition-colors cursor-pointer text-left">
             <div class="flex items-center gap-2.5 min-w-0" title="{{ $userName }} ({{ $userRole }})">
-                <div class="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold flex items-center justify-center text-xs shrink-0">
-                    {{ $userInitials }}
-                </div>
+                @if ($authUser?->avatar_url)
+                    <img src="{{ $authUser->avatar_url }}" alt="{{ $userName }}" class="w-9 h-9 rounded-full object-cover border border-primary/20 shrink-0">
+                @else
+                    <div class="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold flex items-center justify-center text-xs shrink-0">
+                        {{ $userInitials }}
+                    </div>
+                @endif
                 <div class="sidebar-text min-w-0 flex-1">
                     <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate leading-tight">
                         {{ $userName }}
@@ -270,16 +284,8 @@
                     </p>
                 </div>
             </div>
-
-            <form method="POST" action="{{ route('logout.post') }}" class="sidebar-text m-0">
-                @csrf
-                <button type="submit"
-                        title="Logout"
-                        class="p-2 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer">
-                    <x-lucide-log-out class="w-4 h-4" />
-                </button>
-            </form>
-        </div>
+            <x-lucide-chevrons-up-down class="sidebar-text w-4 h-4 text-gray-400 shrink-0" />
+        </button>
     </div>
 </aside>
 
@@ -290,6 +296,20 @@
         const backdrop = document.getElementById('sidebar-backdrop');
         const header = document.getElementById('sidebar-header');
         const profileCard = document.getElementById('sidebar-profile-card');
+        const profileMenu = document.getElementById('sidebar-profile-menu');
+
+        if (profileCard && profileMenu) {
+            profileCard.addEventListener('click', function (e) {
+                e.stopPropagation();
+                profileMenu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!profileMenu.contains(e.target) && !profileCard.contains(e.target)) {
+                    profileMenu.classList.add('hidden');
+                }
+            });
+        }
 
         // Fungsi apply status collapsed / expanded pada desktop
         function setSidebarCollapsedState(isCollapsed) {

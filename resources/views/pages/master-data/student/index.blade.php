@@ -17,6 +17,35 @@
     <hr class="border-gray-200 dark:border-gray-800 my-5">
 
     <x-ui.card title="Data Siswa">
+        <form method="GET" action="{{ route('students.index') }}" class="mb-4 flex flex-wrap items-end gap-2">
+            @if (request('search'))
+                <input type="hidden" name="search" value="{{ request('search') }}">
+            @endif
+            @if (request('per_page'))
+                <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+            @endif
+            <div class="w-full sm:w-64">
+                <x-ui.select
+                    name="major_id"
+                    id="filter_major_id"
+                    label="Filter Jurusan"
+                    placeholder="Semua Jurusan"
+                >
+                    @foreach ($majors as $major)
+                        <x-ui.option value="{{ $major->id }}" :selected="request('major_id') == $major->id">
+                            {{ $major->name }} ({{ $major->abbrevation }})
+                        </x-ui.option>
+                    @endforeach
+                </x-ui.select>
+            </div>
+            <x-ui.button type="submit" variant="primary">
+                Filter
+            </x-ui.button>
+            <x-ui.button href="{{ route('students.index') }}" variant="outline">
+                Reset
+            </x-ui.button>
+        </form>
+
         <x-ui.datatable
             :headers="['No', 'Siswa', 'L/P', 'Jurusan', 'No. Telepon', 'Status', 'Aksi']"
             :search-url="route('students.index')"

@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('teaching_assignment_id')->constrained()->onDelete('cascade');
             $table->integer('day_of_week');
-            $table->foreignId('start_slot_id')->constrained('period_slot', 'id')->onDelete('cascade');
-            $table->foreignId('end_slot_id')->constrained('period_slot', 'id')->onDelete('cascade');
+            $table->foreignId('start_slot_id')->constrained('period_slots', 'id')->onDelete('cascade');
+            $table->foreignId('end_slot_id')->constrained('period_slots', 'id')->onDelete('cascade');
             $table->timestamps();
         });
     }

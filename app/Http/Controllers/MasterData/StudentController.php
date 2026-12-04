@@ -21,7 +21,12 @@ class StudentController extends Controller
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
 
+        $majors = Major::where('is_active', true)->orderBy('name')->get();
+
         $students = Student::with(['major', 'user'])
+            ->when($request->input('major_id'), function ($query, $majorId) {
+                $query->where('major_id', $majorId);
+            })
             ->when($request->input('search'), function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%")
@@ -33,7 +38,7 @@ class StudentController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('pages.master-data.student.index', compact('students'));
+        return view('pages.master-data.student.index', compact('students', 'majors'));
     }
 
     /**

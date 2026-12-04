@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Academic\ClassroomController;
+use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\TeachingAssignmentController;
 use App\Http\Controllers\Administration\RoleController;
 use App\Http\Controllers\Administration\UserController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\MasterData\SemesterController;
 use App\Http\Controllers\MasterData\StudentController;
 use App\Http\Controllers\MasterData\SubjectController;
 use App\Http\Controllers\MasterData\TeacherController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -32,6 +34,8 @@ Route::get('/ui-showcase', function () {
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'post'])->name('login.post');
+    Route::get('/auth/google', [LoginController::class, 'redirectToGoogle'])->name('login.google');
+    Route::get('/auth/google/callback', [LoginController::class, 'handleGoogleCallback'])->name('login.google.callback');
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'post'])->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'index'])->name('password.reset');
@@ -40,6 +44,9 @@ Route::middleware(['guest'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LogoutController::class, 'post'])->name('logout.post');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::resource('/roles', RoleController::class);
     Route::resource('/users', UserController::class);
@@ -57,5 +64,11 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('/teachers', TeacherController::class);
     Route::resource('/period-slots', PeriodSlotController::class);
     Route::resource('/classrooms', ClassroomController::class);
+    Route::get('/teaching-assignments/manage/{classroom}', [TeachingAssignmentController::class, 'manage'])->name('teaching-assignments.manage');
     Route::resource('/teaching-assignments', TeachingAssignmentController::class)->except(['create', 'show']);
+    Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+    Route::get('/schedules/manage/{classroom}', [ScheduleController::class, 'manage'])->name('schedules.manage');
+    Route::post('/schedules/batch', [ScheduleController::class, 'saveBatch'])->name('schedules.batch');
+    Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+    Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
 });
