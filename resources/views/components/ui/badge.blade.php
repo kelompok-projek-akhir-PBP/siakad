@@ -5,7 +5,7 @@
 ])
 
 @php
-    $baseClasses = 'inline-flex items-center font-medium rounded-full';
+    $baseClasses = 'inline-flex items-center font-medium rounded-md ring-1 ring-inset whitespace-nowrap';
 
     $sizeClasses = match ($size) {
         'sm' => 'text-[11px] px-2 py-0.5 gap-1',
@@ -13,22 +13,22 @@
     };
 
     $variantClasses = match ($variant) {
-        'secondary' => 'bg-secondary/10 text-secondary border border-secondary/20',
-        'light' => 'bg-primary-subtle text-secondary border border-primary-light/40 font-semibold',
-        'success' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-        'warning' => 'bg-amber-50 text-amber-700 border border-amber-200',
-        'danger' => 'bg-red-50 text-red-700 border border-red-200',
-        'neutral' => 'bg-gray-100 text-gray-700 border border-gray-200',
-        default => 'bg-primary-subtle text-primary border border-primary-light/60',
+        'secondary' => 'bg-secondary/10 text-secondary ring-secondary/20 dark:text-primary-light dark:ring-primary-light/25',
+        'light' => 'bg-primary/10 text-secondary ring-primary/20 dark:text-primary-light',
+        'success' => 'bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400 dark:ring-emerald-400/25',
+        'warning' => 'bg-amber-500/10 text-amber-700 ring-amber-600/25 dark:text-amber-400 dark:ring-amber-400/25',
+        'danger' => 'bg-red-500/10 text-red-700 ring-red-600/20 dark:text-red-400 dark:ring-red-400/25',
+        'neutral' => 'bg-slate-500/10 text-fg-soft ring-slate-500/20',
+        default => 'bg-primary/10 text-primary ring-primary/25 dark:text-primary-light',
     };
 
     $dotColor = match ($variant) {
-        'secondary' => 'bg-secondary',
-        'light' => 'bg-secondary',
+        'secondary' => 'bg-secondary dark:bg-primary-light',
+        'light' => 'bg-secondary dark:bg-primary-light',
         'success' => 'bg-emerald-500',
         'warning' => 'bg-amber-500',
         'danger' => 'bg-red-500',
-        'neutral' => 'bg-gray-400',
+        'neutral' => 'bg-slate-400',
         default => 'bg-primary',
     };
 @endphp

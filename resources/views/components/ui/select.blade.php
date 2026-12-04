@@ -15,8 +15,8 @@
     $errorMessage = $error ?? ($name ? $errors->first($name) : null);
 
     $borderClasses = $hasError
-        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-        : 'border-gray-300 focus:border-primary focus:ring-primary/20';
+        ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+        : 'border-line-strong focus:border-primary focus:ring-primary/15';
 @endphp
 
 <div class="w-full">
@@ -31,7 +31,7 @@
             @if ($required) required @endif
             @if ($disabled) disabled @endif
             {{ $attributes->merge([
-                'class' => "w-full text-sm text-gray-800 bg-white border rounded-lg px-3.5 py-2.5 appearance-none pr-10 transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-gray-100 disabled:cursor-not-allowed {$borderClasses}"
+                'class' => "w-full text-sm text-fg bg-surface border rounded-lg shadow-xs px-3.5 py-2.5 appearance-none pr-10 transition duration-150 focus:outline-none focus:ring-4 disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed {$borderClasses}"
             ]) }}
         >
             @if ($placeholder)
@@ -40,7 +40,7 @@
             {{ $slot }}
         </select>
 
-        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-fg-muted">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
@@ -48,8 +48,8 @@
     </div>
 
     @if ($errorMessage)
-        <p class="text-xs text-red-600 mt-1 font-medium">{{ $errorMessage }}</p>
+        <p class="text-xs text-red-600 dark:text-red-400 mt-1.5 font-medium">{{ $errorMessage }}</p>
     @elseif ($hint)
-        <p class="text-xs text-gray-500 mt-1">{{ $hint }}</p>
+        <p class="text-xs text-fg-muted mt-1.5">{{ $hint }}</p>
     @endif
 </div>

@@ -3,7 +3,7 @@
 ])
 
 <x-layout.app :title="$title">
-    <div class="flex min-h-screen bg-slate-50 dark:bg-gray-950 font-sans transition-colors duration-200">
+    <div class="flex min-h-screen bg-canvas font-sans transition-colors duration-200">
         <x-sidebar />
         <div class="flex-1 flex flex-col min-w-0">
             <x-navbar />
