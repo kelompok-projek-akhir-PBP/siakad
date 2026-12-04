@@ -1,7 +1,7 @@
 <x-layout.main title="Notifikasi">
     <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Notifikasi</h1>
-        <p class="text-sm text-gray-500 mt-1">{{ $unreadCount }} belum dibaca.</p>
+        <h1 class="text-xl font-semibold text-fg dark:text-white">Notifikasi</h1>
+        <p class="text-sm text-fg-muted mt-1">{{ $unreadCount }} belum dibaca.</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
@@ -22,23 +22,23 @@
 
         @forelse ($notifications as $notification)
             <a href="{{ route('notifications.open', $notification->id) }}"
-               class="flex items-start gap-3 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50">
+               class="flex items-start gap-3 py-3 border-b border-line last:border-0 hover:bg-surface-muted">
                 <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary shrink-0 flex items-center justify-center">
                     <x-dynamic-component :component="'lucide-'.$notification->icon()" class="w-4 h-4" />
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm {{ $notification->isRead() ? 'text-gray-700' : 'font-semibold text-gray-900' }}">
+                    <p class="text-sm {{ $notification->isRead() ? 'text-fg-soft' : 'font-semibold text-fg' }}">
                         {{ $notification->title }}
                     </p>
-                    <p class="text-xs text-gray-500 mt-0.5">{{ $notification->message }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1">{{ $notification->created_at->locale('id')->diffForHumans() }}</p>
+                    <p class="text-xs text-fg-muted mt-0.5">{{ $notification->message }}</p>
+                    <p class="text-[11px] text-fg-muted mt-1">{{ $notification->created_at->locale('id')->diffForHumans() }}</p>
                 </div>
                 @unless ($notification->isRead())
                     <span class="w-2 h-2 rounded-full bg-primary shrink-0 mt-2"></span>
                 @endunless
             </a>
         @empty
-            <p class="text-sm text-gray-500">Belum ada notifikasi.</p>
+            <p class="text-sm text-fg-muted">Belum ada notifikasi.</p>
         @endforelse
 
         <div class="my-3">

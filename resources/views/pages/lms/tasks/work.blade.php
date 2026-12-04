@@ -2,8 +2,8 @@
 
 <x-layout.main :title="$task->title">
     <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">{{ $task->title }}</h1>
-        <p class="text-sm text-gray-500 mt-1">
+        <h1 class="text-xl font-semibold text-fg dark:text-white">{{ $task->title }}</h1>
+        <p class="text-sm text-fg-muted mt-1">
             {{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }} ·
             Tenggat {{ $task->due_at->format('d M Y H:i') }}
         </p>
@@ -16,10 +16,10 @@
 
         @foreach ($questions as $i => $question)
             <x-ui.card>
-                <p class="text-sm font-semibold text-gray-800 mb-3">{{ $i + 1 }}. {{ $question->question_text }}</p>
+                <p class="text-sm font-semibold text-fg mb-3">{{ $i + 1 }}. {{ $question->question_text }}</p>
                 <div class="space-y-2">
                     @foreach ($question->options as $j => $option)
-                        <label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                        <label class="flex items-start gap-2 text-sm text-fg-soft cursor-pointer">
                             <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" class="mt-1">
                             <span>{{ chr(65 + $j) }}. {{ $option->option_text }}</span>
                         </label>

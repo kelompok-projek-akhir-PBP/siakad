@@ -1,7 +1,7 @@
 <x-layout.main title="Kelola Ujian">
     <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Kelola Ujian (CBT)</h1>
-        <p class="text-sm text-gray-500 mt-1">Buat ujian, susun soal, pilih kelas peserta, dan kelola token.</p>
+        <h1 class="text-xl font-semibold text-fg dark:text-white">Kelola Ujian (CBT)</h1>
+        <p class="text-sm text-fg-muted mt-1">Buat ujian, susun soal, pilih kelas peserta, dan kelola token.</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
@@ -35,19 +35,19 @@
         </div>
 
         @if ($exams->isEmpty())
-            <p class="text-sm text-gray-500">Belum ada ujian.</p>
+            <p class="text-sm text-fg-muted">Belum ada ujian.</p>
         @else
             <x-ui.table :striped="true" :headers="['No', 'Judul', 'Mapel', 'Kategori', 'Jadwal', 'Soal', 'Kelas', 'Status', 'Aksi']">
                 @foreach ($exams as $i => $exam)
                     @php([$phaseLabel, $phaseVariant] = $exam->phase())
                     <tr>
                         <td class="px-5 py-3 text-center">{{ $exams->firstItem() + $i }}</td>
-                        <td class="px-5 py-3 font-medium text-gray-800">{{ $exam->title }}</td>
+                        <td class="px-5 py-3 font-medium text-fg">{{ $exam->title }}</td>
                         <td class="px-5 py-3 text-center">{{ $exam->subject->name }}</td>
                         <td class="px-5 py-3 text-center">
                             <x-ui.badge variant="light" size="sm">{{ $exam->category }}</x-ui.badge>
                         </td>
-                        <td class="px-5 py-3 text-center text-xs text-gray-600">
+                        <td class="px-5 py-3 text-center text-xs text-fg-soft">
                             {{ $exam->open_at->format('d M Y H:i') }}
                             &ndash;
                             {{ $exam->close_at->isSameDay($exam->open_at) ? $exam->close_at->format('H:i') : $exam->close_at->format('d M Y H:i') }}

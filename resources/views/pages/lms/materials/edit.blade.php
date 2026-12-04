@@ -3,8 +3,8 @@
 <x-layout.main title="Edit Materi">
     <header class="mb-3">
         <a href="{{ route('lms.materials.show', $material) }}" class="text-xs text-primary hover:underline">← {{ $material->title }}</a>
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white mt-2">Edit Materi</h1>
-        <p class="text-sm text-gray-500 mt-1">{{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }}</p>
+        <h1 class="text-xl font-semibold text-fg dark:text-white mt-2">Edit Materi</h1>
+        <p class="text-sm text-fg-muted mt-1">{{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }}</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
@@ -24,7 +24,7 @@
                         @foreach ($material->attachments as $attachment)
                             <li class="flex items-center gap-2 text-sm">
                                 <input id="rm-{{ $attachment->id }}" type="checkbox" name="remove_attachments[]" value="{{ $attachment->id }}">
-                                <label for="rm-{{ $attachment->id }}" class="cursor-pointer select-none text-gray-700">
+                                <label for="rm-{{ $attachment->id }}" class="cursor-pointer select-none text-fg-soft">
                                     {{ $attachment->type === 'file' ? $attachment->original_name : $attachment->url }}
                                     <span class="text-xs text-red-500">(centang untuk menghapus)</span>
                                 </label>
@@ -50,7 +50,7 @@
                 <x-ui.label value="Tambah Tautan Eksternal" />
                 <div id="links-wrapper" class="space-y-2">
                     <input type="url" name="links[]" placeholder="https://..."
-                           class="w-full text-sm border border-gray-300 rounded-lg px-3.5 py-2.5">
+                           class="w-full text-sm border border-line-strong rounded-lg px-3.5 py-2.5">
                 </div>
                 <button type="button" id="add-link" class="text-xs text-primary mt-2 cursor-pointer">+ Tambah tautan</button>
                 @foreach ($errors->get('links*') as $messages)
