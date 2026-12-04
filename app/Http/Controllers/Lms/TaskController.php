@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lms\StoreTaskRequest;
 use App\Http\Requests\Lms\UpdateTaskRequest;
+use App\Services\Notification\NotificationService;
 use App\Models\LmsTask;
 use App\Models\LmsTaskSubmission;
 use App\Models\Teacher;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
 {
-    public function __construct(private RoomAccess $access)
+    public function __construct(private RoomAccess $access, private NotificationService $notifier,) 
     {
     }
 
@@ -38,6 +39,10 @@ class TaskController extends Controller
                 'created_by_teacher_id' => $teacher->id,
                 'published_at' => $request->boolean('publish') ? now() : null,
             ]);
+
+            if ($task->published_at !== null) {
+                $this->notifier->taskPublished($task);
+            }
 
             $this->storeQuestions($task, $request->input('questions'));
             return $task;
@@ -161,6 +166,7 @@ class TaskController extends Controller
         }
 
         $lmsTask->update(['published_at' => now()]);
+        $this->notifier->taskPublished($lmsTask);
         toastr()->success('Tugas berhasil diterbitkan');
 
         return back();

@@ -7,13 +7,14 @@ use App\Models\ClassEnrollment;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Services\Cbt\ExamFinalizer;
+use App\Services\Notification\NotificationService;
 use App\Support\ClassroomName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class ExamResultController extends Controller
 {
-    public function __construct(private ExamFinalizer $finalizer)
+    public function __construct(private ExamFinalizer $finalizer, private NotificationService $notifier, ) 
     {
     }
 
@@ -104,6 +105,7 @@ class ExamResultController extends Controller
 
         $this->finalizer->finalizeOverdue($exam);
         $exam->update(['results_announced_at' => now()]);
+        $this->notifier->examResultsAnnounced($exam);
         toastr()->success('Hasil ujian diumumkan. Siswa kini dapat melihat nilainya.');
         return back();
     }
