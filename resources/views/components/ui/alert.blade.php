@@ -6,17 +6,17 @@
 
 @php
     $typeClasses = match ($type) {
-        'success' => 'border-emerald-500/30 border-l-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
-        'warning' => 'border-amber-500/30 border-l-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300',
-        'danger' => 'border-red-500/30 border-l-red-500 bg-red-500/10 text-red-800 dark:text-red-300',
-        default => 'border-primary/30 border-l-primary bg-primary/10 text-secondary dark:text-primary-light',
+        'success' => 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300',
+        'warning' => 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
+        'danger' => 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-300',
+        default => 'bg-primary-subtle/50 dark:bg-primary/15 border-primary-light/60 dark:border-primary/30 text-secondary dark:text-primary-light',
     };
 
     $iconColor = match ($type) {
-        'success' => 'text-emerald-600 dark:text-emerald-400',
-        'warning' => 'text-amber-600 dark:text-amber-400',
-        'danger' => 'text-red-600 dark:text-red-400',
-        default => 'text-primary',
+        'success' => 'text-emerald-500 dark:text-emerald-400',
+        'warning' => 'text-amber-500 dark:text-amber-400',
+        'danger' => 'text-red-500 dark:text-red-400',
+        default => 'text-primary dark:text-primary-light',
     };
 @endphp
 
@@ -55,8 +55,8 @@
         <button
             type="button"
             onclick="this.closest('[role=alert]').remove()"
-            class="shrink-0 -mr-1 -mt-1 p-1 text-fg-muted hover:text-fg rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-            aria-label="Tutup"
+            class="shrink-0 -mr-1 -mt-1 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            aria-label="Close"
         >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

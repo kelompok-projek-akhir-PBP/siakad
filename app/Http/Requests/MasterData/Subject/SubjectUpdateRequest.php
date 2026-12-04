@@ -24,12 +24,14 @@ class SubjectUpdateRequest extends FormRequest
     public function rules(): array
     {
         $subject_id = $this->route('subject');
+
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')],
+            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')->ignore($subject_id)],
             'kkm' => 'required|integer',
             'weight_activity' => 'required|integer',
             'weight_lesson' => 'required|integer',
-            'is_active_checkbox' => 'nullable'
+            'weight_exam' => 'required|integer',
+            'is_active_checkbox' => 'nullable',
         ];
     }
 }

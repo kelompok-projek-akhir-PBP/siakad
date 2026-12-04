@@ -4,7 +4,7 @@
     'required' => false,
 ])
 
-<label @if($for) for="{{ $for }}" @endif {{ $attributes->merge(['class' => 'block text-[13px] font-medium text-fg-soft mb-1.5']) }}>
+<label @if($for) for="{{ $for }}" @endif {{ $attributes->merge(['class' => 'block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5']) }}>
     {{ $value ?? $slot }}
     @if ($required)
         <span class="text-red-500 ml-0.5">*</span>

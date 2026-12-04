@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Classroom;
 use App\Models\ClassEnrollment;
+use App\Models\Classroom;
 use App\Models\Exam;
 use App\Models\ExamAnswer;
 use App\Models\ExamAttempt;
@@ -24,6 +24,7 @@ class CbtDemoSeeder extends Seeder
 
         if (! $semester || ! $admin || $subjects->count() < 2) {
             $this->command?->error('Data dasar belum ada. Jalankan PermissionSeeder dan LmsCbtDemoSeeder dulu.');
+
             return;
         }
 
@@ -34,6 +35,7 @@ class CbtDemoSeeder extends Seeder
 
         if (! $classroom) {
             $this->command?->error('Kelas 10 RPL 1 belum ada. Jalankan LmsCbtDemoSeeder dulu.');
+
             return;
         }
 
@@ -106,6 +108,7 @@ class CbtDemoSeeder extends Seeder
                 }
             }
         }
+
         return $exam;
     }
 
