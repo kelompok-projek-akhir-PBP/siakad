@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MasterData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Semester\SemesterStoreRequest;
 use App\Http\Requests\MasterData\Semester\SemesterUpdateRequest;
+use App\Models\AcademicYear;
 use App\Models\Semester;
 use Illuminate\Http\Request;
 
@@ -13,10 +14,21 @@ class SemesterController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $semesters = Semester::query()->latest()->paginate(10)->withQueryString();
-        return view('pages.master-data.semester.index', compact('semesters'));
+        $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
+
+        $semesters = Semester::with('academic_year')
+            ->when($request->input('search'), function ($query, $search) {
+                $query->where('type', 'LIKE', "%{$search}%");
+            })
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $academicYears = AcademicYear::orderBy('name', 'desc')->get();
+
+        return view('pages.master-data.semester.index', compact('semesters', 'academicYears'));
     }
 
     /**
@@ -42,6 +54,7 @@ class SemesterController extends Controller
         }
         Semester::create($requestData);
         toastr()->success('Berhasil membuat semester baru');
+
         return back();
     }
 
@@ -59,7 +72,9 @@ class SemesterController extends Controller
     public function edit(string $id)
     {
         $semester = Semester::findOrFail($id);
-        return view('pages.master-data.semester.edit', compact('semester'));
+        $academicYears = AcademicYear::orderBy('name', 'desc')->get();
+
+        return view('pages.master-data.semester.edit', compact('semester', 'academicYears'));
     }
 
     /**
@@ -78,6 +93,7 @@ class SemesterController extends Controller
         }
         $semester->update($requestData);
         toastr()->success('Berhasil memperbarui data semeter');
+
         return redirect()->route('semesters.index');
 
     }
@@ -85,11 +101,20 @@ class SemesterController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
+        if ($request->filled('ids')) {
+            $ids = (array) $request->input('ids');
+            Semester::whereIn('id', $ids)->delete();
+            toastr()->success('Berhasil menghapus '.count($ids).' data semester');
+
+            return back();
+        }
+
         $semester = Semester::findOrFail($id);
         $semester->delete();
         toastr()->success('Berhasil menghapus data semester');
+
         return back();
     }
 }

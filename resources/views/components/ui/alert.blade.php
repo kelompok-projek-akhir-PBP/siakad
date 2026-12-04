@@ -6,17 +6,17 @@
 
 @php
     $typeClasses = match ($type) {
-        'success' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
-        'warning' => 'bg-amber-50 border-amber-200 text-amber-800',
-        'danger' => 'bg-red-50 border-red-200 text-red-800',
-        default => 'bg-primary-subtle/50 border-primary-light/60 text-secondary',
+        'success' => 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300',
+        'warning' => 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
+        'danger' => 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-300',
+        default => 'bg-primary-subtle/50 dark:bg-primary/15 border-primary-light/60 dark:border-primary/30 text-secondary dark:text-primary-light',
     };
 
     $iconColor = match ($type) {
-        'success' => 'text-emerald-500',
-        'warning' => 'text-amber-500',
-        'danger' => 'text-red-500',
-        default => 'text-primary',
+        'success' => 'text-emerald-500 dark:text-emerald-400',
+        'warning' => 'text-amber-500 dark:text-amber-400',
+        'danger' => 'text-red-500 dark:text-red-400',
+        default => 'text-primary dark:text-primary-light',
     };
 @endphp
 
@@ -57,7 +57,7 @@
         <button
             type="button"
             onclick="this.closest('[role=alert]').remove()"
-            class="shrink-0 -mr-1 -mt-1 p-1 text-gray-400 hover:text-gray-600 rounded-md hover:bg-black/5 cursor-pointer"
+            class="shrink-0 -mr-1 -mt-1 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
             aria-label="Close"
         >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

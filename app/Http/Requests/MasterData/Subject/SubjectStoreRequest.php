@@ -27,7 +27,8 @@ class SubjectStoreRequest extends FormRequest
             'kkm' => 'required|integer',
             'weight_activity' => 'required|integer',
             'weight_lesson' => 'required|integer',
-            'is_active_checkbox' => 'nullable'
+            'weight_exam' => 'required|integer',
+            'is_active_checkbox' => 'nullable',
         ];
     }
 }

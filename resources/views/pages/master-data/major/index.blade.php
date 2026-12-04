@@ -1,7 +1,7 @@
 <x-layout.main title="Jurusan">
     <header class="mb-3">
-        <h1 class="text-gray-800 dark:text-gray-200">Jurusan</h1>
-        <hr class="text-gray-200 my-5">
+        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Jurusan</h1>
+        <hr class="border-gray-200 dark:border-gray-800 my-5">
     </header>
 
     <div class="grid grid-cols-12 gap-4">
@@ -35,8 +35,8 @@
                     </div>
 
                     <div class="mb-3 text-end">
-                        <input id="is_active" name="is_active_checkbox" type="checkbox">
-                        <label for="is_active" class="select-none cursor-pointer text-sm">Jurusan Aktif</label>
+                        <input id="is_active" name="is_active_checkbox" type="checkbox" class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
+                        <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Jurusan Aktif</label>
                     </div>
 
                     <div class="my-5 grid grid-cols-12 gap-2">
@@ -54,23 +54,39 @@
         {{-- Kolom Kanan: Pencarian + Tabel + Pagination --}}
         <div class="col-span-12 md:col-span-8">
             <x-ui.card title="Data Jurusan">
-                <form action="{{ route('majors.index') }}" method="GET">
-                    <x-ui.input
-                        id="search"
-                        name="search"
-                        placeholder="Cari Jurusan"
-                        value="{{ request('search') }}"
-                    />
-                    <button type="submit" class="d-none"></button>
-                </form>
-
-                <x-ui.table :striped="true" :headers="['No', 'Nama', 'Singkatan', 'Aktif', 'Aksi']">
+                <x-ui.datatable
+                    :headers="['No', 'Nama', 'Singkatan', 'Aktif', 'Aksi']"
+                    :search-url="route('majors.index')"
+                    :bulk-delete-url="route('majors.destroy', 'bulk')"
+                    search-placeholder="Cari Jurusan..."
+                    :paginator="$majors"
+                >
                     @foreach ($majors as $index => $item)
                         <tr class="text-center">
-                            <td class="p-3">{{ $index + 1 }}</td>
+                            <td class="px-4 py-3">
+                                <input
+                                    type="checkbox"
+                                    value="{{ $item->id }}"
+                                    data-row-checkbox
+                                    class="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-primary focus:ring-primary cursor-pointer"
+                                >
+                            </td>
+                            <td class="p-3">{{ $majors->firstItem() + $index }}</td>
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->abbrevation }}</td>
-                            <td>{{ $item->is_active }}</td>
+                            <td>
+                                @if ($item->is_active)
+                                    <x-ui.badge variant="success">
+                                        <x-lucide-check-circle class="w-3.5 h-3.5" />
+                                        Aktif
+                                    </x-ui.badge>
+                                @else
+                                    <x-ui.badge variant="danger">
+                                        <x-lucide-x-circle class="w-3.5 h-3.5" />
+                                        Tidak Aktif
+                                    </x-ui.badge>
+                                @endif
+                            </td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
                                     <x-ui.button
@@ -92,11 +108,7 @@
                             </td>
                         </tr>
                     @endforeach
-                </x-ui.table>
-
-                <div class="my-3">
-                    {{ $majors->links() }}
-                </div>
+                </x-ui.datatable>
             </x-ui.card>
         </div>
     </div>

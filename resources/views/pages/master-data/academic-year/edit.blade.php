@@ -1,7 +1,7 @@
 <x-layout.main title="Tahun Ajaran">
     <header class="mb-3">
-        <h1 class="text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
-        <hr class="text-gray-200 my-5">
+        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
+        <hr class="border-gray-200 dark:border-gray-800 my-5">
     </header>
     <div>
         <x-ui.card title="Buat Tahun Ajaran Baru">
@@ -43,11 +43,11 @@
                 </div>
                 <div class="mb-3 text-end">
                     @if ($academicYear->is_active)
-                        <input id="is_active" name="is_active_checkbox" type="checkbox" checked>
+                        <input id="is_active" name="is_active_checkbox" type="checkbox" checked class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
                     @else
-                        <input id="is_active" name="is_active_checkbox" type="checkbox">
+                        <input id="is_active" name="is_active_checkbox" type="checkbox" class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
                     @endif
-                    <label for="is_active" class="select-none cursor-pointer">Tahun Ajaran Aktif</label>
+                    <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Tahun Ajaran Aktif</label>
                 </div>
                 <div class="my-5 grid grid-cols-12 gap-2">
                     <div class="col-span-6"></div>
