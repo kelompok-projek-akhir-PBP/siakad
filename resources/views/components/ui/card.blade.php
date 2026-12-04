@@ -4,36 +4,35 @@
     'header' => null,
     'footer' => null,
     'hover' => false,
+    'flush' => false,
 ])
 
 @php
-    $hoverClass = $hover ? 'transition-all duration-200 hover:shadow-md hover:-translate-y-0.5' : '';
+    $hoverClass = $hover ? 'transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md' : '';
 @endphp
 
-<div {{ $attributes->merge(['class' => "bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden {$hoverClass}"]) }}>
+<div {{ $attributes->merge(['class' => "bg-surface border border-line rounded-xl shadow-xs overflow-hidden {$hoverClass}"]) }}>
     @if ($header || $title)
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
             @if ($header)
                 {{ $header }}
             @else
-                <div>
-                    <h3 class="text-base font-semibold text-gray-800 leading-tight">
-                        {{ $title }}
-                    </h3>
+                <div class="min-w-0">
+                    <h3 class="text-[15px] font-semibold tracking-tight text-fg leading-tight">{{ $title }}</h3>
                     @if ($subtitle)
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $subtitle }}</p>
+                        <p class="text-xs text-fg-muted mt-1">{{ $subtitle }}</p>
                     @endif
                 </div>
             @endif
         </div>
     @endif
 
-    <div class="p-5">
+    <div class="{{ $flush ? '' : 'p-5' }}">
         {{ $slot }}
     </div>
 
     @if ($footer)
-        <div class="px-5 py-3.5 bg-gray-50/75 border-t border-gray-100 text-sm">
+        <div class="px-5 py-3.5 bg-surface-muted/60 border-t border-line text-sm text-fg-soft">
             {{ $footer }}
         </div>
     @endif

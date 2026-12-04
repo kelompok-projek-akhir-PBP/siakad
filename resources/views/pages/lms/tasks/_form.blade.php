@@ -55,21 +55,21 @@
 
 @unless ($locked)
     <template id="q-template">
-        <div class="q-item border border-gray-200 rounded-lg p-4 space-y-2">
+        <div class="q-item border border-line rounded-lg p-4 space-y-2">
             <div class="flex justify-between">
-                <span class="q-number text-xs font-semibold text-gray-500"></span>
+                <span class="q-number text-xs font-semibold text-fg-muted"></span>
                 <button type="button" class="remove-q text-xs text-red-600 cursor-pointer">Hapus</button>
             </div>
             <textarea name="questions[__Q__][text]" rows="2" required placeholder="Teks soal"
-                      class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2"></textarea>
+                      class="w-full text-sm border border-line-strong rounded-lg px-3 py-2"></textarea>
             @foreach (['A', 'B', 'C', 'D'] as $i => $letter)
                 <div class="flex items-center gap-2">
                     <input type="radio" name="questions[__Q__][correct]" value="{{ $i }}" required title="Kunci jawaban">
                     <span class="text-sm w-4">{{ $letter }}</span>
-                    <input type="text" name="questions[__Q__][options][{{ $i }}]" required class="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-2">
+                    <input type="text" name="questions[__Q__][options][{{ $i }}]" required class="flex-1 text-sm border border-line-strong rounded-lg px-3 py-2">
                 </div>
             @endforeach
-            <p class="text-[11px] text-gray-400">Pilih radio di samping jawaban yang benar.</p>
+            <p class="text-[11px] text-fg-muted">Pilih radio di samping jawaban yang benar.</p>
         </div>
     </template>
 

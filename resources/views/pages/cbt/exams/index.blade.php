@@ -11,14 +11,14 @@
 
 <x-layout.main title="Ujian Saya">
     <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Ujian Saya</h1>
-        <p class="text-sm text-gray-500 mt-1">Daftar ujian CBT untuk kelasmu pada semester aktif.</p>
+        <h1 class="text-xl font-semibold text-fg dark:text-white">Ujian Saya</h1>
+        <p class="text-sm text-fg-muted mt-1">Daftar ujian CBT untuk kelasmu pada semester aktif.</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
     @if ($rows->isEmpty())
         <x-ui.card>
-            <p class="text-sm text-gray-500">Belum ada ujian untuk kelasmu.</p>
+            <p class="text-sm text-fg-muted">Belum ada ujian untuk kelasmu.</p>
         </x-ui.card>
     @else
         <x-ui.card>
@@ -29,12 +29,12 @@
                         [$label, $variant] = $stateMap[$row['state']];
                     @endphp
                     <tr>
-                        <td class="px-5 py-3 font-medium text-gray-800">
+                        <td class="px-5 py-3 font-medium text-fg">
                             {{ $exam->title }}
-                            <span class="block text-xs font-normal text-gray-400">{{ $exam->category }} &middot; {{ $exam->questions_count }} soal</span>
+                            <span class="block text-xs font-normal text-fg-muted">{{ $exam->category }} &middot; {{ $exam->questions_count }} soal</span>
                         </td>
                         <td class="px-5 py-3 text-center">{{ $exam->subject->name }}</td>
-                        <td class="px-5 py-3 text-center text-xs text-gray-600">
+                        <td class="px-5 py-3 text-center text-xs text-fg-soft">
                             {{ $exam->open_at->format('d M Y H:i') }}
                             &ndash;
                             {{ $exam->close_at->isSameDay($exam->open_at) ? $exam->close_at->format('H:i') : $exam->close_at->format('d M Y H:i') }}

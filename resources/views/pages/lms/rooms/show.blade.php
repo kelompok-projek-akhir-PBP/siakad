@@ -3,10 +3,10 @@
 <x-layout.main :title="$room->subject->name">
     <header class="mb-3">
         <a href="{{ $backUrl }}" class="text-xs text-primary hover:underline">← Kembali ke daftar ruang</a>
-        <h1 class="text-xl font-semibold mt2 text-gray-900 dark:text-white">
+        <h1 class="text-xl font-semibold mt2 text-fg dark:text-white">
             {{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }}
         </h1>
-        <p class="text-sm text-gray-500 mt-1">Pengampu: {{ $room->teacher->name }}</p>
+        <p class="text-sm text-fg-muted mt-1">Pengampu: {{ $room->teacher->name }}</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
@@ -20,10 +20,10 @@
 
         @forelse ($materials as $material)
             <a href="{{ route('lms.materials.show', $material) }}"
-               class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50">
+               class="flex items-center justify-between py-3 border-b border-line last:border-0 hover:bg-surface-muted">
                 <div>
-                    <p class="text-sm font-medium text-gray-800">{{ $material->title }}</p>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-sm font-medium text-fg">{{ $material->title }}</p>
+                    <p class="text-xs text-fg-muted">
                         {{ $material->attachments_count }} lampiran · {{ $material->created_at->format('d M Y H:i') }}
                     </p>
                 </div>
@@ -32,7 +32,7 @@
                 @endif
             </a>
         @empty
-            <p class="text-sm text-gray-500">Belum ada materi.</p>
+            <p class="text-sm text-fg-muted">Belum ada materi.</p>
         @endforelse
     </x-ui.card>
 
@@ -45,10 +45,10 @@
 
         @forelse ($tasks as $task)
             <a href="{{ route('lms.tasks.show', $task) }}"
-            class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50">
+            class="flex items-center justify-between py-3 border-b border-line last:border-0 hover:bg-surface-muted">
                 <div>
-                    <p class="text-sm font-medium text-gray-800">{{ $task->title }}</p>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-sm font-medium text-fg">{{ $task->title }}</p>
+                    <p class="text-xs text-fg-muted">
                         {{ $task->questions_count }} soal · Tenggat {{ $task->due_at->format('d M Y H:i') }}
                     </p>
                 </div>
@@ -61,7 +61,7 @@
                 </div>
             </a>
         @empty
-            <p class="text-sm text-gray-500">Belum ada tugas.</p>
+            <p class="text-sm text-fg-muted">Belum ada tugas.</p>
         @endforelse
     </x-ui.card>
 </x-layout.main>

@@ -15,6 +15,28 @@
     --color-2C5EAD: #2C5EAD;
     --color-4BB8FA: #4BB8FA;
     --color-C4E2F5: #C4E2F5;
+
+    color-scheme: light;
+    --canvas: #F6F8FB;
+    --surface: #FFFFFF;
+    --surface-muted: #F1F4F9;
+    --line: #E3E8EF;
+    --line-strong: #CBD3DF;
+    --fg: #0F172A;
+    --fg-soft: #475569;
+    --fg-muted: #6B7A90;
+}
+
+.dark {
+    color-scheme: dark;
+    --canvas: #030712;
+    --surface: #111827;
+    --surface-muted: #1A2333;
+    --line: #263041;
+    --line-strong: #374357;
+    --fg: #E5EAF2;
+    --fg-soft: #AAB4C4;
+    --fg-muted: #7F8CA0;
 }
 
 @theme {
@@ -25,4 +47,22 @@
     --color-secondary: #2C5EAD;
     --color-primary-light: #4BB8FA;
     --color-primary-subtle: #C4E2F5;
+}
+
+@theme inline {
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-fg: var(--fg);
+    --color-fg-soft: var(--fg-soft);
+    --color-fg-muted: var(--fg-muted);
+}
+
+@layer base {
+    body {
+        background-color: var(--canvas);
+        color: var(--fg);
+    }
 }

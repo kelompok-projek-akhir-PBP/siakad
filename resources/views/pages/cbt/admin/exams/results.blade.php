@@ -14,12 +14,12 @@
     <header class="mb-3">
         <a href="{{ route('cbt.admin.exams.show', $exam) }}" class="text-xs text-primary hover:underline">&larr; {{ $exam->title }}</a>
         <div class="flex items-center gap-2 mt-2">
-            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Peserta &amp; Hasil</h1>
+            <h1 class="text-xl font-semibold text-fg dark:text-white">Peserta &amp; Hasil</h1>
             @if ($exam->resultsAnnounced())
                 <x-ui.badge variant="success" size="sm" dot>Diumumkan</x-ui.badge>
             @endif
         </div>
-        <p class="text-sm text-gray-500 mt-1">
+        <p class="text-sm text-fg-muted mt-1">
             {{ $exam->subject->name }} &middot; {{ $exam->category }} &middot;
             {{ $exam->open_at->format('d M Y H:i') }} &ndash; {{ $exam->close_at->format('d M Y H:i') }}
         </p>
@@ -29,7 +29,7 @@
     {{-- Pengumuman hasil --}}
     <x-ui.card title="Pengumuman Hasil" class="mb-4">
         @if ($exam->resultsAnnounced())
-            <p class="text-sm text-gray-600 mb-3">
+            <p class="text-sm text-fg-soft mb-3">
                 Diumumkan pada {{ $exam->results_announced_at->format('d M Y H:i') }}. Siswa dapat melihat nilai akhirnya.
             </p>
             <form action="{{ route('cbt.admin.exams.unannounce', $exam) }}" method="POST"
@@ -39,7 +39,7 @@
                 <x-ui.button type="submit" variant="outline-secondary">Tarik Pengumuman</x-ui.button>
             </form>
         @elseif ($canAnnounce)
-            <p class="text-sm text-gray-600 mb-3">
+            <p class="text-sm text-fg-soft mb-3">
                 Ujian sudah ditutup. Pengerjaan yang belum dikumpulkan akan diselesaikan otomatis saat diumumkan.
             </p>
             <form action="{{ route('cbt.admin.exams.announce', $exam) }}" method="POST"
@@ -49,11 +49,11 @@
                 <x-ui.button type="submit" variant="success">Umumkan Hasil</x-ui.button>
             </form>
         @elseif (! $exam->isPublished())
-            <p class="text-sm text-gray-500">Ujian sedang disembunyikan (draf). Terbitkan dulu agar hasil bisa diumumkan.</p>
+            <p class="text-sm text-fg-muted">Ujian sedang disembunyikan (draf). Terbitkan dulu agar hasil bisa diumumkan.</p>
         @elseif ($closed)
-            <p class="text-sm text-gray-500">Menyelesaikan pengumpulan terakhir. Muat ulang halaman ini beberapa detik lagi.</p>
+            <p class="text-sm text-fg-muted">Menyelesaikan pengumpulan terakhir. Muat ulang halaman ini beberapa detik lagi.</p>
         @else
-            <p class="text-sm text-gray-500">
+            <p class="text-sm text-fg-muted">
                 Tombol Umumkan Hasil muncul setelah ujian ditutup pada {{ $exam->close_at->format('d M Y H:i') }}.
             </p>
         @endif
@@ -79,34 +79,34 @@
     {{-- Statistik --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
         <x-ui.card>
-            <p class="text-xs text-gray-500">Peserta</p>
-            <p class="text-2xl font-bold text-gray-800 mt-1">{{ $stats['participants'] }}</p>
+            <p class="text-xs text-fg-muted">Peserta</p>
+            <p class="text-2xl font-bold text-fg mt-1">{{ $stats['participants'] }}</p>
         </x-ui.card>
         <x-ui.card>
-            <p class="text-xs text-gray-500">Sudah mengumpulkan</p>
+            <p class="text-xs text-fg-muted">Sudah mengumpulkan</p>
             <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $stats['submitted'] }}</p>
         </x-ui.card>
         <x-ui.card>
-            <p class="text-xs text-gray-500">Sedang mengerjakan</p>
+            <p class="text-xs text-fg-muted">Sedang mengerjakan</p>
             <p class="text-2xl font-bold text-primary mt-1">{{ $stats['working'] }}</p>
         </x-ui.card>
         <x-ui.card>
-            <p class="text-xs text-gray-500">Belum / tidak mengerjakan</p>
+            <p class="text-xs text-fg-muted">Belum / tidak mengerjakan</p>
             <p class="text-2xl font-bold text-red-600 mt-1">{{ $stats['pending'] }}</p>
         </x-ui.card>
     </div>
 
     <div class="grid grid-cols-3 gap-4 mb-4">
         <x-ui.card>
-            <p class="text-xs text-gray-500">Rata-rata</p>
-            <p class="text-2xl font-bold text-gray-800 mt-1">{{ $stats['average'] ?? '-' }}</p>
+            <p class="text-xs text-fg-muted">Rata-rata</p>
+            <p class="text-2xl font-bold text-fg mt-1">{{ $stats['average'] ?? '-' }}</p>
         </x-ui.card>
         <x-ui.card>
-            <p class="text-xs text-gray-500">Tertinggi</p>
+            <p class="text-xs text-fg-muted">Tertinggi</p>
             <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $stats['highest'] ?? '-' }}</p>
         </x-ui.card>
         <x-ui.card>
-            <p class="text-xs text-gray-500">Terendah</p>
+            <p class="text-xs text-fg-muted">Terendah</p>
             <p class="text-2xl font-bold text-red-600 mt-1">{{ $stats['lowest'] ?? '-' }}</p>
         </x-ui.card>
     </div>
@@ -114,7 +114,7 @@
     {{-- Daftar peserta --}}
     <x-ui.card title="Daftar Peserta">
         @if ($rows->isEmpty())
-            <p class="text-sm text-gray-500">Belum ada siswa aktif pada kelas peserta.</p>
+            <p class="text-sm text-fg-muted">Belum ada siswa aktif pada kelas peserta.</p>
         @else
             <x-ui.table :striped="true" :headers="['No', 'Kelas', 'NIS', 'Nama', 'Status', 'Mulai', 'Dikumpulkan', 'Pelanggaran', 'Nilai', 'Aksi']">
                 @foreach ($rows as $i => $row)
@@ -130,14 +130,14 @@
                         <td class="px-5 py-3 text-center">{{ $i + 1 }}</td>
                         <td class="px-5 py-3 text-center text-xs">{{ \App\Support\ClassroomName::of($row['classroom']) }}</td>
                         <td class="px-5 py-3 text-center font-mono text-xs">{{ $row['student']->nis }}</td>
-                        <td class="px-5 py-3 font-medium text-gray-800">{{ $row['student']->name }}</td>
+                        <td class="px-5 py-3 font-medium text-fg">{{ $row['student']->name }}</td>
                         <td class="px-5 py-3 text-center">
                             <x-ui.badge :variant="$variant" size="sm" dot>{{ $label }}</x-ui.badge>
                         </td>
-                        <td class="px-5 py-3 text-center text-xs text-gray-500">
+                        <td class="px-5 py-3 text-center text-xs text-fg-muted">
                             {{ $attempt ? $attempt->started_at->format('d M H:i') : '-' }}
                         </td>
-                        <td class="px-5 py-3 text-center text-xs text-gray-500">
+                        <td class="px-5 py-3 text-center text-xs text-fg-muted">
                             @if ($attempt?->submitted_at)
                                 {{ $attempt->submitted_at->format('d M H:i') }}
                                 @if ($attempt->submit_type === 'otomatis')
@@ -156,7 +156,7 @@
                                 -
                             @endif
                         </td>
-                        <td class="px-5 py-3 text-center font-semibold text-gray-800">
+                        <td class="px-5 py-3 text-center font-semibold text-fg">
                             {{ $attempt?->isSubmitted() ? (float) $attempt->score : '-' }}
                         </td>
                         <td class="px-5 py-3 text-center">
@@ -168,14 +168,14 @@
                                     <x-ui.button type="submit" size="sm" variant="danger">Reset</x-ui.button>
                                 </form>
                             @else
-                                <span class="text-xs text-gray-400">-</span>
+                                <span class="text-xs text-fg-muted">-</span>
                             @endif
                         </td>
                     </tr>
                 @endforeach
             </x-ui.table>
 
-            <p class="text-xs text-gray-400 mt-3">
+            <p class="text-xs text-fg-muted mt-3">
                 Peserta yang tidak mengerjakan hingga ujian ditutup dihitung nilai 0 pada rapor. Rata-rata, tertinggi, dan terendah dihitung dari siswa yang sudah mengumpulkan.
                 Status "sedang mengerjakan" berarti pengerjaan sudah dimulai tetapi belum dikumpulkan.
             </p>

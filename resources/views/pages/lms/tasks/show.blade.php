@@ -6,7 +6,7 @@
             ← {{ $room->subject->name }} — {{ ClassroomName::of($room->classroom) }}
         </a>
         <div class="flex items-center gap-2 mt-2">
-            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">{{ $task->title }}</h1>
+            <h1 class="text-xl font-semibold text-fg dark:text-white">{{ $task->title }}</h1>
             @if ($task->published_at === null)
                 <x-ui.badge variant="neutral" size="sm">Draf</x-ui.badge>
             @elseif ($task->due_at->isPast())
@@ -23,9 +23,9 @@
         <div class="col-span-12 lg:col-span-8 space-y-4">
             <x-ui.card title="Petunjuk Pengerjaan">
                 @if ($task->description)
-                    <div class="text-sm text-gray-700 leading-relaxed">{!! nl2br(e($task->description)) !!}</div>
+                    <div class="text-sm text-fg-soft leading-relaxed">{!! nl2br(e($task->description)) !!}</div>
                 @else
-                    <p class="text-sm text-gray-400">Tidak ada petunjuk pengerjaan.</p>
+                    <p class="text-sm text-fg-muted">Tidak ada petunjuk pengerjaan.</p>
                 @endif
             </x-ui.card>
 
@@ -34,10 +34,10 @@
                     <div class="space-y-5">
                         @foreach ($questions as $i => $question)
                             <div>
-                                <p class="text-sm font-semibold text-gray-800 mb-2">{{ $i + 1 }}. {{ $question->question_text }}</p>
+                                <p class="text-sm font-semibold text-fg mb-2">{{ $i + 1 }}. {{ $question->question_text }}</p>
                                 <ul class="space-y-1">
                                     @foreach ($question->options as $j => $option)
-                                        <li class="flex items-start gap-2 text-sm rounded-md px-2.5 py-1.5 {{ $option->is_correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium' : 'text-gray-700' }}">
+                                        <li class="flex items-start gap-2 text-sm rounded-md px-2.5 py-1.5 {{ $option->is_correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium' : 'text-fg-soft' }}">
                                             <span>{{ chr(65 + $j) }}.</span>
                                             <span class="flex-1">{{ $option->option_text }}</span>
                                             @if ($option->is_correct)
@@ -58,16 +58,16 @@
             <x-ui.card title="Ringkasan">
                 <dl class="space-y-3 text-sm">
                     <div class="flex items-center justify-between">
-                        <dt class="text-gray-500">Jumlah soal</dt>
-                        <dd class="font-semibold text-gray-800">{{ $task->questions_count }}</dd>
+                        <dt class="text-fg-muted">Jumlah soal</dt>
+                        <dd class="font-semibold text-fg">{{ $task->questions_count }}</dd>
                     </div>
                     <div class="flex items-center justify-between">
-                        <dt class="text-gray-500">Tenggat</dt>
-                        <dd class="font-semibold text-gray-800">{{ $task->due_at->format('d M Y H:i') }}</dd>
+                        <dt class="text-fg-muted">Tenggat</dt>
+                        <dd class="font-semibold text-fg">{{ $task->due_at->format('d M Y H:i') }}</dd>
                     </div>
                     <div class="flex items-center justify-between">
-                        <dt class="text-gray-500">Kesempatan</dt>
-                        <dd class="font-semibold text-gray-800">1 kali</dd>
+                        <dt class="text-fg-muted">Kesempatan</dt>
+                        <dd class="font-semibold text-fg">1 kali</dd>
                     </div>
                 </dl>
             </x-ui.card>
@@ -103,7 +103,7 @@
                         @endunless
                     </div>
 
-                    <p class="text-xs text-gray-400 mt-3">
+                    <p class="text-xs text-fg-muted mt-3">
                         @if ($locked)
                             Sudah ada pengumpulan: soal dan kunci terkunci, dan tugas tidak dapat dihapus. Untuk menyembunyikan, gunakan tombol di atas.
                         @elseif ($task->published_at !== null)
@@ -116,21 +116,21 @@
             @if ($isStudent)
                 <x-ui.card title="Pengerjaan">
                     @if ($submission)
-                        <p class="text-xs text-gray-500">Nilai kamu</p>
+                        <p class="text-xs text-fg-muted">Nilai kamu</p>
                         <p class="text-4xl font-bold text-primary mt-1">{{ (float) $submission->score }}</p>
-                        <p class="text-sm text-gray-600 mt-2">
+                        <p class="text-sm text-fg-soft mt-2">
                             {{ $submission->correct_count }} benar dari {{ $submission->total_questions }} soal
                         </p>
-                        <p class="text-xs text-gray-400 mt-1">
+                        <p class="text-xs text-fg-muted mt-1">
                             Dikumpulkan {{ $submission->submitted_at->format('d M Y H:i') }}
                         </p>
                     @elseif ($task->due_at->isPast())
                         <x-ui.badge variant="danger" dot>Tidak Mengumpulkan</x-ui.badge>
-                        <p class="text-sm text-gray-600 mt-3">
+                        <p class="text-sm text-fg-soft mt-3">
                             Tenggat sudah lewat dan kamu belum mengumpulkan tugas ini.
                         </p>
                     @else
-                        <p class="text-sm text-gray-600 mb-4">
+                        <p class="text-sm text-fg-soft mb-4">
                             Setelah dikirim, jawaban tidak dapat diubah. Soal yang tidak dijawab dianggap salah.
                         </p>
                         <x-ui.button :href="route('lms.tasks.work', $task)" class="w-full">

@@ -53,7 +53,7 @@
                         <x-ui.option :value="$value" :selected="old('category', $exam?->category) === $value">{{ $label }}</x-ui.option>
                     @endforeach
                 </x-ui.select>
-                <p class="text-[11px] text-gray-400 mt-1">Hanya UTS dan UAS yang masuk nilai CBT di rapor.</p>
+                <p class="text-[11px] text-fg-muted mt-1">Hanya UTS dan UAS yang masuk nilai CBT di rapor.</p>
             </div>
         </div>
 
@@ -69,7 +69,7 @@
         </div>
 
         <div>
-            <p id="duration-info" class="text-sm font-medium text-gray-700"></p>
+            <p id="duration-info" class="text-sm font-medium text-fg-soft"></p>
             <div id="confirm-box" class="{{ $errors->has('confirm_long_duration') ? '' : 'hidden' }} mt-2 p-3 rounded-lg border border-amber-200 bg-amber-50">
                 <label class="flex items-start gap-2 text-sm text-amber-800 cursor-pointer select-none">
                     <input type="checkbox" name="confirm_long_duration" value="1" class="mt-1"
@@ -77,7 +77,7 @@
                     <span>Durasi ujian sangat panjang atau melewati pergantian hari. Saya sudah memeriksanya dan ingin melanjutkan.</span>
                 </label>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-[11px] text-fg-muted mt-1">
                 Durasi dihitung otomatis dari selisih waktu buka dan tutup. Waktu buka boleh sama dengan sekarang,
                 ujian mulai saat diterbitkan. Siswa yang terlambat hanya mendapat sisa waktu hingga tutup.
             </p>
@@ -86,11 +86,11 @@
         <div>
             <x-ui.label value="Kelas Peserta" :required="true" />
             @if ($classrooms->isEmpty())
-                <p class="text-sm text-gray-500">Belum ada kelas pada tahun ajaran aktif.</p>
+                <p class="text-sm text-fg-muted">Belum ada kelas pada tahun ajaran aktif.</p>
             @else
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                     @foreach ($classrooms as $classroom)
-                        <label class="flex items-center gap-2 text-sm text-gray-700 border border-gray-200 rounded-lg px-3 py-2 cursor-pointer select-none">
+                        <label class="flex items-center gap-2 text-sm text-fg-soft border border-line rounded-lg px-3 py-2 cursor-pointer select-none">
                             <input type="checkbox" name="classroom_ids[]" value="{{ $classroom->id }}"
                                    {{ in_array($classroom->id, $selected, true) ? 'checked' : '' }}
                                    {{ $contentLocked ? 'disabled' : '' }}>
@@ -99,7 +99,7 @@
                     @endforeach
                 </div>
             @endif
-            <p class="text-[11px] text-gray-400 mt-1">Peserta adalah siswa aktif pada kelas yang dipilih.</p>
+            <p class="text-[11px] text-fg-muted mt-1">Peserta adalah siswa aktif pada kelas yang dipilih.</p>
         </div>
 
         @unless ($isEdit)

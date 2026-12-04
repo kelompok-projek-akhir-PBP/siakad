@@ -2,15 +2,15 @@
     <div class="min-h-screen bg-slate-50 dark:bg-gray-950 font-sans">
 
         {{-- Bilah atas: judul, peringatan, sisa waktu --}}
-        <div class="sticky top-0 z-30 border-b border-gray-200 bg-white px-4 py-3 shadow-xs">
+        <div class="sticky top-0 z-30 border-b border-line bg-surface px-4 py-3 shadow-xs">
             <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-gray-900">{{ $exam->title }}</p>
-                    <p class="truncate text-xs text-gray-500">{{ $exam->subject->name }} &middot; {{ $questions->count() }} soal</p>
+                    <p class="truncate text-sm font-semibold text-fg">{{ $exam->title }}</p>
+                    <p class="truncate text-xs text-fg-muted">{{ $exam->subject->name }} &middot; {{ $questions->count() }} soal</p>
                 </div>
                 <div class="shrink-0 text-right">
                     <p id="timer" class="font-mono text-xl font-bold text-primary">--:--</p>
-                    <p id="warning-label" class="text-[11px] text-gray-500"></p>
+                    <p id="warning-label" class="text-[11px] text-fg-muted"></p>
                 </div>
             </div>
         </div>
@@ -22,10 +22,10 @@
 
                 @foreach ($questions as $i => $question)
                     <x-ui.card>
-                        <p class="text-sm font-semibold text-gray-800 mb-3">{{ $i + 1 }}. {{ $question->question_text }}</p>
+                        <p class="text-sm font-semibold text-fg mb-3">{{ $i + 1 }}. {{ $question->question_text }}</p>
                         <div class="space-y-2">
                             @foreach ($question->options as $j => $option)
-                                <label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                                <label class="flex items-start gap-2 text-sm text-fg-soft cursor-pointer">
                                     <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" class="mt-1"
                                            {{ (int) ($saved[$question->id]['option'] ?? 0) === $option->id ? 'checked' : '' }}>
                                     <span>{{ chr(65 + $j) }}. {{ $option->option_text }}</span>
@@ -41,9 +41,9 @@
 
         {{-- Penutup layar: awal ujian dan setiap kali ada pelanggaran --}}
         <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 p-4">
-            <div class="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">
-                <h2 id="overlay-title" class="text-lg font-semibold text-gray-900"></h2>
-                <p id="overlay-text" class="mt-2 text-sm leading-relaxed text-gray-600"></p>
+            <div class="w-full max-w-md rounded-2xl bg-surface p-6 text-center shadow-xl">
+                <h2 id="overlay-title" class="text-lg font-semibold text-fg"></h2>
+                <p id="overlay-text" class="mt-2 text-sm leading-relaxed text-fg-soft"></p>
                 <p id="overlay-hint" class="mt-2 hidden text-xs text-red-600"></p>
                 <button type="button" id="overlay-btn"
                         class="mt-5 w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-[#117ec2]">
