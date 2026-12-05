@@ -113,6 +113,13 @@
                     'active' => request()->routeIs('schedules.*'),
                     'badge' => null,
                 ],
+                [
+                    'label' => 'Absensi',
+                    'icon' => 'clipboard-check',
+                    'url' => route('attendances.index'),
+                    'active' => request()->routeIs('attendances.*'),
+                    'badge' => null,
+                ],
             ],
         ],
         [

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Academic\AttendanceController;
 use App\Http\Controllers\Academic\ClassroomController;
 use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\TeachingAssignmentController;
@@ -71,4 +72,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/schedules/batch', [ScheduleController::class, 'saveBatch'])->name('schedules.batch');
     Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
     Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::post('/attendances/open', [AttendanceController::class, 'open'])->name('attendances.open');
+    Route::get('/attendances/{attendanceSession}', [AttendanceController::class, 'show'])->name('attendances.show');
+    Route::put('/attendances/{attendanceSession}', [AttendanceController::class, 'update'])->name('attendances.update');
 });
