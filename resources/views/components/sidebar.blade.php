@@ -1,6 +1,8 @@
 @php
+    $currentUser = auth()->user();
     $onLms = request()->routeIs('lms.*');
-    $isTeacherUser = auth()->check() && app(\App\Services\Lms\RoomAccess::class)->teacherId(auth()->user()) !== null;
+    $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
+
     $menuGroups = [
         [
             'group' => 'Utama',
@@ -8,9 +10,8 @@
                 [
                     'label' => 'Dashboard',
                     'icon' => 'layout-dashboard',
-                    'url' => Route::has('dashboard.index') ? route('dashboard.index') : url('/dashboard'),
-                    'active' => request()->routeIs('dashboard.*') || request()->is('dashboard'),
-                    'badge' => null,
+                    'url' => route('dashboard.index'),
+                    'active' => request()->routeIs('dashboard.*'),
                 ],
             ],
         ],
@@ -22,8 +23,8 @@
                     'icon' => 'calendar',
                     'url' => route('academic-years.index'),
                     'active' => request()->routeIs('academic-years.*'),
-                    'badge' => null,
-                ]
+                    'roles' => ['superadmin', 'admin'],
+                ],
             ],
         ],
         [
@@ -34,7 +35,6 @@
                     'icon' => 'graduation-cap',
                     'url' => route('lms.teaching.index'),
                     'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser),
-                    'badge' => null,
                     'can' => 'lms.mengajar',
                 ],
                 [
@@ -42,20 +42,13 @@
                     'icon' => 'book-open',
                     'url' => route('lms.learning.index'),
                     'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser),
-                    'badge' => null,
                     'can' => 'lms.belajar',
                 ],
-            ],
-        ],
-        [
-            'group' => 'Ujian (CBT)',
-            'items' => [
                 [
                     'label' => 'Kelola Ujian',
                     'icon' => 'clipboard-list',
                     'url' => route('cbt.admin.exams.index'),
                     'active' => request()->routeIs('cbt.admin.*'),
-                    'badge' => null,
                     'can' => 'cbt.kelola',
                 ],
                 [
@@ -63,43 +56,18 @@
                     'icon' => 'clipboard-check',
                     'url' => route('cbt.exams.index'),
                     'active' => request()->routeIs('cbt.exams.*'),
-                    'badge' => null,
                     'can' => 'cbt.ikut',
-                ],
-            ],
-        ],  
-        [
-            'group' => 'Administrasi & Keuangan',
-            'items' => [
-                [
-                    'label' => 'Laporan Akademik',
-                    'icon' => 'line-chart',
-                    'url' => url('/laporan'),
-                    'active' => request()->is('laporan*'),
-                    'badge' => null,
-                ]
-            ],
-        ],
-        [
-            'group' => 'Sistem & Pengaturan',
-            'items' => [
-                [
-                    'label' => 'Pengaturan',
-                    'icon' => 'settings',
-                    'url' => url('/pengaturan'),
-                    'active' => request()->is('pengaturan*'),
-                    'badge' => null,
                 ],
             ],
         ],
     ];
 
-    $currentUser = auth()->user();
     $menuGroups = collect($menuGroups)
         ->map(function ($group) use ($currentUser) {
             $group['items'] = array_values(array_filter(
                 $group['items'],
-                fn ($item) => empty($item['can']) || $currentUser?->can($item['can'])
+                fn ($item) => (empty($item['can']) || $currentUser?->can($item['can']))
+                    && (empty($item['roles']) || $currentUser?->hasAnyRole($item['roles']))
             ));
 
             return $group;
@@ -108,134 +76,91 @@
         ->values()
         ->all();
 
-    $userName = auth()->user()->name ?? 'Administrator';
-    $userRole = auth()->user()->role ?? (auth()->user()->email ?? 'Akademik');
-    $userInitials = strtoupper(substr($userName, 0, 2));
+    $roleLabel = match ($currentUser?->getRoleNames()->first()) {
+        'superadmin' => 'Super Admin',
+        'admin' => 'Administrator',
+        'teacher' => 'Guru',
+        'student' => 'Siswa',
+        default => 'Pengguna',
+    };
+    $userName = $currentUser?->name ?? 'Pengguna';
+    $userInitials = strtoupper(mb_substr($userName, 0, 2));
 @endphp
 
 <div id="sidebar-backdrop"
      onclick="window.closeMobileSidebar()"
-     class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
+     class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden"></div>
 
 <aside id="main-sidebar"
-       {{ $attributes->merge(['class' => 'w-64 bg-white dark:bg-gray-900 border-r border-gray-200/80 dark:border-gray-800 flex flex-col h-screen shrink-0 font-sans select-none shadow-xs transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
+       {{ $attributes->merge(['class' => 'w-64 bg-surface border-r border-line flex flex-col h-screen shrink-0 font-sans select-none transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
 
-    <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
-        <a href="{{ url('/') }}" class="flex items-center gap-3 group min-w-0" title="SIAKAD Portal Akademik">
-            <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xs group-hover:bg-primary/90 transition-colors duration-200 shrink-0">
-                <x-lucide-graduation-cap class="w-6 h-6" />
+    <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 border-b border-line">
+        <a href="{{ route('dashboard.index') }}" class="flex items-center gap-3 min-w-0" title="SIAKAD SMK">
+            <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
+                <x-lucide-graduation-cap class="w-5 h-5" />
             </div>
-            <div class="flex flex-col sidebar-text transition-opacity duration-200">
-                <span class="text-base font-bold text-gray-900 dark:text-white tracking-tight leading-none group-hover:text-primary transition-colors">
-                    SIAKAD
-                </span>
-                <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500 leading-tight mt-1">
-                    Portal Akademik
-                </span>
+            <div class="flex flex-col sidebar-text">
+                <span class="text-[15px] font-semibold tracking-tight text-fg leading-none">SIAKAD</span>
+                <span class="text-[11px] text-fg-muted leading-tight mt-1">Sistem Informasi Akademik</span>
             </div>
         </a>
 
         <button type="button"
                 onclick="window.closeMobileSidebar()"
-                title="Tutup Menu"
-                class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 md:hidden flex items-center justify-center">
+                title="Tutup menu"
+                class="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted md:hidden flex items-center justify-center">
             <x-lucide-chevron-left class="w-5 h-5" />
         </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800 bg-white dark:bg-gray-900 transition-colors">
+    <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-6">
         @foreach ($menuGroups as $group)
             <div>
-                @if (!empty($group['group']))
-                    <p class="sidebar-text px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-gray-400 dark:text-gray-500">
-                        {{ $group['group'] }}
-                    </p>
-                    <div class="sidebar-divider hidden my-2 mx-1 border-t border-gray-100 dark:border-gray-800"></div>
-                @endif
+                <p class="sidebar-text px-3 mb-2 text-[11px] font-semibold tracking-wider uppercase text-fg-muted">
+                    {{ $group['group'] }}
+                </p>
+                <div class="sidebar-divider hidden my-2 mx-1 border-t border-line"></div>
 
-                <ul class="space-y-1">
+                <ul class="space-y-0.5">
                     @foreach ($group['items'] as $item)
-                        @php
-                            $isActive = $item['active'] ?? false;
-                            $hasChildren = !empty($item['children']);
-                        @endphp
-
+                        @php $isActive = $item['active'] ?? false; @endphp
                         <li>
-                            <a href="{{ $item['url'] ?? '#' }}"
+                            <a href="{{ $item['url'] }}"
                                title="{{ $item['label'] }}"
-                               class="sidebar-nav-item group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ease-in-out {{ $isActive
-                                   ? 'bg-primary text-white shadow-xs font-semibold'
-                                   : 'text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10' }}">
+                               @if ($isActive) aria-current="page" @endif
+                               class="sidebar-nav-item group relative flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ $isActive
+                                   ? 'bg-primary/10 text-primary dark:text-primary-light before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-0.5 before:rounded-full before:bg-primary'
+                                   : 'text-fg-soft hover:bg-surface-muted hover:text-fg' }}">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="{{ $isActive ? 'text-white' : 'text-gray-400 dark:text-gray-500 group-hover:text-primary transition-colors' }}">
-                                        <x-dynamic-component :component="'lucide-' . $item['icon']" class="w-5 h-5 shrink-0" />
-                                    </div>
+                                    <x-dynamic-component :component="'lucide-' . $item['icon']"
+                                        class="w-[18px] h-[18px] shrink-0 {{ $isActive ? '' : 'text-fg-muted group-hover:text-fg' }}" />
                                     <span class="sidebar-text truncate">{{ $item['label'] }}</span>
                                 </div>
-
-                                @if (!empty($item['badge']))
-                                    @php
-                                        $badgeVariant = $item['badge_variant'] ?? 'primary';
-                                        $badgeClasses = match($badgeVariant) {
-                                            'success' => $isActive ? 'bg-white/20 text-white' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800',
-                                            'light' => $isActive ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary border border-primary/20',
-                                            'warning' => $isActive ? 'bg-white/20 text-white' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800',
-                                            'danger' => $isActive ? 'bg-white/20 text-white' : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800',
-                                            default => $isActive ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary border border-primary/20',
-                                        };
-                                    @endphp
-                                    <span class="sidebar-text text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $badgeClasses }}">
-                                        {{ $item['badge'] }}
-                                    </span>
-                                @endif
                             </a>
-
-                            @if ($hasChildren)
-                                <ul class="sidebar-text mt-1 ml-6 pl-2.5 border-l border-gray-100 dark:border-gray-800 space-y-1">
-                                    @foreach ($item['children'] as $child)
-                                        @php
-                                            $isChildActive = $child['active'] ?? false;
-                                        @endphp
-                                        <li>
-                                            <a href="{{ $child['url'] ?? '#' }}"
-                                               title="{{ $child['label'] }}"
-                                               class="block px-2.5 py-1.5 text-xs rounded-lg transition-colors {{ $isChildActive
-                                                   ? 'text-primary font-semibold bg-primary/10'
-                                                   : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10' }}">
-                                                {{ $child['label'] }}
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
                         </li>
                     @endforeach
                 </ul>
             </div>
         @endforeach
-    </div>
+    </nav>
 
-    <div class="p-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors">
-        <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 shadow-2xs">
-            <div class="flex items-center gap-2.5 min-w-0" title="{{ $userName }} ({{ $userRole }})">
-                <div class="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold flex items-center justify-center text-xs shrink-0">
+    <div class="p-3 border-t border-line">
+        <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-lg border border-line bg-surface-muted/50">
+            <div class="flex items-center gap-2.5 min-w-0" title="{{ $userName }} ({{ $roleLabel }})">
+                <div class="w-9 h-9 rounded-full bg-primary/10 text-primary dark:text-primary-light font-semibold flex items-center justify-center text-xs shrink-0">
                     {{ $userInitials }}
                 </div>
                 <div class="sidebar-text min-w-0 flex-1">
-                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate leading-tight">
-                        {{ $userName }}
-                    </p>
-                    <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate leading-tight mt-0.5">
-                        {{ $userRole }}
-                    </p>
+                    <p class="text-xs font-semibold text-fg truncate leading-tight">{{ $userName }}</p>
+                    <p class="text-[11px] text-fg-muted truncate leading-tight mt-0.5">{{ $roleLabel }}</p>
                 </div>
             </div>
 
             <form method="POST" action="{{ route('logout.post') }}" class="sidebar-text m-0">
                 @csrf
                 <button type="submit"
-                        title="Logout"
-                        class="p-2 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer">
+                        title="Keluar"
+                        class="p-2 text-fg-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer">
                     <x-lucide-log-out class="w-4 h-4" />
                 </button>
             </form>

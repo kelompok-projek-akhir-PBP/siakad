@@ -30,7 +30,7 @@
     <div class="relative rounded-lg">
         @if ($icon)
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-fg-muted">
-                {!! $icon !!}
+                <x-dynamic-component :component="'lucide-'.$icon" class="w-4 h-4" />
             </div>
         @endif
 

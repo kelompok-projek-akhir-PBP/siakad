@@ -24,9 +24,7 @@
                 <thead class="bg-surface-muted/70 border-b border-line">
                     <tr>
                         @foreach ($columns as $col)
-                            <th scope="col"
-                                @if (! empty($col['width'])) style="width: {{ $col['width'] }}" @endif
-                                class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-fg-muted whitespace-nowrap {{ $alignClass($col['align'] ?? 'left') }}">
+                            <th scope="col" @if (! empty($col['width'])) style="width: {{ $col['width'] }}" @endif class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-fg-muted whitespace-nowrap {{ $alignClass($col['align'] ?? 'left') }}">
                                 {{ $col['label'] }}
                             </th>
                         @endforeach

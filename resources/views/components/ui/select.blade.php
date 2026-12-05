@@ -25,15 +25,7 @@
     @endif
 
     <div class="relative">
-        <select
-            @if ($name) name="{{ $name }}" @endif
-            id="{{ $selectId }}"
-            @if ($required) required @endif
-            @if ($disabled) disabled @endif
-            {{ $attributes->merge([
-                'class' => "w-full text-sm text-fg bg-surface border rounded-lg shadow-xs px-3.5 py-2.5 appearance-none pr-10 transition duration-150 focus:outline-none focus:ring-4 disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed {$borderClasses}"
-            ]) }}
-        >
+        <select @if ($name) name="{{ $name }}" @endif id="{{ $selectId }}" @if ($required) required @endif @if ($disabled) disabled @endif {{ $attributes->merge(['class' => "w-full text-sm text-fg bg-surface border rounded-lg shadow-xs px-3.5 py-2.5 appearance-none pr-10 transition duration-150 focus:outline-none focus:ring-4 disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed {$borderClasses}" ]) }}>
             @if ($placeholder)
                 <option value="" disabled selected>{{ $placeholder }}</option>
             @endif

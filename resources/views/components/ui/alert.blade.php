@@ -52,12 +52,7 @@
     </div>
 
     @if ($dismissible)
-        <button
-            type="button"
-            onclick="this.closest('[role=alert]').remove()"
-            class="shrink-0 -mr-1 -mt-1 p-1 text-fg-muted hover:text-fg rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-            aria-label="Tutup"
-        >
+        <button type="button" onclick="this.closest('[role=alert]').remove()" class="shrink-0 -mr-1 -mt-1 p-1 text-fg-muted hover:text-fg rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
