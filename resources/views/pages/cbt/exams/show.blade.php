@@ -17,7 +17,7 @@
             <h1 class="text-xl font-semibold text-fg dark:text-white">{{ $exam->title }}</h1>
             <x-ui.badge :variant="$stateVariant" size="sm" dot>{{ $stateLabel }}</x-ui.badge>
         </div>
-        <p class="text-sm text-fg-muted mt-1">{{ $exam->subject->name }} &middot; {{ $exam->category }}</p>
+        <p class="text-sm text-fg-muted mt-1">{{ $exam->subject->name }} - {{ $exam->category }}</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 

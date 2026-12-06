@@ -6,7 +6,7 @@
     <header class="mb-3">
         <a href="{{ route('cbt.admin.exams.questions.index', $exam) }}" class="text-xs text-primary hover:underline">&larr; Bank Soal</a>
         <h1 class="text-xl font-semibold text-fg dark:text-white mt-2">Kelola Soal</h1>
-        <p class="text-sm text-fg-muted mt-1">{{ $exam->title }} &middot; {{ $exam->subject->name }}</p>
+        <p class="text-sm text-fg-muted mt-1">{{ $exam->title }} - {{ $exam->subject->name }}</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 
