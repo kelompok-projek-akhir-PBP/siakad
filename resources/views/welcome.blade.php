@@ -9,7 +9,6 @@
 
         @fonts
 
-        <!-- Styles / Scripts -->
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @else
@@ -26,7 +25,29 @@
             }
         </script>
     </head>
-    <body class="bg-[#ffffff] dark:bg-[#0a0a0a] text-[#1b1b18] min-h-screen flex flex-col">
+
+    @php
+        $backgrounds = [
+            [
+                'image' => asset('assets/welcome.jpg'),
+                'credit' => 'Foto oleh 2y.kang di Unsplash',
+                'url' => 'https://unsplash.com/photos/an-empty-classroom-with-wooden-desks-and-windows-dFohf_GUZJ0',
+            ],
+            [
+                'image' => asset('assets/welcome2.jpg'),
+                'credit' => 'Foto oleh Vladislav Vasilev di Unsplash',
+                'url' => 'https://unsplash.com/photos/red-and-black-concrete-building-under-white-clouds-during-daytime-9qbPV3dvna0',
+            ],
+        ];
+        $nextIndex = (session('welcome_bg_index', -1) + 1) % count($backgrounds);
+        session(['welcome_bg_index' => $nextIndex]);
+
+        $selectedBg = $backgrounds[$nextIndex];
+    @endphp
+
+    <body class="relative min-h-screen flex flex-col bg-cover bg-center bg-no-repeat bg-fixed text-[#1b1b18] dark:text-white" style="background-image: url('{{ $selectedBg['image'] }}');">
+        <div class="fixed inset-0 bg-white/75 dark:bg-[#0a0a0a]/80 backdrop-blur-[2px] -z-10"></div>
+
         <div class="w-full flex-1 flex flex-col p-6 lg:p-8">
             <header class="w-full text-sm not-has-[nav]:hidden">
                 <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 w-full rounded-2xl border border-b border-gray-200 dark:border-gray-800 bg-slate-100/90 dark:bg-gray-900 shadow-xs transition-colors">
@@ -83,6 +104,21 @@
                     </h1>
                 </div>
             </main>
+
+            @if (!empty($selectedBg['credit']))
+                <div class="flex justify-end">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800/70 backdrop-blur-md shadow-2xs">
+                        <x-lucide-camera class="w-3.5 h-3.5 text-primary shrink-0" />
+                        @if (!empty($selectedBg['url']))
+                            <a href="{{ $selectedBg['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-primary hover:underline transition-colors">
+                                {{ $selectedBg['credit'] }}
+                            </a>
+                        @else
+                            <span>{{ $selectedBg['credit'] }}</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
         <x-footer class="w-full mt-auto" />
 

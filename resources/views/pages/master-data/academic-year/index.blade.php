@@ -1,62 +1,16 @@
 <x-layout.main title="Tahun Ajaran">
-    <header class="mb-3">
+    <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h1 class="font-semibold text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
-        <hr class="border-gray-200 dark:border-gray-800 my-5">
+        <x-ui.button type="button" variant="success" onclick="document.getElementById('create-modal').showModal()" class="inline-flex items-center gap-2">
+            <x-lucide-plus class="w-4 h-4" />
+            <span>Tambah Tahun Ajaran</span>
+        </x-ui.button>
     </header>
+
+    <hr class="border-gray-200 dark:border-gray-800 my-5">
+    
     <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 md:col-span-4">
-            <x-ui.card title="Buat Tahun Ajaran Baru">
-                <form action="{{ route('academic-years.store') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <x-ui.input
-                            name="name"
-                            id="name"
-                            type="text"
-                            label="Nama Tahun Ajaran"
-                            placeholder="Contoh: 2026 / 2027"
-                            value="{{ old('name') }}"
-                            required
-                        />
-                    </div>
-                    <div class="grid grid-cols-12 gap-4 mb-3">
-                        <div class="col-span-12 md:col-span-6">
-                            <x-ui.input
-                                name="start_date"
-                                id="start_ddate"
-                                type="date"
-                                label="Tanggal Mulai"
-                                value="{{ old('start_date') }}"
-                                required
-                            />
-                        </div>
-                        <div class="col-span-12 md:col-span-6">
-                            <x-ui.input
-                                name="end_date"
-                                id="end_date"
-                                type="date"
-                                label="Tanggal Selesai"
-                                value="{{ old('end_date') }}"
-                                required
-                            />
-                        </div>
-                    </div>
-                    <div class="mb-3 text-end">
-                        <input id="is_active" name="is_active_checkbox" type="checkbox" class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
-                        <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Tahun Ajaran Aktif</label>
-                    </div>
-                    <div class="my-5 grid grid-cols-12 gap-2">
-                        <div class="col-span-12">
-                            <x-ui.button type="submit" variant="primary" class="w-full">Kirim</x-ui.button>
-                        </div>
-                        <div class="col-span-12">
-                            <x-ui.button type="reset" variant="outline" class="w-full">Reset</x-ui.button>
-                        </div>
-                    </div>
-                </form>
-            </x-ui.card>
-        </div>
-        <div class="col-span-12 md:col-span-8">
+        <div class="col-span-12">
             <x-ui.card title="Data Tahun Ajaran">
                 <x-ui.datatable
                     :headers="['No', 'Nama', 'Tanggal Mulai', 'Tanggal Selesai', 'Aktif', 'Aksi']"
@@ -95,7 +49,11 @@
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
                                     <div>
-                                        <x-ui.button onclick="window.location.href='{{ route('academic-years.edit', $item->id) }}'" type="button" variant="primary">
+                                        <x-ui.button type="button" variant="primary" onclick="openEditModal(this)"
+                                            data-action="{{ route('academic-years.update', $item->id) }}" data-name="{{ $item->name }}"
+                                            data-start-date="{{ \Carbon\Carbon::parse($item->start_date)->format('Y-m-d') }}"
+                                            data-end-date="{{ \Carbon\Carbon::parse($item->end_date)->format('Y-m-d') }}"
+                                            data-is-active="{{ $item->is_active ? '1' : '0' }}">
                                             <x-lucide-pencil class="w-4 h-4" />
                                         </x-ui.button>
                                     </div>
@@ -114,4 +72,7 @@
             </x-ui.card>
         </div>
     </div>
+
+    @include('pages.master-data.academic-year.create')
+    @include('pages.master-data.academic-year.edit')
 </x-layout.main>
