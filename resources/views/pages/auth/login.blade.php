@@ -17,4 +17,13 @@
 
         <x-ui.button type="submit" size="lg" class="w-full">Masuk</x-ui.button>
     </form>
+    @if (class_exists(\Laravel\Socialite\Facades\Socialite::class))
+        <div class="my-5 flex items-center gap-3 text-xs text-fg-muted">
+            <span class="h-px flex-1 bg-line"></span> atau <span class="h-px flex-1 bg-line"></span>
+        </div>
+
+        <x-ui.button variant="outline" :href="route('login.google')" size="lg" class="w-full">
+            Masuk dengan Google
+        </x-ui.button>
+    @endif
 </x-layout.auth>

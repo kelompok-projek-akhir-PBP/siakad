@@ -26,7 +26,7 @@
         <x-ui.label :for="$textareaId" :value="$label" :required="$required" />
     @endif
 
-    <textarea @if ($name) name="{{ $name }}" @endif id="{{ $textareaId }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}" @if ($required) required @endif @if ($disabled) disabled @endif {{ $attributes->merge(['class' => "w-full text-sm text-fg bg-surface placeholder:text-fg-muted border rounded-lg shadow-xs px-3.5 py-2.5 transition duration-150 focus:outline-none focus:ring-4 disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed {$borderClasses}"]) }}> 
+    <textarea @if ($name) name="{{ $name }}" @endif id="{{ $textareaId }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}" @if ($required) required @endif @if ($disabled) disabled @endif {{ $attributes->merge(['class' => "w-full text-sm text-fg bg-surface placeholder:text-fg-muted border rounded-lg shadow-xs px-3.5 py-2.5 transition duration-150 focus:outline-none focus:ring-4 disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed {$borderClasses}"]) }}>{{ old($name, $value ?? $slot) }}</textarea>
         {{ old($name, $value ?? $slot) }}
     </textarea>
 
