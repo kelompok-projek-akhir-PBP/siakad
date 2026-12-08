@@ -30,12 +30,12 @@
         $backgrounds = [
             [
                 'image' => asset('assets/welcome.jpg'),
-                'credit' => 'Foto oleh 2y.kang di Unsplash',
+                'credit' => 'Foto oleh 2y.kang dari Unsplash',
                 'url' => 'https://unsplash.com/photos/an-empty-classroom-with-wooden-desks-and-windows-dFohf_GUZJ0',
             ],
             [
                 'image' => asset('assets/welcome2.jpg'),
-                'credit' => 'Foto oleh Vladislav Vasilev di Unsplash',
+                'credit' => 'Foto oleh Vladislav Vasilev dari Unsplash',
                 'url' => 'https://unsplash.com/photos/red-and-black-concrete-building-under-white-clouds-during-daytime-9qbPV3dvna0',
             ],
         ];

@@ -2,7 +2,7 @@
     $backgrounds = [
         [
             'image' => asset('assets/login.jpg'),
-            'credit' => 'Foto oleh William Corbett di Unsplash',
+            'credit' => 'Foto oleh William Corbett dari Unsplash',
             'url' => 'https://unsplash.com/photos/glass-doors-looking-onto-sunlit-street-QZzs9A5uOqA',
         ],
         [
