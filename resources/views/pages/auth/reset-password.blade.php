@@ -1,12 +1,31 @@
-<x-layout.app title="Reset Password">
+@php
+    $backgrounds = [
+        [
+            'image' => asset('assets/login.jpg'),
+            'credit' => 'Foto oleh William Corbett di Unsplash',
+            'url' => 'https://unsplash.com/photos/glass-doors-looking-onto-sunlit-street-QZzs9A5uOqA',
+        ],
+        [
+            'image' => asset('assets/login2.jpg'),
+            'credit' => 'Foto dari Pixabay',
+            'url' => 'https://pixabay.com/photos/gallaudet-university-schools-1607734/',
+        ],
+    ];
+    $nextIndex = (session('welcome_bg_index', -1) + 1) % count($backgrounds);
+    session(['welcome_bg_index' => $nextIndex]);
 
-    <div class="flex flex-col md:flex-row min-h-screen md:h-screen md:overflow-hidden bg-slate-100 dark:bg-gray-950">
+    $selectedBg = $backgrounds[$nextIndex];
+@endphp
+
+<x-layout.app title="Reset Password">
+    <div class="relative min-h-screen flex flex-col justify-between p-6 lg:p-8 bg-cover bg-center bg-no-repeat bg-fixed" style="background-image: url('{{ $selectedBg['image'] }}');">
+
+        <div class="fixed inset-0 bg-white/75 dark:bg-[#0a0a0a]/80 pointer-events-none"></div>
 
         <div class="hidden md:block md:w-1/2 lg:w-5/12 relative">
-            <img src="{{ asset('assets/login_banner.jpg') }}" alt="Login Banner" class="w-full h-full object-cover">
             <div class="absolute inset-0 bg-slate-900/55"></div>
 
-            <div class="absolute top-6 left-6 flex items-center gap-3 text-white">
+            <div class="absolute top-2 left-2 flex items-center gap-3 text-white">
                 <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
                     <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
@@ -20,7 +39,7 @@
             </div>
         </div>
 
-        <div class="w-full md:w-1/2 lg:w-7/12 min-h-screen flex items-center justify-center p-6 sm:p-10">
+        <div class="relative z-10 flex-1 flex items-center justify-center py-8">
             <div class="w-full max-w-md">
                 <x-ui.card title="Reset Password" subtitle="Buat password baru untuk akun akademik Anda">
                     <form action="{{ route('password.update') }}" method="POST" class="space-y-4">
@@ -77,6 +96,20 @@
             </div>
         </div>
 
+        <div class="relative z-10 flex justify-end">
+            @if (!empty($selectedBg['credit']))
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800/70 backdrop-blur-md shadow-2xs">
+                    <x-lucide-camera class="w-3.5 h-3.5 text-primary shrink-0" />
+                    @if (!empty($selectedBg['url']))
+                        <a href="{{ $selectedBg['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-primary hover:underline transition-colors">
+                            {{ $selectedBg['credit'] }}
+                        </a>
+                    @else
+                        <span>{{ $selectedBg['credit'] }}</span>
+                    @endif
+                </div>
+            @endif
+        </div>
     </div>
 
 </x-layout.app>
