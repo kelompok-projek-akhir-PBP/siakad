@@ -3,28 +3,35 @@
     $onLms = request()->routeIs('lms.*');
     $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
 
+    // Mode dev: semua menu tampil ke semua user. Nanti BE-1 mematikan lewat
+    // SIDEBAR_SHOW_ALL=false di .env, lalu menu mengikuti key 'can' di bawah.
+    $showAll = config('siakad.sidebar_show_all');
+
     $menuGroups = [
         [
             'group' => 'Utama',
             'items' => [
-                [
-                    'label' => 'Dashboard',
-                    'icon' => 'layout-dashboard',
-                    'url' => route('dashboard.index'),
-                    'active' => request()->routeIs('dashboard.*'),
-                ],
+                ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'url' => route('dashboard.index'), 'active' => request()->routeIs('dashboard.*')],
             ],
         ],
         [
             'group' => 'Master Data',
             'items' => [
-                [
-                    'label' => 'Tahun Ajaran',
-                    'icon' => 'calendar',
-                    'url' => route('academic-years.index'),
-                    'active' => request()->routeIs('academic-years.*'),
-                    'roles' => ['superadmin', 'admin'],
-                ],
+                ['label' => 'Tahun Ajaran', 'icon' => 'calendar', 'url' => route('academic-years.index'), 'active' => request()->routeIs('academic-years.*'), 'can' => 'master-data.academic-year.view'],
+                ['label' => 'Semester', 'icon' => 'calendar-days', 'url' => route('semesters.index'), 'active' => request()->routeIs('semesters.*'), 'can' => 'master-data.semester.view'],
+                ['label' => 'Mata Pelajaran', 'icon' => 'book-open', 'url' => route('subjects.index'), 'active' => request()->routeIs('subjects.*'), 'can' => 'master-data.subject.view'],
+                ['label' => 'Jam Pelajaran', 'icon' => 'clock', 'url' => route('period-slots.index'), 'active' => request()->routeIs('period-slots.*'), 'can' => 'master-data.period-slot.view'],
+                ['label' => 'Jurusan', 'icon' => 'graduation-cap', 'url' => route('majors.index'), 'active' => request()->routeIs('majors.*'), 'can' => 'master-data.major.view'],
+                ['label' => 'Siswa', 'icon' => 'users', 'url' => route('students.index'), 'active' => request()->routeIs('students.*'), 'can' => 'master-data.student.view'],
+                ['label' => 'Guru', 'icon' => 'user-check', 'url' => route('teachers.index'), 'active' => request()->routeIs('teachers.*'), 'can' => 'master-data.teacher.view'],
+            ],
+        ],
+        [
+            'group' => 'Akademik',
+            'items' => [
+                ['label' => 'Kelas', 'icon' => 'school', 'url' => route('classrooms.index'), 'active' => request()->routeIs('classrooms.*'), 'can' => 'academic.classroom.view'],
+                ['label' => 'Penugasan Mengajar', 'icon' => 'book-open', 'url' => route('teaching-assignments.index'), 'active' => request()->routeIs('teaching-assignments.*'), 'can' => 'academic.teaching-assignment.view'],
+                ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => 'academic.schedule.view'],
             ],
         ],
         [
@@ -44,30 +51,24 @@
                     'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser),
                     'can' => 'lms.belajar',
                 ],
-                [
-                    'label' => 'Kelola Ujian',
-                    'icon' => 'clipboard-list',
-                    'url' => route('cbt.admin.exams.index'),
-                    'active' => request()->routeIs('cbt.admin.*'),
-                    'can' => 'cbt.kelola',
-                ],
-                [
-                    'label' => 'Ujian Saya',
-                    'icon' => 'clipboard-check',
-                    'url' => route('cbt.exams.index'),
-                    'active' => request()->routeIs('cbt.exams.*'),
-                    'can' => 'cbt.ikut',
-                ],
+                ['label' => 'Kelola Ujian', 'icon' => 'clipboard-list', 'url' => route('cbt.admin.exams.index'), 'active' => request()->routeIs('cbt.admin.*'), 'can' => 'cbt.kelola'],
+                ['label' => 'Ujian Saya', 'icon' => 'clipboard-check', 'url' => route('cbt.exams.index'), 'active' => request()->routeIs('cbt.exams.*'), 'can' => 'cbt.ikut'],
+            ],
+        ],
+        [
+            'group' => 'Sistem',
+            'items' => [
+                ['label' => 'Pengguna', 'icon' => 'shield-check', 'url' => route('users.index'), 'active' => request()->routeIs('users.*'), 'can' => 'administration.user.view'],
+                ['label' => 'Role', 'icon' => 'key-round', 'url' => route('roles.index'), 'active' => request()->routeIs('roles.*'), 'can' => 'administration.role.view'],
             ],
         ],
     ];
 
     $menuGroups = collect($menuGroups)
-        ->map(function ($group) use ($currentUser) {
+        ->map(function ($group) use ($currentUser, $showAll) {
             $group['items'] = array_values(array_filter(
                 $group['items'],
-                fn ($item) => (empty($item['can']) || $currentUser?->can($item['can']))
-                    && (empty($item['roles']) || $currentUser?->hasAnyRole($item['roles']))
+                fn ($item) => $showAll || empty($item['can']) || $currentUser?->can($item['can'])
             ));
 
             return $group;
@@ -83,7 +84,7 @@
         'student' => 'Siswa',
         default => 'Pengguna',
     };
-    $userName = $currentUser?->name ?? 'Pengguna';
+    $userName = $currentUser?->student?->name ?? $currentUser?->teacher?->name ?? $currentUser?->name ?? 'Pengguna';
     $userInitials = strtoupper(mb_substr($userName, 0, 2));
 @endphp
 
@@ -146,15 +147,19 @@
 
     <div class="p-3 border-t border-line">
         <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-lg border border-line bg-surface-muted/50">
-            <div class="flex items-center gap-2.5 min-w-0" title="{{ $userName }} ({{ $roleLabel }})">
-                <div class="w-9 h-9 rounded-full bg-primary/10 text-primary dark:text-primary-light font-semibold flex items-center justify-center text-xs shrink-0">
-                    {{ $userInitials }}
-                </div>
+            <a href="{{ route('profile.index') }}" class="flex min-w-0 flex-1 items-center gap-2.5" title="{{ $userName }} ({{ $roleLabel }})">
+                @if ($currentUser?->avatar_url)
+                    <img src="{{ $currentUser->avatar_url }}" alt="{{ $userName }}" class="h-9 w-9 shrink-0 rounded-full object-cover">
+                @else
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary dark:text-primary-light">
+                        {{ $userInitials }}
+                    </div>
+                @endif
                 <div class="sidebar-text min-w-0 flex-1">
-                    <p class="text-xs font-semibold text-fg truncate leading-tight">{{ $userName }}</p>
-                    <p class="text-[11px] text-fg-muted truncate leading-tight mt-0.5">{{ $roleLabel }}</p>
+                    <p class="truncate text-xs font-semibold leading-tight text-fg">{{ $userName }}</p>
+                    <p class="mt-0.5 truncate text-[11px] leading-tight text-fg-muted">{{ $roleLabel }}</p>
                 </div>
-            </div>
+            </a>
 
             <form method="POST" action="{{ route('logout.post') }}" class="sidebar-text m-0">
                 @csrf

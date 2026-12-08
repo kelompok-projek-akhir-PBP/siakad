@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'sidebar_show_all' => (bool) env('SIDEBAR_SHOW_ALL', true),
     'materials' => [
         'allow_file_upload' => (bool) env('MATERIAL_FILE_UPLOAD', true),
 
