@@ -17,8 +17,10 @@ class AttendanceController extends Controller
 {
     public function index(Request $request): View
     {
-        $date = $request->input('date', now()->toDateString());
+        $date = Carbon::parse($request->input('date', now()->toDateString()))->toDateString();
         $classroomId = $request->input('classroom_id');
+        $search = trim((string) $request->input('search', ''));
+        $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
         $dayOfWeek = Carbon::parse($date)->dayOfWeekIso;
 
         $schedules = Schedules::with([
@@ -34,8 +36,30 @@ class AttendanceController extends Controller
                     $q->where('classroom_id', $classroomId);
                 });
             })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->whereHas('teaching_assignment', function ($assignmentQuery) use ($search): void {
+                    $assignmentQuery
+                        ->whereHas('subject', function ($subjectQuery) use ($search): void {
+                            $subjectQuery->where('name', 'LIKE', "%{$search}%");
+                        })
+                        ->orWhereHas('teacher', function ($teacherQuery) use ($search): void {
+                            $teacherQuery->where('name', 'LIKE', "%{$search}%");
+                        })
+                        ->orWhereHas('classroom', function ($classroomQuery) use ($search): void {
+                            $classroomQuery
+                                ->where('grade_level', 'LIKE', "%{$search}%")
+                                ->orWhere('class_number', 'LIKE', "%{$search}%")
+                                ->orWhereHas('major', function ($majorQuery) use ($search): void {
+                                    $majorQuery
+                                        ->where('name', 'LIKE', "%{$search}%")
+                                        ->orWhere('abbrevation', 'LIKE', "%{$search}%");
+                                });
+                        });
+                });
+            })
             ->orderBy('start_slot_id')
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
         $sessions = AttendanceSession::with('records')
             ->whereDate('session_date', $date)
@@ -100,11 +124,14 @@ class AttendanceController extends Controller
             ->values();
 
         $recordsByStudent = $attendanceSession->records->keyBy('student_id');
+        $isAttendanceComplete = $enrollments->isNotEmpty()
+            && $enrollments->every(fn ($enrollment): bool => $recordsByStudent->has($enrollment->student_id));
 
         return view('pages.academic.attendances.show', [
             'session' => $attendanceSession,
             'enrollments' => $enrollments,
             'recordsByStudent' => $recordsByStudent,
+            'isAttendanceComplete' => $isAttendanceComplete,
         ]);
     }
 

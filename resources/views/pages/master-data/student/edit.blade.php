@@ -1,5 +1,5 @@
 <x-layout.main title="Edit Siswa">
-    <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header class="mb-3 flex items-center justify-between gap-3">
         <div>
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Edit Siswa</h1>
         </div>
@@ -141,7 +141,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2">
+            <div class="mt-5 flex flex-wrap justify-end gap-2">
                 <x-ui.button type="reset" variant="outline">Reset</x-ui.button>
                 <x-ui.button type="submit" variant="primary">Simpan Perubahan</x-ui.button>
             </div>

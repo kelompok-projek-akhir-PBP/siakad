@@ -5,7 +5,8 @@
         </div>
         <div>
             <x-ui.button href="{{ route('classrooms.index') }}" variant="outline">
-                Kembali ke Data Kelas
+                <x-lucide-arrow-left class="w-4 h-4" />
+                Kembali
             </x-ui.button>
         </div>
     </header>
@@ -68,7 +69,7 @@
                             name="class_number"
                             id="class_number"
                             type="text"
-                            label="Nomor / Rombel"
+                            label="Nomor"
                             placeholder="Contoh: 1 atau A"
                             value="{{ old('class_number') }}"
                             required

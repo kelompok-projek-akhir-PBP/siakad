@@ -5,7 +5,8 @@
         </div>
         <div>
             <x-ui.button href="{{ route('teachers.index') }}" variant="outline">
-                Kembali ke Data Guru
+                <x-lucide-arrow-left class="w-4 h-4" />
+                Kembali
             </x-ui.button>
         </div>
     </header>

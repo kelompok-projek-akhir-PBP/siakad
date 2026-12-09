@@ -10,7 +10,8 @@
         </div>
         <div>
             <x-ui.button href="{{ route('schedules.index', ['semester_id' => $selectedSemesterId]) }}" variant="outline">
-                Kembali ke Daftar Kelas
+                <x-lucide-arrow-left class="w-4 h-4" />
+                Kembali
             </x-ui.button>
         </div>
     </header>

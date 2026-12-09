@@ -1,8 +1,16 @@
 <x-layout.main title="Tahun Ajaran">
-    <header class="mb-3">
-        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
-        <hr class="border-gray-200 dark:border-gray-800 my-5">
+    <header class="mb-3 flex items-center justify-between gap-3">
+        <div>
+            <h1 class="font-semibold text-gray-800 dark:text-gray-200">Tahun Ajaran</h1>
+        </div>
+        <div>
+            <x-ui.button href="{{ route('academic-years.index') }}" variant="outline">
+                <x-lucide-arrow-left class="w-4 h-4" />
+                Kembali
+            </x-ui.button>
+        </div>
     </header>
+    <hr class="border-gray-200 dark:border-gray-800 my-5">
     <div>
         <x-ui.card title="Buat Tahun Ajaran Baru">
             <form action="{{ route('academic-years.update', $academicYear->id) }}" method="POST">
@@ -49,14 +57,9 @@
                     @endif
                     <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Tahun Ajaran Aktif</label>
                 </div>
-                <div class="my-5 grid grid-cols-12 gap-2">
-                    <div class="col-span-6"></div>
-                    <div class="col-span-3">
-                        <x-ui.button type="reset" variant="outline" class="w-full">Reset</x-ui.button>
-                    </div>
-                    <div class="col-span-3">
-                        <x-ui.button type="submit" variant="primary" class="w-full">Simpan Perubahan</x-ui.button>
-                    </div>
+                <div class="mt-5 flex flex-wrap justify-end gap-2">
+                    <x-ui.button type="reset" variant="outline">Reset</x-ui.button>
+                    <x-ui.button type="submit" variant="primary">Simpan Perubahan</x-ui.button>
                 </div>
             </form>
         </x-ui.card>

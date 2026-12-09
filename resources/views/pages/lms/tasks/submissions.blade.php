@@ -14,9 +14,10 @@
 
 <x-layout.main :title="'Rekap '.$task->title">
     <header class="mb-6">
-        <a href="{{ route('lms.tasks.show', $task) }}" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline dark:text-primary-light">
-            <x-lucide-arrow-left class="h-3.5 w-3.5" /> {{ $task->title }}
-        </a>
+        <x-ui.button href="{{ route('lms.tasks.show', $task) }}" variant="outline">
+            <x-lucide-arrow-left class="w-4 h-4" />
+            Kembali
+        </x-ui.button>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
             <div>
