@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Academic\AttendanceController;
 use App\Http\Controllers\Academic\ClassroomController;
+use App\Http\Controllers\Academic\GradebookController;
+use App\Http\Controllers\Academic\PromotionController;
+use App\Http\Controllers\Academic\ReportCardController;
 use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\TeachingAssignmentController;
 use App\Http\Controllers\Administration\RoleController;
@@ -73,6 +76,18 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
     Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
     Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::get('/grades', [GradebookController::class, 'index'])->name('grades.index');
+    Route::get('/grades/{assignment}', [GradebookController::class, 'show'])->name('grades.show');
+    Route::post('/grades/{assignment}', [GradebookController::class, 'update'])->name('grades.update');
+    Route::get('/reports', [ReportCardController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{report}', [ReportCardController::class, 'show'])->name('reports.show');
+    Route::post('/reports/publish/{enrollment}', [ReportCardController::class, 'publish'])->name('reports.publish');
+    Route::post('/reports/{report}/reopen', [ReportCardController::class, 'reopen'])->name('reports.reopen');
+    Route::get('/promotions', [PromotionController::class, 'index'])->name('promotions.index');
+    Route::post('/promotions/settings', [PromotionController::class, 'settings'])->name('promotions.settings');
+    Route::post('/promotions/decide/{enrollment}', [PromotionController::class, 'decide'])->name('promotions.decide');
+    Route::post('/promotions/{decision}/apply', [PromotionController::class, 'apply'])->name('promotions.apply');
+    Route::post('/promotions/{decision}/retract', [PromotionController::class, 'retract'])->name('promotions.retract');
     Route::post('/attendances/open', [AttendanceController::class, 'open'])->name('attendances.open');
     Route::get('/attendances/{attendanceSession}', [AttendanceController::class, 'show'])->name('attendances.show');
     Route::put('/attendances/{attendanceSession}', [AttendanceController::class, 'update'])->name('attendances.update');

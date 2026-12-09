@@ -33,6 +33,13 @@
                 ['label' => 'Penugasan Mengajar', 'icon' => 'book-open', 'url' => route('teaching-assignments.index'), 'active' => request()->routeIs('teaching-assignments.*'), 'can' => 'academic.teaching-assignment.view'],
                 ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => 'academic.schedule.view'],
                 ['label' => 'Absensi', 'icon' => 'clipboard-check', 'url' => route('attendances.index'), 'active' => request()->routeIs('attendances.*')],
+                ...(($currentUser?->hasAnyRole(['admin', 'superadmin']) || $currentUser?->teacher) ? [
+                    ['label' => 'Penilaian', 'icon' => 'list-checks', 'url' => route('grades.index'), 'active' => request()->routeIs('grades.*')],
+                    ['label' => 'Kenaikan Kelas', 'icon' => 'graduation-cap', 'url' => route('promotions.index'), 'active' => request()->routeIs('promotions.*')],
+                ] : []),
+                ...(($currentUser?->hasAnyRole(['admin', 'superadmin']) || $currentUser?->teacher || $currentUser?->student) ? [
+                    ['label' => 'Rapor', 'icon' => 'file-text', 'url' => route('reports.index'), 'active' => request()->routeIs('reports.*')],
+                ] : []),
             ],
         ],
         [
