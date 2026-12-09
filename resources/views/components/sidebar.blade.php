@@ -30,6 +30,7 @@
                 ['label' => 'Kelas', 'icon' => 'school', 'url' => route('classrooms.index'), 'active' => request()->routeIs('classrooms.*'), 'can' => 'academic.classroom.view'],
                 ['label' => 'Penugasan Mengajar', 'icon' => 'book-open', 'url' => route('teaching-assignments.index'), 'active' => request()->routeIs('teaching-assignments.*'), 'can' => 'academic.teaching-assignment.view'],
                 ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => 'academic.schedule.view'],
+                ['label' => 'Absensi', 'icon' => 'clipboard-check', 'url' => route('attendances.index'), 'active' => request()->routeIs('attendances.*')],
             ],
         ],
         [
