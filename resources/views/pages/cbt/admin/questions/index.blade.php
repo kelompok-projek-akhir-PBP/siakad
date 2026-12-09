@@ -2,7 +2,7 @@
     <header class="mb-3">
         <a href="{{ route('cbt.admin.exams.show', $exam) }}" class="text-xs text-primary hover:underline">&larr; {{ $exam->title }}</a>
         <h1 class="text-xl font-semibold text-fg dark:text-white mt-2">Bank Soal</h1>
-        <p class="text-sm text-fg-muted mt-1">{{ $exam->subject->name }} &middot; {{ $questions->count() }} soal</p>
+        <p class="text-sm text-fg-muted mt-1">{{ $exam->subject->name }} - {{ $questions->count() }} soal</p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">
     </header>
 

@@ -8,7 +8,7 @@
 ])
 
 @php
-    $hoverClass = $hover ? 'transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md' : '';
+    $hoverClass = $hover ? 'transition-all duration-200 hover:border-primary/40 hover:shadow-md' : '';
 @endphp
 
 <div {{ $attributes->merge(['class' => "bg-white dark:bg-gray-900 rounded-xl border border-gray-200/80 dark:border-gray-800 shadow-xs overflow-hidden transition-colors duration-200 {$hoverClass}"]) }}>

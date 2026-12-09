@@ -20,7 +20,7 @@
             @endif
         </div>
         <p class="text-sm text-fg-muted mt-1">
-            {{ $exam->subject->name }} &middot; {{ $exam->category }} &middot;
+            {{ $exam->subject->name }} - {{ $exam->category }} -
             {{ $exam->open_at->format('d M Y H:i') }} &ndash; {{ $exam->close_at->format('d M Y H:i') }}
         </p>
         <hr class="text-gray-200 dark:text-gray-800 my-5">

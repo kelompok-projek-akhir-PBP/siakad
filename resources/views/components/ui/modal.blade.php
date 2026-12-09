@@ -15,35 +15,25 @@
     };
 @endphp
 
-<dialog
-    id="{{ $id }}"
-    class="w-full {{ $maxWidthClass }} p-0 rounded-2xl shadow-xl backdrop:bg-slate-900/40 dark:backdrop:bg-black/60 backdrop:backdrop-blur-xs border border-gray-100 dark:border-gray-800 open:animate-in open:fade-in open:zoom-in-95 m-auto"
->
-    <div class="bg-white dark:bg-gray-900 flex flex-col">
-        <!-- Header -->
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-            <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100">
+<dialog id="{{ $id }}" onclick="if (event.target === this) this.close()" class="w-full {{ $maxWidthClass }} m-auto p-0 rounded-2xl bg-surface text-fg shadow-2xl border border-line backdrop:bg-slate-950/50">
+    <div class="flex flex-col">
+        <div class="px-6 py-4 border-b border-line flex items-center justify-between">
+            <h3 class="text-[15px] font-semibold tracking-tight text-fg">
                 {{ $title ?? 'Modal' }}
             </h3>
-            <button
-                type="button"
-                onclick="document.getElementById('{{ $id }}').close()"
-                class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
-            >
+            <button type="button" onclick="document.getElementById('{{ $id }}').close()" class="text-fg-muted hover:text-fg rounded-lg p-1 hover:bg-surface-muted cursor-pointer" aria-label="Tutup">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        <!-- Body -->
-        <div class="p-6 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+        <div class="p-6 text-sm text-fg-soft leading-relaxed">
             {{ $slot }}
         </div>
 
-        <!-- Footer -->
         @if ($footer)
-            <div class="px-6 py-3.5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-2.5 rounded-b-2xl">
+            <div class="px-6 py-3.5 bg-surface-muted/60 border-t border-line flex items-center justify-end gap-2.5 rounded-b-2xl">
                 {{ $footer }}
             </div>
         @endif

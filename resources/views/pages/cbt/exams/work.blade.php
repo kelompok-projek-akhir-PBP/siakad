@@ -6,7 +6,7 @@
             <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-fg">{{ $exam->title }}</p>
-                    <p class="truncate text-xs text-fg-muted">{{ $exam->subject->name }} &middot; {{ $questions->count() }} soal</p>
+                    <p class="truncate text-xs text-fg-muted">{{ $exam->subject->name }} - {{ $questions->count() }} soal</p>
                 </div>
                 <div class="shrink-0 text-right">
                     <p id="timer" class="font-mono text-xl font-bold text-primary">--:--</p>

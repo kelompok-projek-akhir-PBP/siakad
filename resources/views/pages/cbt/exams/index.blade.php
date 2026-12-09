@@ -31,7 +31,7 @@
                     <tr>
                         <td class="px-5 py-3 font-medium text-fg">
                             {{ $exam->title }}
-                            <span class="block text-xs font-normal text-fg-muted">{{ $exam->category }} &middot; {{ $exam->questions_count }} soal</span>
+                            <span class="block text-xs font-normal text-fg-muted">{{ $exam->category }} - {{ $exam->questions_count }} soal</span>
                         </td>
                         <td class="px-5 py-3 text-center">{{ $exam->subject->name }}</td>
                         <td class="px-5 py-3 text-center text-xs text-fg-soft">

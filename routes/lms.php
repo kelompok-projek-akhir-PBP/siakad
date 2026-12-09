@@ -5,6 +5,7 @@ use App\Http\Controllers\Lms\RoomController;
 use App\Http\Controllers\Lms\TaskAttemptController;
 use App\Http\Controllers\Lms\TaskController;
 use App\Http\Controllers\Lms\TaskSubmissionController;
+use App\Http\Controllers\Lms\TaskDraftController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
@@ -33,11 +34,13 @@ Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
         Route::patch('/tasks/{lmsTask}/publish', [TaskController::class, 'publish'])->name('tasks.publish');
         Route::patch('/tasks/{lmsTask}/unpublish', [TaskController::class, 'unpublish'])->name('tasks.unpublish');
         Route::get('/tasks/{lmsTask}/submissions', [TaskSubmissionController::class, 'index'])->name('tasks.submissions');
+        Route::delete('/tasks/{lmsTask}/submissions', [TaskSubmissionController::class, 'resetAll'])->name('tasks.submissions.reset-all');
+        Route::delete('/tasks/{lmsTask}/students/{student}', [TaskSubmissionController::class, 'resetStudent'])->name('tasks.students.reset');
     });
 
-    // Mengerjakan (siswa)
     Route::middleware('can:lms.belajar')->group(function () {
         Route::get('/tasks/{lmsTask}/work', [TaskAttemptController::class, 'show'])->name('tasks.work');
         Route::post('/tasks/{lmsTask}/submit', [TaskAttemptController::class, 'submit'])->name('tasks.submit');
+        Route::post('/tasks/{lmsTask}/simpan', [TaskDraftController::class, 'save'])->middleware('throttle:30,1')->name('tasks.save');
     });
 });
