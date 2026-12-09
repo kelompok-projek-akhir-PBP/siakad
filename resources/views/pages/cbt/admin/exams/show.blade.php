@@ -74,8 +74,7 @@
                 <p class="mt-2 text-3xl font-bold font-mono tracking-widest text-primary">{{ $exam->token }}</p>
                 <p class="text-xs text-fg-muted mt-1">Diperbarui {{ $exam->token_updated_at->format('d M Y H:i') }}</p>
 
-                <form action="{{ route('cbt.admin.exams.token', $exam) }}" method="POST" class="mt-3"
-                      onsubmit="return confirm('Ganti token? Token lama langsung tidak berlaku untuk semua peserta.')">
+                <form action="{{ route('cbt.admin.exams.token', $exam) }}" method="POST" class="mt-3" data-confirm="Ganti token? Token lama langsung tidak berlaku untuk semua peserta.">
                     @csrf
                     @method('PATCH')
                     <x-ui.button type="submit" variant="outline" class="w-full">Ganti Token</x-ui.button>
@@ -102,15 +101,13 @@
             <x-ui.card title="Kelola">
                 <div class="space-y-2">
                     @if (! $exam->isPublished())
-                        <form action="{{ route('cbt.admin.exams.publish', $exam) }}" method="POST"
-                              onsubmit="return confirm('Terbitkan ujian ini? Siswa pada kelas peserta akan melihatnya.')">
+                        <form action="{{ route('cbt.admin.exams.publish', $exam) }}" method="POST" data-confirm="Terbitkan ujian ini?">
                             @csrf
                             @method('PATCH')
                             <x-ui.button type="submit" variant="success" class="w-full">Terbitkan</x-ui.button>
                         </form>
                     @else
-                        <form action="{{ route('cbt.admin.exams.unpublish', $exam) }}" method="POST"
-                              onsubmit="return confirm({{ \Illuminate\Support\Js::from($unpublishWarning) }})">
+                        <form action="{{ route('cbt.admin.exams.unpublish', $exam) }}" method="POST" data-confirm="{{ $unpublishWarning }}">
                             @csrf
                             @method('PATCH')
                             <x-ui.button type="submit" variant="outline-secondary" class="w-full">Sembunyikan (Simpan ke Draf)</x-ui.button>

@@ -1,0 +1,1 @@
+<x-layout.error :code="$exception->getStatusCode()" icon="ban" tone="warning" title="Permintaan tidak dapat diproses" message="Permintaanmu tidak dapat diselesaikan. Kembali ke halaman sebelumnya dan coba lagi." />

@@ -3,8 +3,6 @@
     $onLms = request()->routeIs('lms.*');
     $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
 
-    // Mode dev: semua menu tampil ke semua user. Nanti BE-1 mematikan lewat
-    // SIDEBAR_SHOW_ALL=false di .env, lalu menu mengikuti key 'can' di bawah.
     $showAll = config('siakad.sidebar_show_all');
 
     $menuGroups = [

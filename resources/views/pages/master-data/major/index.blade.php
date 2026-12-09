@@ -28,7 +28,7 @@
                             name="abbrevation"
                             id="abbrevation"
                             label="singkatan"
-                            value="{{ old('abbr') }}"
+                            value="{{ old('abbrevation') }}"
                             placeholder="Contoh: RPL"
                             required
                         />

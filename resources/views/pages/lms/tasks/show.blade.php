@@ -89,8 +89,7 @@
                                 <x-ui.button type="submit" variant="success" class="w-full">Terbitkan</x-ui.button>
                             </form>
                         @else
-                            <form action="{{ route('lms.tasks.unpublish', $task) }}" method="POST"
-                                  onsubmit="return confirm('Sembunyikan tugas ini? Siswa tidak bisa melihat atau mengerjakannya, dan siswa yang sedang mengerjakan belum bisa mengumpulkan. Data yang sudah dikumpulkan tetap aman.')">
+                            <form action="{{ route('lms.tasks.unpublish', $task) }}" method="POST" data-confirm='Sembunyikan tugas ini?'>
                                 @csrf
                                 @method('PATCH')
                                 <x-ui.button type="submit" variant="outline-secondary" class="w-full">Sembunyikan (simpan ke draf)</x-ui.button>
@@ -101,8 +100,7 @@
                         <x-ui.button variant="outline" :href="route('lms.tasks.edit', $task)" class="w-full">Edit</x-ui.button>
 
                         @unless ($locked)
-                            <form action="{{ route('lms.tasks.destroy', $task) }}" method="POST"
-                                  onsubmit="return confirm('Hapus tugas ini beserta semua soalnya? Tindakan ini tidak bisa dibatalkan.')">
+                            <form action="{{ route('lms.tasks.destroy', $task) }}" method="POST" data-confirm='Hapus tugas ini beserta semua soalnya? Tindakan ini tidak bisa dibatalkan.' data-confirm-variant="danger">
                                 @csrf
                                 @method('DELETE')
                                 <x-ui.button type="submit" variant="danger" class="w-full">Hapus</x-ui.button>

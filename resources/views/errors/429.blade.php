@@ -1,0 +1,1 @@
+<x-layout.error code="429" icon="hourglass" tone="warning" title="Terlalu banyak aktivitas" message="Sistem mendeteksi terlalu banyak akses dalam waktu singkat. Mohon tunggu beberapa saat sebelum mencoba kembali."/>

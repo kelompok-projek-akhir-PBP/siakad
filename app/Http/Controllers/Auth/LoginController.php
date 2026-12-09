@@ -23,11 +23,10 @@ class LoginController extends Controller
 
         if (! Auth::attempt($request->only(['email', 'password']), isset($request->remember))) {
             toastr()->error('Email atau password salah!');
-
             return back();
         }
-
-        return redirect()->route('dashboard.index');
+        $request->session()->regenerate(); 
+        return redirect()->intended(route('dashboard.index'));
     }
 
     public function redirectToGoogle(): RedirectResponse
