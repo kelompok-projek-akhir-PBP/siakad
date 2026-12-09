@@ -108,7 +108,7 @@
                                             <x-ui.button href="{{ route('teaching-assignments.edit', $item->id) }}" variant="outline" size="sm">
                                                 Edit
                                             </x-ui.button>
-                                            <form action="{{ route('teaching-assignments.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus penugasan mata pelajaran ini?')">
+                                            <form action="{{ route('teaching-assignments.destroy', $item->id) }}" method="POST" data-confirm="Hapus penugasan mata pelajaran ini?" data-confirm-variant="danger">
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="danger" size="sm">

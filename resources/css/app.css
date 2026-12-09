@@ -66,3 +66,52 @@
         color: var(--fg);
     }
 }
+
+/* ===== Toast (toastr / PHPFlasher) ===== */
+#toast-container { z-index: 99999; }
+#toast-container.toast-top-right { top: 4.75rem; right: 1rem; } /* di bawah navbar h-16 */
+
+#toast-container > .toast {
+    --toast-accent: var(--primary);
+    position: relative;
+    width: 22rem;
+    max-width: calc(100vw - 2rem);
+    margin: 0 0 .625rem;
+    padding: .875rem 2.5rem .875rem 3.25rem !important;
+    background-image: none !important;
+    background-color: var(--surface) !important;
+    color: var(--fg) !important;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    box-shadow: 0 12px 32px -12px rgb(15 23 42 / .35) !important;
+    opacity: 1 !important;
+    overflow: hidden;
+}
+
+#toast-container > .toast-success { --toast-accent: #10b981; }
+#toast-container > .toast-error   { --toast-accent: #ef4444; }
+#toast-container > .toast-warning { --toast-accent: #f59e0b; }
+#toast-container > .toast-info    { --toast-accent: var(--primary); }
+
+#toast-container > .toast::before {
+    content: 'i';
+    position: absolute; left: 1rem; top: .875rem;
+    display: flex; align-items: center; justify-content: center;
+    width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+    font-size: .8rem; font-weight: 700; line-height: 1;
+    color: var(--toast-accent);
+    background: color-mix(in srgb, var(--toast-accent) 15%, transparent);
+}
+#toast-container > .toast-success::before { content: '✓'; }
+#toast-container > .toast-error::before   { content: '✕'; }
+#toast-container > .toast-warning::before { content: '!'; }
+
+#toast-container .toast-title   { font-size: .875rem; font-weight: 600; color: var(--fg); }
+#toast-container .toast-message { font-size: .8125rem; line-height: 1.4; color: var(--fg-soft); }
+#toast-container .toast-progress { height: 3px; background-color: var(--toast-accent); opacity: .6; }
+#toast-container .toast-close-button {
+    position: absolute; top: .5rem; right: .75rem;
+    font-size: 1.25rem; font-weight: 400; text-shadow: none;
+    color: var(--fg-muted) !important; opacity: 1;
+}
+#toast-container .toast-close-button:hover { color: var(--fg) !important; }
