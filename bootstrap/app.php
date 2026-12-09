@@ -19,11 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->preventRequestForgery(except: ['payments/xendit/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (ValidationException $exception, Request $request): void {
-            if (! $request->expectsJson() && $request->routeIs('grades.*', 'reports.*', 'promotions.*')) {
+            if (! $request->expectsJson() && $request->routeIs('grades.*', 'reports.*', 'promotions.*', 'spp.*')) {
                 foreach (collect($exception->errors())->flatten()->unique() as $message) {
                     toastr()->error($message);
                 }

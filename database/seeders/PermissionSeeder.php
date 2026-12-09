@@ -125,5 +125,7 @@ class PermissionSeeder extends Seeder
         $studentRole->syncPermissions($studentPermissions);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $this->call(FinancePermissionSeeder::class);
     }
 }

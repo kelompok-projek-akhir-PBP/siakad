@@ -16,6 +16,8 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BulkImport\StudentImportController;
 use App\Http\Controllers\BulkImport\TeacherImportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Finance\SppController;
+use App\Http\Controllers\Finance\XenditWebhookController;
 use App\Http\Controllers\MasterData\AcademicYearController;
 use App\Http\Controllers\MasterData\MajorController;
 use App\Http\Controllers\MasterData\PeriodSlotController;
@@ -25,6 +27,8 @@ use App\Http\Controllers\MasterData\SubjectController;
 use App\Http\Controllers\MasterData\TeacherController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/payments/xendit/webhook', XenditWebhookController::class)->name('spp.webhook');
 
 Route::get('/', function () {
     return view('welcome');
@@ -47,6 +51,23 @@ Route::middleware(['guest'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
+    Route::prefix('spp')->name('spp.')->group(function (): void {
+        Route::get('/', [SppController::class, 'index'])->name('index');
+        Route::get('/rates', [SppController::class, 'rates'])->name('rates');
+        Route::post('/rates', [SppController::class, 'saveRate'])->name('rates.store');
+        Route::put('/rates/{rate}', [SppController::class, 'saveRate'])->name('rates.update');
+        Route::post('/bulk', [SppController::class, 'bulk'])->name('bulk');
+        Route::get('/batches', [SppController::class, 'batches'])->name('batches');
+        Route::get('/batches/{batch}', [SppController::class, 'batch'])->name('batches.show');
+        Route::post('/batches/{batch}/publish', [SppController::class, 'publish'])->name('batches.publish');
+        Route::get('/mine', [SppController::class, 'mine'])->name('mine');
+        Route::get('/transactions', [SppController::class, 'transactions'])->name('transactions');
+        Route::get('/report', [SppController::class, 'report'])->name('report');
+        Route::post('/attempts/{attempt}/reconcile', [SppController::class, 'reconcile'])->middleware('throttle:10,1')->name('reconcile');
+        Route::get('/bills/{bill}', [SppController::class, 'show'])->name('show');
+        Route::post('/bills/{bill}/pay', [SppController::class, 'pay'])->middleware('throttle:10,1')->name('pay');
+        Route::post('/bills/{bill}/cancel', [SppController::class, 'cancel'])->name('cancel');
+    });
     Route::post('/logout', [LogoutController::class, 'post'])->name('logout.post');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');

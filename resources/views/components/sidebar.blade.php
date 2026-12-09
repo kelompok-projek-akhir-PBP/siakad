@@ -64,6 +64,21 @@
             ],
         ],
         [
+            'group' => 'Keuangan',
+            'items' => [
+                ...(($currentUser?->hasAnyRole(['admin', 'superadmin']) || $currentUser?->can('finance.spp.view') || $currentUser?->can('finance.spp.manage')) ? [
+                    ['label' => 'Tarif SPP', 'icon' => 'wallet', 'url' => route('spp.rates'), 'active' => request()->routeIs('spp.rates*')],
+                    ['label' => 'Tagihan SPP', 'icon' => 'receipt', 'url' => route('spp.index'), 'active' => request()->routeIs('spp.index', 'spp.show', 'spp.bulk')],
+                    ['label' => 'Penerbitan Tagihan', 'icon' => 'files', 'url' => route('spp.batches'), 'active' => request()->routeIs('spp.batches*')],
+                    ['label' => 'Transaksi Pembayaran', 'icon' => 'credit-card', 'url' => route('spp.transactions'), 'active' => request()->routeIs('spp.transactions')],
+                    ['label' => 'Laporan SPP', 'icon' => 'chart-column', 'url' => route('spp.report'), 'active' => request()->routeIs('spp.report')],
+                ] : []),
+                ...($currentUser?->student ? [
+                    ['label' => 'SPP Saya', 'icon' => 'wallet', 'url' => route('spp.mine'), 'active' => request()->routeIs('spp.mine', 'spp.show')],
+                ] : []),
+            ],
+        ],
+        [
             'group' => 'Sistem',
             'items' => [
                 ['label' => 'Pengguna', 'icon' => 'shield-check', 'url' => route('users.index'), 'active' => request()->routeIs('users.*'), 'can' => 'administration.user.view'],
