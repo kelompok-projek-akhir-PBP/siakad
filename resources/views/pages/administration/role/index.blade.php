@@ -19,6 +19,7 @@
             :bulk-delete-url="route('roles.destroy', 'bulk')"
             search-placeholder="Cari Role..."
             :paginator="$roles"
+            empty-message="Belum ada data role."
         >
             @forelse ($roles as $index => $item)
                 <tr class="text-center">

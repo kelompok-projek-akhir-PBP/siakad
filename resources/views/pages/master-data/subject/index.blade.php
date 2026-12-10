@@ -85,6 +85,7 @@
                     :bulk-delete-url="route('subjects.destroy', 'bulk')"
                     search-placeholder="Cari Mata Pelajaran..."
                     :paginator="$subjects"
+                    empty-message="Belum ada data mata pelajaran."
                 >
                     @foreach ($subjects as $index => $item)
                         <tr class="text-center">

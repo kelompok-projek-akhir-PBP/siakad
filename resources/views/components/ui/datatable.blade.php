@@ -7,6 +7,7 @@
     'perPageOptions' => [10, 25, 50, 100],
     'paginator' => null,
     'queryParams' => [],
+    'emptyMessage' => 'Belum ada data.',
 ])
 
 @php
@@ -110,7 +111,15 @@
                     </thead>
                 @endif
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800 {{ $striped ? '[&>tr:nth-child(even)]:bg-gray-50/40 dark:[&>tr:nth-child(even)]:bg-gray-800/30' : '' }}">
-                    {{ $slot }}
+                    @if ($paginator && $paginator->count() === 0)
+                        <tr>
+                            <td colspan="{{ count($headers) + ($bulkDeleteUrl ? 1 : 0) }}" class="p-6 text-center text-gray-500 dark:text-gray-400">
+                                {{ $emptyMessage }}
+                            </td>
+                        </tr>
+                    @else
+                        {{ $slot }}
+                    @endif
                 </tbody>
             </table>
         </div>

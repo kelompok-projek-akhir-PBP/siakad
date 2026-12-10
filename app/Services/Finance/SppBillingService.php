@@ -13,7 +13,6 @@ use App\Models\StudentSppRate;
 use App\Support\ClassroomName;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -25,7 +24,6 @@ class SppBillingService
         return Student::query()->where('status', 'aktif')
             ->whereHas('class_enrollments', fn ($q) => $q->where('academic_year_id', $filters['academic_year_id'])
                 ->when($filters['classroom_id'] ?? null, fn ($q, $id) => $q->where('classroom_id', $id)))
-            ->when($filters['major_id'] ?? null, fn ($q, $id) => $q->where('major_id', $id))
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('nis', 'like', '%'.$search.'%')));
     }
 
@@ -39,15 +37,15 @@ class SppBillingService
     {
         return DB::transaction(function () use ($data, $userId): int {
             $students = $this->selected($data)->orderBy('id')->get();
-            $rate = ! empty($data['spp_rate_id']) ? SppRate::where('is_active', true)->findOrFail($data['spp_rate_id']) : null;
+            $rate = SppRate::where('is_active', true)->findOrFail($data['spp_rate_id']);
             foreach ($students as $student) {
                 Student::whereKey($student->id)->lockForUpdate()->firstOrFail();
                 $key = ['student_id' => $student->id, 'effective_month' => $data['period'].'-01'];
                 $assignment = StudentSppRate::where('student_id', $student->id)->whereDate('effective_month', $data['period'].'-01')->first();
                 $before = $assignment?->toArray();
                 $assignment ??= new StudentSppRate($key);
-                $assignment->fill(['spp_rate_id' => $rate?->id,
-                    'rate_name' => $rate?->name ?? 'Tarif Khusus', 'amount' => $rate?->amount ?? $data['amount'], 'created_by' => $userId])->save();
+                $assignment->fill(['spp_rate_id' => $rate->id,
+                    'rate_name' => $rate->name, 'amount' => $rate->amount, 'created_by' => $userId])->save();
                 $this->audit($userId, 'rate.assigned', $assignment, $before, $data['reason'] ?? null);
             }
 
@@ -66,23 +64,16 @@ class SppBillingService
         return $query;
     }
 
-    /** @param array<string, mixed> $data
-     * @return Collection<int, array{student: Student, rate: ?StudentSppRate, existing: ?SppBill}>
-     */
-    public function preview(array $data): Collection
-    {
-        return $this->selected($data)->orderBy('name')->get()->map(fn (Student $student): array => [
-            'student' => $student, 'rate' => $this->rateFor($student->id, $data['period'].'-01'),
-            'existing' => SppBill::where('student_id', $student->id)->whereDate('period', $data['period'].'-01')->first(),
-        ]);
-    }
-
     /** @param array<string, mixed> $data */
-    public function draft(array $data, int $userId): SppBillingBatch
+    public function issue(array $data, int $userId): SppBillingBatch
     {
         return DB::transaction(function () use ($data, $userId): SppBillingBatch {
             AcademicYear::whereKey($data['academic_year_id'])->lockForUpdate()->firstOrFail();
             if ($existing = SppBillingBatch::where('request_key', $data['request_key'])->first()) {
+                if ($existing->created_by !== $userId) {
+                    throw ValidationException::withMessages(['request_key' => 'Permintaan penerbitan tidak valid. Muat ulang halaman.']);
+                }
+
                 return $existing;
             }
             $batch = SppBillingBatch::create(['request_key' => $data['request_key'], 'period' => $data['period'].'-01',
@@ -104,7 +95,7 @@ class SppBillingService
                     ->when($data['classroom_id'] ?? null, fn ($q, $id) => $q->where('classroom_id', $id))->firstOrFail();
                 $attributes = ['spp_billing_batch_id' => $batch->id, 'student_id' => $student->id, 'classroom_id' => $enrollment->classroom_id,
                     'academic_year_id' => $data['academic_year_id'], 'period' => $data['period'].'-01', 'due_date' => $data['due_date'],
-                    'rate_name' => $rate->rate_name, 'amount' => $rate->amount, 'status' => 'draft', 'issued_at' => null, 'cancellation_reason' => null,
+                    'rate_name' => $rate->rate_name, 'amount' => $rate->amount, 'status' => 'unpaid', 'issued_at' => now(), 'cancellation_reason' => null,
                     'identity_snapshot' => ['name' => $student->name, 'nis' => $student->nis, 'classroom' => ClassroomName::of($enrollment->classroom)]];
                 if ($existing) {
                     $before = $existing->toArray();
@@ -115,8 +106,8 @@ class SppBillingService
                     SppBill::create($attributes);
                 }
             }
-            $batch->update(['skipped_count' => $skipped, 'skipped_students' => $skippedStudents]);
-            $this->audit($userId, 'batch.drafted', $batch);
+            $batch->update(['status' => 'published', 'published_at' => now(), 'issued_count' => $batch->bills()->count(), 'skipped_count' => $skipped, 'skipped_students' => $skippedStudents]);
+            $this->audit($userId, 'batch.published', $batch);
 
             return $batch;
         });

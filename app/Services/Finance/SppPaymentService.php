@@ -40,13 +40,30 @@ class SppPaymentService
             $this->creationFailed($attempt, 'review', 'Koneksi terputus saat membuat checkout. Periksa referensi di dashboard Xendit sebelum mencoba ulang.');
         } catch (RequestException $exception) {
             $uncertain = $exception->response->serverError() || $exception->response->status() === 409;
+            $reason = $this->gatewayRejectionMessage($exception);
             $this->creationFailed($attempt, $uncertain ? 'review' : 'failed', $uncertain
-                ? 'Respons Xendit belum pasti. Periksa referensi di dashboard Xendit.' : 'Xendit menolak pembuatan checkout. Periksa konfigurasi dan channel merchant.');
+                ? 'Respons Xendit belum pasti. Periksa referensi di dashboard Xendit.' : $reason);
         } catch (ValidationException $exception) {
             $this->creationFailed($attempt, 'failed', collect($exception->errors())->flatten()->first());
         }
 
         return $attempt->fresh();
+    }
+
+    private function gatewayRejectionMessage(RequestException $exception): string
+    {
+        $status = $exception->response->status();
+        $errorCode = (string) $exception->response->json('error_code', '');
+
+        if ($status === 403 && $errorCode === 'REQUEST_FORBIDDEN_ERROR') {
+            return 'API Key Xendit tidak memiliki izin untuk membuat Payment Session. Periksa permission Write untuk produk penerimaan pembayaran pada Secret API Key di dashboard Xendit.';
+        }
+
+        if ($status === 401) {
+            return 'Autentikasi Xendit ditolak. Periksa XENDIT_SECRET_KEY di konfigurasi aplikasi.';
+        }
+
+        return 'Xendit menolak pembuatan checkout (HTTP '.$status.'). Periksa detail error di dashboard atau konfigurasi Payment Sessions.';
     }
 
     private function creationFailed(SppPaymentAttempt $attempt, string $status, string $reason): void

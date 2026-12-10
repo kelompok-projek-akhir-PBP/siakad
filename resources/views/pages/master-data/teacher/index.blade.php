@@ -23,6 +23,7 @@
             :bulk-delete-url="route('teachers.destroy', 'bulk')"
             search-placeholder="Cari berdasarkan nama, NIP, atau no. telepon..."
             :paginator="$teachers"
+            empty-message="Belum ada data guru."
         >
             @forelse ($teachers as $index => $item)
                 <tr class="text-center">

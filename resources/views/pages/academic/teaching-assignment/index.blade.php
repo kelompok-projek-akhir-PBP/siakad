@@ -53,6 +53,7 @@
             :query-params="['semester_id' => $selectedSemesterId ?? '', 'major_id' => $selectedMajorId, 'status' => $selectedStatus]"
             search-placeholder="Cari kelas, jurusan, atau wali kelas..."
             :paginator="$classrooms"
+            empty-message="Belum ada data penugasan mengajar."
         >
                     @forelse ($classrooms as $index => $classroom)
                         @php

@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Requests\Finance;
+namespace App\Http\Requests\Finance\SppRate;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class SppRateRequest extends FormRequest
+class SppRateStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -23,9 +24,9 @@ class SppRateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
-            'amount' => ['required', 'integer', 'min:1', 'max:100000000'],
-            'is_active' => ['required', 'boolean'],
+            'name' => ['required', 'string', 'max:100', Rule::unique('spp_rates', 'name')],
+            'amount' => 'required|integer|min:1|max:100000000',
+            'is_active' => 'required|boolean',
         ];
     }
 }

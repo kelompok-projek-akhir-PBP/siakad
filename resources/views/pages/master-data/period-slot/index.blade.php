@@ -75,6 +75,7 @@
                     :bulk-delete-url="route('period-slots.destroy', 'bulk')"
                     search-placeholder="Cari label atau urutan slot..."
                     :paginator="$periodSlots"
+                    empty-message="Belum ada data slot jam pelajaran."
                 >
                     @forelse ($periodSlots as $item)
                         <tr class="text-center">

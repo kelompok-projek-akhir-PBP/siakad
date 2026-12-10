@@ -14,7 +14,7 @@
         @endif
         <x-ui.card title="Evaluasi Kenaikan Kelas">
             @include('pages.academic.grades.semester-filter', ['filterRoute' => 'promotions.index'])
-            <x-ui.datatable :headers="['Siswa / Kelas', 'Evaluasi', 'Keputusan', 'Tindakan']" :paginator="$enrollments" :query-params="['semester_id' => $semester?->id]" search-placeholder="Cari siswa...">
+            <x-ui.datatable :headers="['Siswa / Kelas', 'Evaluasi', 'Keputusan', 'Tindakan']" :paginator="$enrollments" :query-params="['semester_id' => $semester?->id]" search-placeholder="Cari siswa..." empty-message="Belum ada siswa untuk evaluasi.">
                 @forelse ($enrollments as $enrollment)
                     @php($evaluation = $evaluations[$enrollment->id])
                     @php($decision = $decisions->get($enrollment->id))

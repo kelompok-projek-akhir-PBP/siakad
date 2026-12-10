@@ -60,6 +60,7 @@
                     :bulk-delete-url="route('majors.destroy', 'bulk')"
                     search-placeholder="Cari Jurusan..."
                     :paginator="$majors"
+                    empty-message="Belum ada data jurusan."
                 >
                     @foreach ($majors as $index => $item)
                         <tr class="text-center">

@@ -46,6 +46,7 @@
             :query-params="['semester_id' => $selectedSemesterId ?? '', 'major_id' => $selectedMajorId]"
             search-placeholder="Cari tingkat, rombel, atau jurusan..."
             :paginator="$classrooms"
+            empty-message="Belum ada data jadwal pelajaran."
         >
                     @forelse ($classrooms as $index => $classroom)
                         <tr class="text-center">

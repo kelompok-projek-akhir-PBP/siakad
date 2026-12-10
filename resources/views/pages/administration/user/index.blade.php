@@ -19,6 +19,7 @@
             :bulk-delete-url="route('users.destroy', 'bulk')"
             search-placeholder="Cari berdasarkan nama atau email..."
             :paginator="$users"
+            empty-message="Belum ada data pengguna."
         >
             @forelse ($users as $index => $item)
                 <tr class="text-center">

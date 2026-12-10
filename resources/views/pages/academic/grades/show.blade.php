@@ -54,7 +54,7 @@
             </div>
         </x-ui.card>
         <x-ui.card title="Rekap Nilai Siswa">
-            <x-ui.datatable :headers="['Siswa', 'Aktivitas', 'Tugas', 'UTS', 'UAS', 'Akhir', 'Ketuntasan']" :paginator="$enrollments" search-placeholder="Cari siswa...">
+            <x-ui.datatable :headers="['Siswa', 'Aktivitas', 'Tugas', 'UTS', 'UAS', 'Akhir', 'Ketuntasan']" :paginator="$enrollments" search-placeholder="Cari siswa..." empty-message="Belum ada data siswa.">
                 @forelse ($enrollments as $enrollment)
                     @php($result = $results[$enrollment->student_id])
                     <tr class="text-center">

@@ -7,7 +7,7 @@
     @include('pages.academic.grades.feedback')
     <x-ui.card title="Daftar Kelas">
         @include('pages.academic.grades.semester-filter', ['filterRoute' => $section.'.index'])
-        <x-ui.datatable :headers="['No', 'Kelas', 'Wali Kelas', 'Jumlah Siswa', 'Aksi']" :paginator="$classrooms" :query-params="['semester_id' => $semester?->id]" search-placeholder="Cari tingkat atau jurusan...">
+        <x-ui.datatable :headers="['No', 'Kelas', 'Wali Kelas', 'Jumlah Siswa', 'Aksi']" :paginator="$classrooms" :query-params="['semester_id' => $semester?->id]" search-placeholder="Cari tingkat atau jurusan..." empty-message="Belum ada kelas untuk semester ini.">
             @forelse ($classrooms as $index => $classroom)
                 <tr class="text-center">
                     <td class="px-4 py-3">{{ $classrooms->firstItem() + $index }}</td>

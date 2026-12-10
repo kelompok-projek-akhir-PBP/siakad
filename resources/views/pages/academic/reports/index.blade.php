@@ -7,7 +7,7 @@
     @include('pages.academic.grades.feedback')
     <x-ui.card title="Daftar Rapor">
         @include('pages.academic.grades.semester-filter', ['filterRoute' => 'reports.index'])
-        <x-ui.datatable :headers="['Siswa', 'Kelas', 'Status', 'Aksi']" :paginator="$enrollments" :query-params="['semester_id' => $semester?->id, 'classroom_id' => $classroom->id]" search-placeholder="Cari siswa...">
+        <x-ui.datatable :headers="['Siswa', 'Kelas', 'Status', 'Aksi']" :paginator="$enrollments" :query-params="['semester_id' => $semester?->id, 'classroom_id' => $classroom->id]" search-placeholder="Cari siswa..." empty-message="Belum ada data rapor.">
             @forelse ($enrollments as $enrollment)
                 @php($report = $reports->get($enrollment->id))
                 <tr class="text-center">

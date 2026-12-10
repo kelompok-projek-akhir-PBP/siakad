@@ -64,6 +64,7 @@
                     :bulk-delete-url="route('academic-years.destroy', 'bulk')"
                     search-placeholder="Cari Tahun Ajaran..."
                     :paginator="$academicYears"
+                    empty-message="Belum ada data tahun ajaran."
                 >
                     @foreach ($academicYears as $index => $item)
                         <tr class="text-center">

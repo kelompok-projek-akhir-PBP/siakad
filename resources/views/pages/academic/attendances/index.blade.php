@@ -46,6 +46,7 @@
             :query-params="['date' => $date, 'classroom_id' => $classroomId]"
             search-placeholder="Cari mata pelajaran, kelas, atau guru..."
             :paginator="$schedules"
+            empty-message="Belum ada data jadwal untuk absensi."
         >
             @forelse ($schedules as $index => $schedule)
                 @php

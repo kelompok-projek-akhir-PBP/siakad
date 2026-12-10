@@ -68,6 +68,7 @@
                     :bulk-delete-url="route('semesters.destroy', 'bulk')"
                     search-placeholder="Cari Semester (ganjil/genap)..."
                     :paginator="$semesters"
+                    empty-message="Belum ada data semester."
                 >
                     @foreach ($semesters as $index => $item)
                         <tr class="text-center">
