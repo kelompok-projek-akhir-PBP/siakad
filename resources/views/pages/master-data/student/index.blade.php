@@ -4,14 +4,18 @@
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Siswa</h1>
         </div>
         <div class="flex items-center gap-2">
+            @can('master-data.student.import')
             <x-ui.button href="{{ route('students.import') }}" variant="outline-secondary">
                 <x-lucide-upload class="w-4 h-4" />
                 Import
             </x-ui.button>
+            @endcan
+            @can('master-data.student.create')
             <x-ui.button href="{{ route('students.create') }}" variant="primary">
                 <x-lucide-plus class="w-4 h-4" />
                 Tambah Siswa
             </x-ui.button>
+            @endcan
         </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
@@ -49,7 +53,7 @@
         <x-ui.datatable
             :headers="['No', 'Siswa', 'L/P', 'Jurusan', 'No. Telepon', 'Status', 'Aksi']"
             :search-url="route('students.index')"
-            :bulk-delete-url="route('students.destroy', 'bulk')"
+            :bulk-delete-url="auth()->user()?->can('master-data.student.delete') ? route('students.destroy', 'bulk') : null"
             search-placeholder="Cari berdasarkan nama, NIS, atau no. telepon..."
             :paginator="$students"
             empty-message="Belum ada data siswa."
@@ -98,6 +102,7 @@
                     </td>
                     <td class="px-3">
                         <div class="flex gap-1 items-center justify-center">
+                            @can('master-data.student.edit')
                             <x-ui.button
                                 onclick="window.location.href='{{ route('students.edit', $item->id) }}'"
                                 type="button"
@@ -106,7 +111,9 @@
                             >
                                 <x-lucide-pencil class="w-4 h-4" />
                             </x-ui.button>
+                            @endcan
 
+                            @can('master-data.student.delete')
                             <form action="{{ route('students.destroy', $item->id) }}" method="POST" class="delete-form">
                                 @csrf
                                 @method('DELETE')
@@ -114,6 +121,7 @@
                                     <x-lucide-trash class="w-4 h-4" />
                                 </x-ui.button>
                             </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>

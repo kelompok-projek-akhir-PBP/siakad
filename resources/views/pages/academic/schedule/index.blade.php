@@ -84,13 +84,23 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <x-ui.button
-                                    href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
-                                    variant="primary"
-                                    size="sm"
-                                >
-                                    Edit Jadwal
-                                </x-ui.button>
+                                @can('academic.schedule.edit')
+                                    <x-ui.button
+                                        href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
+                                        variant="primary"
+                                        size="sm"
+                                    >
+                                        Edit Jadwal
+                                    </x-ui.button>
+                                @else
+                                    <x-ui.button
+                                        href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        Lihat Jadwal
+                                    </x-ui.button>
+                                @endcan
                             </td>
                         </tr>
                     @empty

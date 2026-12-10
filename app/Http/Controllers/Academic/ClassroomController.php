@@ -16,12 +16,15 @@ use App\Models\Student;
 use App\Models\StudentGrade;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
+use App\Services\Notification\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ClassroomController extends Controller
 {
+    public function __construct(private NotificationService $notifications) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -97,7 +100,7 @@ class ClassroomController extends Controller
         $studentIds = $validated['student_ids'] ?? [];
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($validated, $studentIds) {
+        $classroom = DB::transaction(function () use ($validated, $studentIds) {
             $classroom = Classroom::create($validated);
 
             foreach ($studentIds as $studentId) {
@@ -107,7 +110,11 @@ class ClassroomController extends Controller
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $classroom;
         });
+
+        $this->notifications->classroomAssigned($classroom, $studentIds);
 
         toastr()->success('Berhasil menambahkan data kelas');
 
@@ -163,7 +170,7 @@ class ClassroomController extends Controller
         $studentIds = $validated['student_ids'] ?? [];
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($classroom, $validated, $studentIds) {
+        $addedStudentIds = DB::transaction(function () use ($classroom, $validated, $studentIds) {
             $protected = ClassEnrollment::where('classroom_id', $classroom->id)
                 ->where(function ($query): void {
                     $query->whereIn('id', ReportCard::select('class_enrollment_id'))
@@ -188,14 +195,19 @@ class ClassroomController extends Controller
                 ->pluck('student_id')
                 ->all();
 
-            foreach (array_diff($studentIds, $existingIds) as $studentId) {
+            $addedStudentIds = array_values(array_diff($studentIds, $existingIds));
+            foreach ($addedStudentIds as $studentId) {
                 ClassEnrollment::create([
                     'classroom_id' => $classroom->id,
                     'academic_year_id' => $classroom->academic_year_id,
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $addedStudentIds;
         });
+
+        $this->notifications->classroomAssigned($classroom, $addedStudentIds);
 
         toastr()->success('Berhasil memperbarui data kelas');
 

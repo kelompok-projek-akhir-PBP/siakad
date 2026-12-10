@@ -10,7 +10,7 @@ class AcademicAccess
 {
     public function isAdmin(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'superadmin']);
+        return $user->hasRole('admin');
     }
 
     public function assignment(User $user, TeachingAssignment $assignment): void

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AcademicYear;
+use App\Models\AppNotification;
 use App\Models\ClassEnrollment;
 use App\Models\Classroom;
 use App\Models\Exam;
@@ -19,6 +20,7 @@ use App\Services\Academic\PromotionService;
 use App\Services\Academic\ReportCardService;
 use Database\Factories\ReportCardFactory;
 use Database\Factories\TeachingAssignmentFactory;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -26,9 +28,13 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+
     $this->report = ReportCardFactory::new()->create();
     $this->enrollment = $this->report->enrollment;
+    $this->enrollment->student->user->assignRole(Role::findOrCreate('student', 'web'));
     $this->assignment = TeachingAssignment::where('classroom_id', $this->enrollment->classroom_id)->firstOrFail();
+    $this->assignment->teacher->user->assignRole(Role::findOrCreate('teacher', 'web'));
     $this->admin = User::factory()->create();
     $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
     $this->gradebook = app(GradebookService::class);
@@ -65,6 +71,8 @@ test('weighted grades are frozen in a published report and revisions retain an a
     expect($this->gradebook->calculate($this->assignment, $this->enrollment->student_id)['final_score'])->toBe(79.0);
     $this->gradebook->submit($this->assignment, $this->admin->id);
     $report = app(ReportCardService::class)->publish($this->enrollment, $this->assignment->semester, $this->admin->id, 'Pertahankan prestasi.');
+    $this->assertDatabaseHas('notifications', ['user_id' => $this->enrollment->student->user_id, 'type' => 'rapor_terbit',
+        'ref_type' => 'report_card', 'ref_id' => $report->id]);
     $this->assignment->subject->update(['name' => 'Nama baru', 'kkm' => 99]);
     GradeAssessmentScore::query()->update(['score' => 1]);
     expect((float) $report->items->first()->final_score)->toBe(79.0)->and($report->items->first()->kkm)->toBe(70);
@@ -111,6 +119,21 @@ test('academic indexes show classes first and keep student lists scoped to the o
         ->get(route('reports.index', ['semester_id' => $other->semester_id, 'classroom_id' => $other->enrollment->classroom_id]))->assertForbidden();
 });
 
+test('classroom placement notifies each newly assigned student once', function () {
+    $year = AcademicYear::create(['name' => '2028/2029', 'start_date' => '2028-07-01', 'end_date' => '2029-06-30', 'is_active' => false]);
+    $data = ['academic_year_id' => $year->id, 'major_id' => $this->enrollment->classroom->major_id,
+        'grade_level' => 11, 'class_number' => '1', 'student_ids' => [$this->enrollment->student_id]];
+
+    $this->actingAs($this->admin)->post(route('classrooms.store'), $data)->assertRedirect(route('classrooms.index'))->assertSessionHasNoErrors();
+    $classroom = Classroom::where('academic_year_id', $year->id)->firstOrFail();
+    $this->assertDatabaseHas('notifications', ['user_id' => $this->enrollment->student->user_id, 'type' => 'kelas_baru',
+        'ref_type' => 'classroom', 'ref_id' => $classroom->id]);
+
+    $this->put(route('classrooms.update', $classroom), $data)->assertSessionHasNoErrors();
+    expect(AppNotification::where('user_id', $this->enrollment->student->user_id)->where('type', 'kelas_baru')
+        ->where('ref_id', $classroom->id)->count())->toBe(1);
+});
+
 test('promotion requires both reports and applying placement twice creates one new enrollment', function () {
     $service = app(PromotionService::class);
     $semester = Semester::create(['academic_year_id' => $this->enrollment->academic_year_id, 'type' => 'genap',
@@ -133,10 +156,12 @@ test('promotion requires both reports and applying placement twice creates one n
     expect($decision->fresh()->status)->toBe('draft');
     expect(fn () => $service->decide($this->enrollment, $semester, $this->admin, 'lulus', 'Belum kelas akhir', null))->toThrow(ValidationException::class);
     $decision = $service->decide($this->enrollment, $semester, $this->admin, 'naik_kelas', 'Hasil evaluasi ulang', $target);
-    $this->actingAs($this->admin)->get(route('promotions.index', ['semester_id' => $semester->id]))->assertOk()->assertSee('Terapkan Penempatan');
+    $this->actingAs($this->admin)->get(route('promotions.index', ['semester_id' => $semester->id, 'classroom_id' => $this->assignment->classroom_id]))->assertOk()->assertSee('Terapkan Penempatan');
     $service->apply($decision, $this->admin->id);
     $service->apply($decision, $this->admin->id);
     expect(ClassEnrollment::where('student_id', $this->enrollment->student_id)->count())->toBe(2);
+    expect(AppNotification::where('user_id', $this->enrollment->student->user_id)->where('type', 'kelas_baru')
+        ->where('ref_id', $target->id)->count())->toBe(1);
     expect($decision->fresh()->status)->toBe('applied');
     expect(fn () => $service->decide($this->enrollment, $semester, $this->admin, 'tidak_naik_kelas', 'Koreksi', $target))->toThrow(ValidationException::class);
 });
@@ -174,6 +199,21 @@ test('unrelated teacher cannot change another assignments grades', function () {
     $this->post(route('reports.publish', $this->enrollment), ['semester_id' => $this->assignment->semester_id])->assertForbidden();
 });
 
+test('student can view their own class schedule without editing', function () {
+    $studentUser = $this->enrollment->student->user;
+    $this->actingAs($studentUser)->get(route('schedules.index'))->assertOk()
+        ->assertSee('Lihat Jadwal')->assertDontSee('Edit Jadwal');
+    $this->get(route('schedules.manage', ['classroom' => $this->enrollment->classroom_id, 'semester_id' => $this->assignment->semester_id]))
+        ->assertOk()->assertSee('Daftar Mata Pelajaran')->assertDontSee('Simpan Jadwal');
+
+    $other = TeachingAssignmentFactory::new()->create();
+    $this->get(route('schedules.manage', ['classroom' => $other->classroom_id]))->assertForbidden();
+    $this->postJson(route('schedules.batch'), ['classroom_id' => $this->enrollment->classroom_id,
+        'semester_id' => $this->assignment->semester_id, 'items' => []])->assertForbidden();
+    $this->postJson(route('schedules.store'), ['teaching_assignment_id' => $this->assignment->id, 'day_of_week' => 1,
+        'start_slot_id' => 1, 'jp_count' => 1])->assertForbidden();
+});
+
 test('LMS and CBT sources are opt in and unfinished exams stay incomplete', function () {
     $task = LmsTask::create(['teaching_assignment_id' => $this->assignment->id, 'title' => 'Tugas LMS', 'due_at' => now()->addDay(),
         'created_by_teacher_id' => $this->assignment->teacher_id, 'published_at' => now()]);
@@ -207,4 +247,29 @@ test('teacher input persists with audit and locks once submitted', function () {
     completeAcademicGrades($this->assignment, $this->enrollment->student_id, $this->admin->id);
     $this->post(route('grades.update', $this->assignment), ['operation' => 'submit'])->assertSessionHasNoErrors();
     $this->post(route('grades.update', $this->assignment), ['operation' => 'sync'])->assertSessionHasErrors('grades');
+});
+
+test('bulk score entry saves filled values and opens a focused report preparation page', function () {
+    $assessment = GradeAssessment::where('teaching_assignment_id', $this->assignment->id)->firstOrFail();
+    $this->actingAs($this->admin)->post(route('grades.update', $this->assignment), ['operation' => 'scores', 'assessment_id' => $assessment->id,
+        'scores' => [$this->enrollment->student_id => 88], 'reason' => 'Input kelas'])->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('grade_assessment_scores', ['grade_assessment_id' => $assessment->id,
+        'student_id' => $this->enrollment->student_id, 'score' => 88, 'reason' => 'Input kelas']);
+    $this->post(route('grades.update', $this->assignment), ['operation' => 'scores', 'assessment_id' => $assessment->id,
+        'scores' => [$this->enrollment->student_id => 90], 'reason' => ''])->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('grade_assessment_scores', ['grade_assessment_id' => $assessment->id,
+        'student_id' => $this->enrollment->student_id, 'score' => 90, 'reason' => 'Input nilai massal']);
+
+    $this->get(route('grades.settings', $this->assignment))->assertOk()->assertSee('Aturan Penilaian');
+    $this->get(route('reports.prepare', ['enrollment' => $this->enrollment, 'semester_id' => $this->report->semester_id]))
+        ->assertOk()->assertSee('Kelengkapan Nilai')->assertSee('Terbitkan Rapor');
+});
+
+test('promotion settings and decision forms are separated from the evaluation list', function () {
+    $semester = Semester::create(['academic_year_id' => $this->enrollment->academic_year_id, 'type' => 'genap',
+        'start_date' => '2027-01-01', 'end_date' => '2027-06-30', 'is_active' => false]);
+    $this->actingAs($this->admin)
+        ->get(route('promotions.settings.edit'))->assertOk()->assertSee('Kriteria Kenaikan Kelas');
+    $this->get(route('promotions.decide.form', ['enrollment' => $this->enrollment, 'semester_id' => $semester->id]))
+        ->assertOk()->assertSee('Form Keputusan');
 });

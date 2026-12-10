@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AppNotification;
 use App\Models\FinanceAuditLog;
 use App\Models\PaymentWebhookEvent;
 use App\Models\SppBill;
@@ -12,6 +13,7 @@ use App\Services\Finance\SppBillingService;
 use App\Services\Finance\SppPaymentService;
 use Database\Factories\SppBillFactory;
 use Database\Factories\SppPaymentAttemptFactory;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -22,6 +24,8 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+
     Http::preventStrayRequests();
     config(['services.xendit.secret_key' => 'test-key', 'services.xendit.webhook_token' => 'test-callback',
         'services.xendit.return_base_url' => 'https://school.example.test']);
@@ -29,6 +33,7 @@ beforeEach(function () {
     $this->admin = User::factory()->create();
     $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
     $this->student = $this->bill->student->user;
+    $this->student->assignRole(Role::findOrCreate('student', 'web'));
     $this->billing = app(SppBillingService::class);
     $this->rate = SppRate::factory()->create();
     $this->bulk = ['academic_year_id' => $this->bill->academic_year_id, 'classroom_id' => $this->bill->classroom_id,
@@ -144,6 +149,8 @@ test('direct issuance skips missing rates and duplicate periods and is idempoten
         ->and($batch->bills()->first()->status)->toBe('unpaid')
         ->and($batch->bills()->first()->issued_at)->not->toBeNull()
         ->and($batch->status)->toBe('published');
+    $this->assertDatabaseHas('notifications', ['user_id' => $this->student->id, 'type' => 'tagihan_spp',
+        'ref_type' => 'spp_bill', 'ref_id' => $batch->bills()->first()->id]);
     $this->actingAs($this->student)->get(route('spp.mine'))->assertOk()->assertSee('01/2027');
     $this->actingAs($this->admin);
     $updatedRate = SppRate::factory()->create(['amount' => 400000]);
@@ -158,6 +165,7 @@ test('direct issuance skips missing rates and duplicate periods and is idempoten
     expect($batch->bills()->first()->status)->toBe('unpaid')->and($batch->fresh()->issued_count)->toBe(1);
     $missing = $this->billing->issue(array_replace($this->bulk, ['period' => '2026-11', 'due_date' => '2026-11-10', 'request_key' => (string) Str::uuid()]), $this->admin->id);
     expect($missing->skipped_count)->toBe(1)->and($missing->skipped_students[0]['reason'])->toBe('Tarif belum ditetapkan');
+    expect(AppNotification::where('user_id', $this->student->id)->where('type', 'tagihan_spp')->count())->toBe(1);
 });
 
 test('all filtered selections work across pages and cannot include a student outside the class', function () {

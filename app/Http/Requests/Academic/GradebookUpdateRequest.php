@@ -23,22 +23,24 @@ class GradebookUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'operation' => 'required|in:policy,sync,assessment,score,description,submit,reopen',
+            'operation' => 'required|in:policy,sync,assessment,score,scores,description,submit,reopen',
             'kkm' => 'required_if:operation,policy|integer|between:0,100',
             'weight_activity' => 'required_if:operation,policy|integer|between:0,100',
             'weight_lesson' => 'required_if:operation,policy|integer|between:0,100',
             'weight_exam' => 'required_if:operation,policy|integer|between:0,100',
             'weight_uts' => 'required_if:operation,policy|integer|between:0,100',
             'weight_uas' => 'required_if:operation,policy|integer|between:0,100',
-            'assessment_id' => 'nullable|integer',
+            'assessment_id' => 'nullable|integer|required_if:operation,score,scores',
             'title' => 'required_if:operation,assessment|string|max:150',
             'category' => 'required_if:operation,assessment|in:activity,lesson,uts,uas',
             'weight' => 'required_if:operation,assessment|numeric|min:0.01|max:9999',
             'is_included' => 'sometimes|boolean',
             'student_id' => 'required_if:operation,score,description|integer',
             'score' => 'nullable|numeric|between:0,100',
+            'scores' => 'required_if:operation,scores|array',
+            'scores.*' => 'nullable|numeric|between:0,100',
             'is_exempt' => 'sometimes|boolean',
-            'reason' => 'required_if:operation,score,reopen|string|max:2000',
+            'reason' => 'nullable|string|max:2000|required_if:operation,score,reopen',
             'description' => 'nullable|string|max:2000',
         ];
     }

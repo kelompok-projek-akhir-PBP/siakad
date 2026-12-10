@@ -12,7 +12,7 @@ class SppBillPublishRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->hasAnyRole(['admin', 'superadmin']) || $this->user()->can('finance.spp.manage');
+        return $this->user()->hasRole('admin') || $this->user()->can('finance.spp.manage');
     }
 
     /**

@@ -46,6 +46,11 @@ class SppPaymentController extends Controller
 
     public function reconcile(SppPaymentReconcileRequest $request, SppPaymentAttempt $attempt, SppPaymentService $payments): RedirectResponse
     {
+        $user = $request->user();
+        if (! $user->hasRole('admin') && ! $user->can('finance.spp.manage')) {
+            abort_unless($user->student?->id === $attempt->bill?->student_id, 403);
+        }
+
         $requestData = $request->validated();
         try {
             $result = $payments->reconcile($attempt, $requestData['session_id'] ?? null, $request->user()->id);
@@ -57,7 +62,7 @@ class SppPaymentController extends Controller
         }
 
         if ($result->status === 'review') {
-            toastr()->error($result->review_reason ?? 'Transaksi perlu diperiksa oleh bendahara.');
+            toastr()->error($result->review_reason ?? 'Transaksi perlu diperiksa oleh staff keuangan.');
         } else {
             toastr()->success('Status transaksi: '.($result->status === 'succeeded' ? 'berhasil, tagihan lunas' : $result->status));
         }

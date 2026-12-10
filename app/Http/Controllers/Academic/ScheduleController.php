@@ -18,6 +18,8 @@ class ScheduleController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
+        $canViewAll = $user->can('academic.schedule.view');
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
         $activeSemester = Semester::where('is_active', true)->first();
         $selectedSemesterId = $request->has('semester_id')
@@ -39,6 +41,7 @@ class ScheduleController extends Controller
         ])
             ->when($selectedSemester?->academic_year_id, fn ($q, $yearId) => $q->where('academic_year_id', $yearId))
             ->when($selectedMajorId, fn ($q) => $q->where('major_id', $selectedMajorId))
+            ->when(! $canViewAll, fn ($q) => $q->whereHas('class_enrollments', fn ($q) => $q->where('student_id', $user->student?->id ?? 0)))
             ->when($request->input('search'), function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('grade_level', 'LIKE', "%{$search}%")
@@ -102,6 +105,13 @@ class ScheduleController extends Controller
 
     public function manage(Request $request, Classroom $classroom): View
     {
+        $user = $request->user();
+
+        if (! $user->can('academic.schedule.view')) {
+            abort_unless($user->student && $classroom->class_enrollments()->where('student_id', $user->student->id)->exists(), 403);
+        }
+
+        $editable = $user->can('academic.schedule.edit');
         $activeSemester = Semester::where('is_active', true)->first();
         $selectedSemesterId = $request->input('semester_id', $activeSemester?->id);
         $classroom->load(['major', 'teacher', 'academic_year']);
@@ -157,7 +167,8 @@ class ScheduleController extends Controller
             'periodSlots',
             'assignments',
             'schedules',
-            'days'
+            'days',
+            'editable'
         ));
     }
 

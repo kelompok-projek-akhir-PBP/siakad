@@ -88,14 +88,18 @@
                         @endif
                     </td>
                     <td class="px-3">
-                        <form method="POST" action="{{ route('attendances.open') }}" class="inline">
-                            @csrf
-                            <input type="hidden" name="schedule_id" value="{{ $schedule->id }}" />
-                            <input type="hidden" name="session_date" value="{{ $date }}" />
-                            <x-ui.button type="submit" variant="primary" size="sm">
-                                {{ $session ? 'Lihat Absensi' : 'Isi Absensi' }}
-                            </x-ui.button>
-                        </form>
+                        @if ($session)
+                            <x-ui.button :href="route('attendances.show', $session)" variant="outline" size="sm">Lihat Absensi</x-ui.button>
+                        @elseif (auth()->user()->can('academic.attendance.manage'))
+                            <form method="POST" action="{{ route('attendances.open') }}" class="inline">
+                                @csrf
+                                <input type="hidden" name="schedule_id" value="{{ $schedule->id }}" />
+                                <input type="hidden" name="session_date" value="{{ $date }}" />
+                                <x-ui.button type="submit" variant="primary" size="sm">Isi Absensi</x-ui.button>
+                            </form>
+                        @else
+                            <span class="text-xs text-gray-400">-</span>
+                        @endif
                     </td>
                 </tr>
             @empty

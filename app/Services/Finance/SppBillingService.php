@@ -10,6 +10,7 @@ use App\Models\SppBillingBatch;
 use App\Models\SppRate;
 use App\Models\Student;
 use App\Models\StudentSppRate;
+use App\Services\Notification\NotificationService;
 use App\Support\ClassroomName;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class SppBillingService
 {
+    public function __construct(private NotificationService $notifications) {}
+
     /** @param array<string, mixed> $filters */
     public function students(array $filters): Builder
     {
@@ -67,7 +70,7 @@ class SppBillingService
     /** @param array<string, mixed> $data */
     public function issue(array $data, int $userId): SppBillingBatch
     {
-        return DB::transaction(function () use ($data, $userId): SppBillingBatch {
+        $batch = DB::transaction(function () use ($data, $userId): SppBillingBatch {
             AcademicYear::whereKey($data['academic_year_id'])->lockForUpdate()->firstOrFail();
             if ($existing = SppBillingBatch::where('request_key', $data['request_key'])->first()) {
                 if ($existing->created_by !== $userId) {
@@ -111,19 +114,28 @@ class SppBillingService
 
             return $batch;
         });
+
+        $this->notifications->sppBillsIssued($batch->bills()->with('student')->get());
+
+        return $batch;
     }
 
     public function publish(SppBillingBatch $batch): void
     {
-        DB::transaction(function () use ($batch): void {
+        $bills = DB::transaction(function () use ($batch) {
             $batch = SppBillingBatch::whereKey($batch->id)->lockForUpdate()->firstOrFail();
             if ($batch->status === 'published') {
-                return;
+                return collect();
             }
+            $bills = $batch->bills()->where('status', 'draft')->with('student')->get();
             $count = $batch->bills()->where('status', 'draft')->update(['status' => 'unpaid', 'issued_at' => now(), 'updated_at' => now()]);
             $batch->update(['status' => 'published', 'issued_count' => $count, 'published_at' => now()]);
             $this->audit($batch->created_by, 'batch.published', $batch);
+
+            return $bills;
         });
+
+        $this->notifications->sppBillsIssued($bills);
     }
 
     public function cancel(SppBill $bill, int $userId, string $reason): void

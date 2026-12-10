@@ -4,14 +4,18 @@
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Guru</h1>
         </div>
         <div class="flex items-center gap-2">
+            @can('master-data.teacher.import')
             <x-ui.button href="{{ route('teachers.import') }}" variant="outline-secondary">
                 <x-lucide-upload class="w-4 h-4" />
                 Import
             </x-ui.button>
+            @endcan
+            @can('master-data.teacher.create')
             <x-ui.button href="{{ route('teachers.create') }}" variant="primary">
                 <x-lucide-plus class="w-4 h-4" />
                 Tambah Guru
             </x-ui.button>
+            @endcan
         </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
@@ -20,7 +24,7 @@
         <x-ui.datatable
             :headers="['No', 'Guru', 'L/P', 'No. Telepon', 'Status', 'Aksi']"
             :search-url="route('teachers.index')"
-            :bulk-delete-url="route('teachers.destroy', 'bulk')"
+            :bulk-delete-url="auth()->user()?->can('master-data.teacher.delete') ? route('teachers.destroy', 'bulk') : null"
             search-placeholder="Cari berdasarkan nama, NIP, atau no. telepon..."
             :paginator="$teachers"
             empty-message="Belum ada data guru."
@@ -72,6 +76,7 @@
                     </td>
                     <td class="px-3">
                         <div class="flex gap-1 items-center justify-center">
+                            @can('master-data.teacher.edit')
                             <x-ui.button
                                 onclick="window.location.href='{{ route('teachers.edit', $item->id) }}'"
                                 type="button"
@@ -80,7 +85,9 @@
                             >
                                 <x-lucide-pencil class="w-4 h-4" />
                             </x-ui.button>
+                            @endcan
 
+                            @can('master-data.teacher.delete')
                             <form action="{{ route('teachers.destroy', $item->id) }}" method="POST" class="delete-form">
                                 @csrf
                                 @method('DELETE')
@@ -88,6 +95,7 @@
                                     <x-lucide-trash class="w-4 h-4" />
                                 </x-ui.button>
                             </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>

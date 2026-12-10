@@ -20,6 +20,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {{-- Form Tambah Penugasan --}}
         <div class="lg:col-span-1">
+            @can('academic.teaching-assignment.create')
             <x-ui.card title="Tambah Mata Pelajaran" class="overflow-visible">
                 <form action="{{ route('teaching-assignments.store') }}" method="POST" class="space-y-4">
                     @csrf
@@ -75,6 +76,7 @@
                     </x-ui.button>
                 </form>
             </x-ui.card>
+            @endcan
         </div>
 
         {{-- Daftar Mapel di Kelas Ini --}}
@@ -95,9 +97,12 @@
                                     </td>
                                     <td class="px-4 py-3 text-center">
                                         <div class="flex items-center justify-center gap-1">
+                                            @can('academic.teaching-assignment.edit')
                                             <x-ui.button href="{{ route('teaching-assignments.edit', $item->id) }}" variant="primary" size="sm" aria-label="Edit penugasan {{ $item->subject->name ?? '' }}" title="Edit">
                                                 <x-lucide-pencil class="w-4 h-4" />
                                             </x-ui.button>
+                                            @endcan
+                                            @can('academic.teaching-assignment.delete')
                                             <form action="{{ route('teaching-assignments.destroy', $item->id) }}" method="POST" class="delete-form" data-title="Hapus penugasan mata pelajaran ini?">
                                                 @csrf
                                                 @method('DELETE')
@@ -105,6 +110,7 @@
                                                     <x-lucide-trash class="w-4 h-4" />
                                                 </x-ui.button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

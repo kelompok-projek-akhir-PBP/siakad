@@ -11,11 +11,14 @@ use App\Models\Semester;
 use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\Notification\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PromotionService
 {
+    public function __construct(private NotificationService $notifications) {}
+
     /** @return array<string, mixed> */
     public function evaluate(ClassEnrollment $enrollment, Semester $semester): array
     {
@@ -79,16 +82,17 @@ class PromotionService
 
     public function apply(PromotionDecision $decision, int $userId): void
     {
-        DB::transaction(function () use ($decision, $userId): void {
+        $newEnrollment = DB::transaction(function () use ($decision, $userId): ?ClassEnrollment {
             $decision = PromotionDecision::whereKey($decision->id)->lockForUpdate()->firstOrFail();
             if ($decision->status === 'applied') {
-                return;
+                return null;
             }
             if ($decision->status !== 'final') {
                 throw ValidationException::withMessages(['decision' => 'Keputusan harus final.']);
             }
             $enrollment = ClassEnrollment::findOrFail($decision->class_enrollment_id);
             $student = Student::whereKey($enrollment->student_id)->lockForUpdate()->firstOrFail();
+            $createdEnrollment = null;
             if ($decision->final_decision === 'lulus') {
                 $student->update(['status' => 'lulus']);
             } else {
@@ -104,13 +108,20 @@ class PromotionService
                     throw ValidationException::withMessages(['decision' => 'Siswa sudah berada pada kelas lain di tahun tujuan.']);
                 }
                 $next = $existing ?? ClassEnrollment::create(['student_id' => $student->id, 'classroom_id' => $target->id, 'academic_year_id' => $target->academic_year_id]);
+                $createdEnrollment = $existing ? null : $next;
                 $decision->target_enrollment_id = $next->id;
             }
             $decision->status = 'applied';
             $decision->applied_at = now();
             $decision->save();
             AcademicAuditLog::create(['user_id' => $userId, 'action' => 'promotion.applied', 'subject_type' => 'promotion_decision', 'subject_id' => $decision->id, 'after' => $decision->toArray()]);
+
+            return $createdEnrollment;
         });
+
+        if ($newEnrollment) {
+            $this->notifications->classroomAssigned($newEnrollment->classroom, [$newEnrollment->student_id]);
+        }
     }
 
     public function retract(PromotionDecision $decision, int $userId, string $reason): void

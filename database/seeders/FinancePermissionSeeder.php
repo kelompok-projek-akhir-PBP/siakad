@@ -18,7 +18,7 @@ class FinancePermissionSeeder extends Seeder
         foreach (['finance.spp.view', 'finance.spp.manage'] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
-        foreach (['admin', 'superadmin', 'bendahara'] as $name) {
+        foreach (['admin', 'staff-keuangan'] as $name) {
             $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
             $role->givePermissionTo(['finance.spp.view', 'finance.spp.manage']);
         }

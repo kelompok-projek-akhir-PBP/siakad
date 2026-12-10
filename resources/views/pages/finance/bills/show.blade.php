@@ -69,7 +69,10 @@
             @if ($bill->status === 'unpaid' && auth()->user()->student?->id === $bill->student_id)
                 <form class="spp-screen mt-5" method="POST" action="{{ route('spp.pay', $bill) }}">
                     @csrf
-                    <x-ui.button type="submit" size="sm">Bayar melalui Xendit</x-ui.button>
+                    <x-ui.button type="submit" class="w-full sm:w-auto">
+                        <x-lucide-wallet class="w-4 h-4" />
+                        Bayar
+                    </x-ui.button>
                 </form>
             @endif
         </x-ui.card>

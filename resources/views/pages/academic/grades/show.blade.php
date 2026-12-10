@@ -1,105 +1,195 @@
 <x-layout.main title="Penilaian Mata Pelajaran">
     <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 class="font-semibold text-gray-800 dark:text-gray-200">{{ $assignment->subject->name }} · {{ \App\Support\ClassroomName::of($assignment->classroom) }}</h1>
-            <p class="text-sm text-gray-500">{{ $assignment->semester->academic_year->name }} · {{ ucfirst($assignment->semester->type) }} · {{ $locked ? 'Nilai sudah diajukan' : 'Draf penilaian' }}</p></div>
-        <x-ui.button :href="route('grades.index', ['classroom_id' => $assignment->classroom_id, 'semester_id' => $assignment->semester_id])" variant="outline"><x-lucide-arrow-left class="w-4 h-4" />Kembali</x-ui.button>
+        <div>
+            <h1 class="font-semibold text-gray-800 dark:text-gray-200">{{ $assignment->subject->name }} · {{ \App\Support\ClassroomName::of($assignment->classroom) }}</h1>
+            <p class="text-sm text-gray-500">{{ $assignment->semester->academic_year->name }} · {{ ucfirst($assignment->semester->type) }} · {{ $locked ? 'Nilai sudah diajukan' : 'Draf penilaian' }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            @can('academic.gradebook.manage')
+            <x-ui.button :href="route('grades.settings', $assignment)" variant="outline"><x-lucide-settings class="w-4 h-4" />Pengaturan Penilaian</x-ui.button>
+            @endcan
+            <x-ui.button :href="route('grades.index', ['classroom_id' => $assignment->classroom_id, 'semester_id' => $assignment->semester_id])" variant="outline"><x-lucide-arrow-left class="w-4 h-4" />Kembali</x-ui.button>
+        </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
     @include('pages.academic.grades.feedback')
     <div class="space-y-5">
-        <x-ui.card title="Aturan Penilaian">
-            <form action="{{ route('grades.update', $assignment) }}" method="POST">
-                @csrf <input type="hidden" name="operation" value="policy">
-                <fieldset @disabled($locked)>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-3xl">
-                        @foreach (['kkm' => 'KKM', 'weight_activity' => 'Bobot aktivitas (%)', 'weight_lesson' => 'Bobot tugas (%)', 'weight_exam' => 'Bobot ujian (%)', 'weight_uts' => 'Bobot UTS dalam ujian (%)', 'weight_uas' => 'Bobot UAS dalam ujian (%)'] as $field => $label)
-                            <x-ui.input type="number" :name="$field" :label="$label" min="0" max="100" :value="old($field, $policy->$field)" required />
-                        @endforeach
-                    </div>
-                    <p class="text-sm text-gray-500 mt-3">Total bobot aktivitas, tugas, dan ujian harus 100%. Total bobot UTS dan UAS juga harus 100%. Nilai kosong tidak dianggap 0.</p>
-                    @unless ($locked)<div class="mt-5 flex justify-end gap-2"><x-ui.button type="reset" variant="outline">Reset</x-ui.button><x-ui.button type="submit">Simpan Aturan</x-ui.button></div>@endunless
-                </fieldset>
-            </form>
-        </x-ui.card>
-        <x-ui.card title="Sumber Penilaian">
-            <p class="text-sm text-gray-500 mb-4">Ambil daftar tugas terbit dan ujian yang hasilnya sudah diumumkan. Pilih sumber yang akan dihitung; sumber baru belum otomatis masuk rapor. Untuk susulan, nonaktifkan sumber lama lalu gunakan penggantinya.</p>
-            @unless ($locked)
-                <form action="{{ route('grades.update', $assignment) }}" method="POST" class="mb-4">@csrf<input type="hidden" name="operation" value="sync"><x-ui.button type="submit" variant="outline"><x-lucide-refresh-cw class="w-4 h-4" />Ambil Sumber LMS / CBT</x-ui.button></form>
-            @endunless
-            <div class="space-y-3">
-                @foreach ($assessments as $assessment)
-                    <form action="{{ route('grades.update', $assignment) }}" method="POST" class="rounded-lg border border-gray-200 dark:border-gray-800 p-4">
-                        @csrf<input type="hidden" name="operation" value="assessment"><input type="hidden" name="assessment_id" value="{{ $assessment->id }}">
-                        <fieldset @disabled($locked) class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 items-end gap-3 max-w-5xl">
-                            <x-ui.input name="title" label="Nama penilaian" :value="$assessment->title" required />
-                            <x-ui.select name="category" label="Komponen" :searchable="false">@foreach (['activity' => 'Aktivitas', 'lesson' => 'Tugas', 'uts' => 'UTS', 'uas' => 'UAS'] as $value => $label)<x-ui.option :value="$value" :selected="$assessment->category === $value">{{ $label }}</x-ui.option>@endforeach</x-ui.select>
-                            <x-ui.input type="number" name="weight" label="Bobot relatif" min="0.01" max="9999" step="0.01" :value="$assessment->weight" required />
-                            <label class="text-sm py-3"><input type="checkbox" name="is_included" value="1" @checked($assessment->is_included)> Masuk rapor</label>
-                            @unless ($locked)<x-ui.button type="submit" variant="outline">Simpan</x-ui.button>@endunless
-                        </fieldset>
-                        <p class="text-xs text-gray-500 mt-2">{{ $assessment->lms_task_id ? 'LMS' : ($assessment->exam_id ? 'CBT' : 'Manual') }}</p>
-                    </form>
-                @endforeach
-                @unless ($locked)
-                    <details class="rounded-lg border border-gray-200 dark:border-gray-800 p-4"><summary class="cursor-pointer font-medium">Tambah Penilaian Manual</summary>
-                        <form action="{{ route('grades.update', $assignment) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-end gap-3 mt-4 max-w-4xl">
-                            @csrf<input type="hidden" name="operation" value="assessment"><input type="hidden" name="is_included" value="1">
-                            <x-ui.input name="title" label="Nama penilaian" placeholder="Praktik / aktivitas / tugas luring" required />
-                            <x-ui.select name="category" label="Komponen" :searchable="false">@foreach (['activity' => 'Aktivitas', 'lesson' => 'Tugas', 'uts' => 'UTS', 'uas' => 'UAS'] as $value => $label)<x-ui.option :value="$value">{{ $label }}</x-ui.option>@endforeach</x-ui.select>
-                            <x-ui.input type="number" name="weight" label="Bobot relatif" value="1" min="0.01" max="9999" step="0.01" required />
-                            <x-ui.button type="submit">Tambah Penilaian</x-ui.button>
-                        </form>
-                    </details>
-                @endunless
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <x-ui.card>
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Kelas dan Semester</p>
+                <p class="mt-1 font-semibold text-gray-900 dark:text-gray-100">{{ \App\Support\ClassroomName::of($assignment->classroom) }}</p>
+                <p class="text-sm text-gray-500">{{ $assignment->semester->academic_year->name }} · {{ ucfirst($assignment->semester->type) }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Nilai Lengkap</p>
+                <p class="mt-1 font-semibold text-gray-900 dark:text-gray-100">{{ $completedStudents }} / {{ $totalStudents }} siswa</p>
+                <p class="text-sm text-gray-500">{{ $totalStudents > 0 && $completedStudents === $totalStudents ? 'Siap diajukan ke rapor' : 'Lengkapi nilai yang masih kosong' }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Status</p>
+                <p class="mt-2">
+                    <x-ui.badge :variant="$locked ? 'success' : 'warning'" dot>{{ $locked ? 'Sudah diajukan' : 'Draf penilaian' }}</x-ui.badge>
+                </p>
+                <p class="mt-1 text-sm text-gray-500">{{ $locked ? 'Nilai terkunci dan masuk perhitungan rapor.' : 'Nilai masih dapat diubah sebelum diajukan.' }}</p>
+            </x-ui.card>
+        </div>
+
+        @if ($assessments->isEmpty())
+            <x-ui.alert type="info" title="Belum ada penilaian">
+                Tambahkan penilaian manual atau ambil sumber dari LMS/CBT melalui halaman Pengaturan Penilaian.
+            </x-ui.alert>
+            @can('academic.gradebook.manage')
+            <div class="flex justify-end">
+                <x-ui.button :href="route('grades.settings', $assignment)"><x-lucide-settings class="w-4 h-4" />Buka Pengaturan Penilaian</x-ui.button>
             </div>
-        </x-ui.card>
+            @endcan
+        @else
+            <x-ui.card title="Input Nilai">
+                <form action="{{ route('grades.show', $assignment) }}" method="GET" class="mb-4 flex flex-wrap items-end gap-3">
+                    <div class="w-full sm:w-80">
+                        <x-ui.select name="assessment_id" label="Pilih penilaian" :searchable="false">
+                            @foreach ($assessments as $assessment)
+                                <x-ui.option :value="$assessment->id" :selected="$activeAssessment?->id === $assessment->id">
+                                    {{ $assessment->title }} · {{ ucfirst($assessment->category) }}{{ $assessment->is_included ? '' : ' (tidak masuk rapor)' }}
+                                </x-ui.option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
+                    <x-ui.button type="submit" variant="outline"><x-lucide-search class="w-4 h-4" />Tampilkan</x-ui.button>
+                </form>
+                @if ($activeAssessment)
+                    <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activeAssessment->title }}</span>
+                        <x-ui.badge variant="neutral" size="sm">{{ ucfirst($activeAssessment->category) }}</x-ui.badge>
+                        <x-ui.badge :variant="$activeAssessment->is_included ? 'success' : 'neutral'" size="sm">{{ $activeAssessment->is_included ? 'Masuk rapor' : 'Tidak masuk rapor' }}</x-ui.badge>
+                        <span class="text-xs text-gray-500">Sumber: {{ $activeAssessment->lms_task_id ? 'LMS' : ($activeAssessment->exam_id ? 'CBT' : 'Manual') }}</span>
+                    </div>
+                    @unless ($activeAssessment->is_included)
+                        <x-ui.alert type="warning" class="mb-4">Penilaian ini belum masuk perhitungan rapor. Aktifkan pada Pengaturan Penilaian jika ingin dihitung.</x-ui.alert>
+                    @endunless
+                    @can('academic.gradebook.manage')
+                    @unless ($locked)
+                        <form action="{{ route('grades.update', $assignment) }}" method="POST" class="space-y-4">@csrf
+                            <input type="hidden" name="operation" value="scores">
+                            <input type="hidden" name="assessment_id" value="{{ $activeAssessment->id }}">
+                            <x-ui.table :headers="['Siswa', 'Nilai Saat Ini', 'Nilai Baru']">
+                                @forelse ($enrollments as $enrollment)
+                                    @php($savedScore = $scores->get($activeAssessment->id.':'.$enrollment->student_id))
+                                    @php($source = collect($results[$enrollment->student_id]['sources'] ?? [])->firstWhere('id', $activeAssessment->id))
+                                    <tr class="text-center">
+                                        <td class="px-4 py-3 text-left">
+                                            <p class="font-medium text-gray-900 dark:text-gray-100">{{ $enrollment->student->name }}</p>
+                                            <p class="text-xs text-gray-500">{{ $enrollment->student->nis }}</p>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            @if ($source['exempt'] ?? false)
+                                                <x-ui.badge variant="neutral" size="sm">Dikecualikan</x-ui.badge>
+                                            @else
+                                                {{ ($source['score'] ?? null) !== null ? $source['score'] : '—' }}
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="mx-auto w-28">
+                                                <x-ui.input type="number" :name="'scores['.$enrollment->student_id.']'" :value="$savedScore?->score" min="0" max="100" step="0.01" placeholder="—" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="p-6 text-center text-gray-500 dark:text-gray-400">Belum ada siswa.</td></tr>
+                                @endforelse
+                            </x-ui.table>
+                            <div class="flex flex-wrap items-end justify-between gap-3">
+                                <div class="w-full sm:w-96">
+                                    <x-ui.input name="reason" label="Catatan penyimpanan (opsional)" placeholder="Contoh: Input nilai tugas 1" />
+                                </div>
+                                <div class="flex gap-2">
+                                    <p class="text-xs text-gray-500 sm:self-center">Nilai kosong tidak akan mengubah nilai yang sudah tersimpan.</p>
+                                    <x-ui.button type="submit"><x-lucide-save class="w-4 h-4" />Simpan Nilai</x-ui.button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="mt-3">{{ $enrollments->links() }}</div>
+                    @else
+                        <x-ui.alert type="info">Nilai sudah diajukan sehingga input dikunci. Buka kembali nilai untuk melakukan koreksi.</x-ui.alert>
+                    @endunless
+                    @else
+                        <x-ui.alert type="info">Anda hanya memiliki akses melihat nilai.</x-ui.alert>
+                    @endcan
+                @endif
+            </x-ui.card>
+        @endif
+
         <x-ui.card title="Rekap Nilai Siswa">
             <x-ui.datatable :headers="['Siswa', 'Aktivitas', 'Tugas', 'UTS', 'UAS', 'Akhir', 'Ketuntasan']" :paginator="$enrollments" search-placeholder="Cari siswa..." empty-message="Belum ada data siswa.">
                 @forelse ($enrollments as $enrollment)
                     @php($result = $results[$enrollment->student_id])
                     <tr class="text-center">
-                        <td class="px-4 py-3">{{ $enrollment->student->name }}</td>
+                        <td class="px-4 py-3 text-left font-medium text-gray-900 dark:text-gray-100">{{ $enrollment->student->name }}</td>
                         @foreach (['activity', 'lesson', 'uts', 'uas'] as $component)<td class="px-4 py-3">{{ $result['components'][$component] ?? '—' }}</td>@endforeach
                         <td class="px-4 py-3 font-semibold">{{ $result['final_score'] ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ ! $result['complete'] ? 'Belum lengkap' : ($result['final_score'] >= $result['kkm'] ? 'Tuntas' : 'Belum tuntas') }}</td>
+                        <td class="px-4 py-3">
+                            @if (! $result['complete'])
+                                <x-ui.badge variant="warning" size="sm">Belum lengkap</x-ui.badge>
+                            @else
+                                <x-ui.badge :variant="$result['final_score'] >= $result['kkm'] ? 'success' : 'danger'" size="sm">{{ $result['final_score'] >= $result['kkm'] ? 'Tuntas' : 'Belum tuntas' }}</x-ui.badge>
+                            @endif
+                        </td>
                     </tr>
-                @empty<tr><td colspan="7" class="p-6 text-center">Belum ada siswa.</td></tr>@endforelse
+                @empty
+                    <tr><td colspan="7" class="p-6 text-center text-gray-500 dark:text-gray-400">Belum ada siswa.</td></tr>
+                @endforelse
             </x-ui.datatable>
         </x-ui.card>
-        @foreach ($enrollments as $enrollment)
-            <details class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5">
-                <summary class="cursor-pointer font-medium text-gray-800 dark:text-gray-200">{{ $enrollment->student->name }} · Rincian Nilai</summary>
-                <div class="space-y-3 mt-4">
-                    @foreach ($assessments->where('is_included', true) as $assessment)
-                        @php($savedScore = $scores->get($assessment->id.':'.$enrollment->student_id))
-                        @php($source = collect($results[$enrollment->student_id]['sources'])->firstWhere('id', $assessment->id))
-                        <div class="border-b border-gray-200 dark:border-gray-800 pb-4">
-                            <p class="text-sm mb-2">{{ $assessment->title }}: <strong>{{ ($source['exempt'] ?? false) ? 'Dikecualikan' : ($source['score'] ?? 'Belum ada nilai') }}</strong></p>
+
+        <x-ui.card title="Deskripsi Capaian">
+            <p class="mb-4 text-sm text-gray-500">Deskripsi ini akan tampil pada rapor siswa. Simpan per siswa setelah selesai menulis.</p>
+            <div class="space-y-3">
+                @foreach ($enrollments as $enrollment)
+                    <details class="rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+                        <summary class="cursor-pointer text-sm font-medium text-gray-800 dark:text-gray-200">{{ $enrollment->student->name }}</summary>
+                        <form action="{{ route('grades.update', $assignment) }}" method="POST" class="mt-3 space-y-3">
+                            @csrf
+                            <input type="hidden" name="operation" value="description">
+                            <input type="hidden" name="student_id" value="{{ $enrollment->student_id }}">
+                            <x-ui.textarea name="description" label="Deskripsi capaian" :value="$grades->get($enrollment->student_id)?->description" :disabled="$locked || ! auth()->user()->can('academic.gradebook.manage')" rows="2" />
+                            @can('academic.gradebook.manage')
                             @unless ($locked)
-                                <form action="{{ route('grades.update', $assignment) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-end gap-3 max-w-4xl">
-                                    @csrf<input type="hidden" name="operation" value="score"><input type="hidden" name="assessment_id" value="{{ $assessment->id }}"><input type="hidden" name="student_id" value="{{ $enrollment->student_id }}">
-                                    <x-ui.input name="score" type="number" label="Nilai manual / remedial" min="0" max="100" step="0.01" :value="$savedScore?->score" />
-                                    <x-ui.input name="reason" label="Alasan / catatan penilaian" :value="$savedScore?->reason" required />
-                                    <label class="text-sm py-3"><input name="is_exempt" type="checkbox" value="1" @checked($savedScore?->is_exempt)> Dikecualikan</label>
-                                    <x-ui.button type="submit" variant="outline">Simpan Nilai</x-ui.button>
-                                </form>
+                                <div class="flex justify-end"><x-ui.button type="submit" variant="outline" size="sm">Simpan Deskripsi</x-ui.button></div>
                             @endunless
-                        </div>
-                    @endforeach
-                    <form action="{{ route('grades.update', $assignment) }}" method="POST" class="space-y-3 max-w-md">
-                        @csrf<input type="hidden" name="operation" value="description"><input type="hidden" name="student_id" value="{{ $enrollment->student_id }}">
-                        <x-ui.input name="description" label="Deskripsi capaian" :value="$grades->get($enrollment->student_id)?->description" :disabled="$locked" />
-                        @unless ($locked)<div class="flex justify-end"><x-ui.button type="submit" variant="outline">Simpan Deskripsi</x-ui.button></div>@endunless
+                            @endcan
+                        </form>
+                    </details>
+                @endforeach
+            </div>
+        </x-ui.card>
+
+        @can('academic.gradebook.manage')
+        @unless ($locked)
+            <x-ui.card title="Ajukan Nilai">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                        Ajukan setelah seluruh komponen berbobot terisi. Nilai yang sudah diajukan akan terkunci untuk rapor.
+                        @if ($completedStudents < $totalStudents)
+                            <span class="font-medium text-amber-600 dark:text-amber-400">Masih ada {{ $totalStudents - $completedStudents }} siswa yang nilainya belum lengkap.</span>
+                        @endif
+                    </p>
+                    <form action="{{ route('grades.update', $assignment) }}" method="POST">@csrf
+                        <input type="hidden" name="operation" value="submit">
+                        <x-ui.button type="submit" :disabled="$totalStudents === 0 || $completedStudents < $totalStudents"><x-lucide-check class="w-4 h-4" />Ajukan Nilai untuk Rapor</x-ui.button>
                     </form>
                 </div>
-            </details>
-        @endforeach
-        @unless ($locked)
-            <form action="{{ route('grades.update', $assignment) }}" method="POST" class="flex justify-end">@csrf<input type="hidden" name="operation" value="submit"><x-ui.button type="submit"><x-lucide-check class="w-4 h-4" />Ajukan Nilai untuk Rapor</x-ui.button></form>
+            </x-ui.card>
         @else
             @if (app(\App\Services\Academic\AcademicAccess::class)->isAdmin(auth()->user()) || auth()->user()->teacher?->id === $assignment->classroom->teacher_id)
-                <x-ui.card title="Koreksi Nilai"><form action="{{ route('grades.update', $assignment) }}" method="POST" class="flex flex-wrap items-end gap-3">@csrf<input type="hidden" name="operation" value="reopen"><div class="w-full sm:w-80"><x-ui.input name="reason" label="Alasan membuka nilai" required /></div><x-ui.button type="submit" variant="outline">Buka Kembali Nilai</x-ui.button></form></x-ui.card>
+                <x-ui.card title="Koreksi Nilai">
+                    <form action="{{ route('grades.update', $assignment) }}" method="POST" class="flex flex-wrap items-end gap-3">@csrf
+                        <input type="hidden" name="operation" value="reopen">
+                        <div class="w-full sm:w-80"><x-ui.input name="reason" label="Alasan membuka nilai" required /></div>
+                        <x-ui.button type="submit" variant="outline">Buka Kembali Nilai</x-ui.button>
+                    </form>
+                </x-ui.card>
             @endif
         @endunless
+        @endcan
     </div>
 </x-layout.main>

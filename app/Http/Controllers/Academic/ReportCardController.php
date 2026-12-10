@@ -67,6 +67,32 @@ class ReportCardController extends Controller
         return view('pages.academic.reports.index', compact('semesters', 'semester', 'classroom', 'enrollments', 'reports', 'assignments', 'submitted'));
     }
 
+    public function prepare(Request $request, ClassEnrollment $enrollment): View
+    {
+        if ($request->user()->student && ! $this->access->isAdmin($request->user())) {
+            abort_unless($enrollment->student_id === $request->user()->student->id, 403);
+        } else {
+            $this->access->classroom($request->user(), $enrollment->classroom);
+        }
+        $semesters = Semester::with('academic_year')->where('academic_year_id', $enrollment->academic_year_id)->orderBy('id')->get();
+        $semester = $semesters->firstWhere('id', $request->integer('semester_id'))
+            ?? $semesters->firstWhere('is_active', true) ?? $semesters->first();
+        abort_unless($semester, 404);
+        $report = ReportCard::with('items')->where('class_enrollment_id', $enrollment->id)->where('semester_id', $semester->id)->first();
+        $assignments = TeachingAssignment::with(['subject', 'teacher'])->where('classroom_id', $enrollment->classroom_id)
+            ->where('semester_id', $semester->id)->orderBy('id')->get();
+        $grades = StudentGrade::whereIn('teaching_assignment_id', $assignments->pluck('id'))
+            ->where('student_id', $enrollment->student_id)->get()->keyBy('teaching_assignment_id');
+        $isSubmitted = fn (TeachingAssignment $assignment): bool => $grades->get($assignment->id)?->status === 'submitted'
+            && $grades->get($assignment->id)?->final_score !== null;
+        $missing = $assignments->reject($isSubmitted);
+        $complete = $assignments->isNotEmpty() && $missing->isEmpty();
+        $attendance = $this->reports->attendance($enrollment, $semester);
+        $history = $report ? AcademicAuditLog::where('subject_type', 'report_card')->where('subject_id', $report->id)->latest('id')->get() : collect();
+
+        return view('pages.academic.reports.prepare', compact('enrollment', 'semesters', 'semester', 'report', 'assignments', 'grades', 'missing', 'complete', 'attendance', 'history'));
+    }
+
     public function show(Request $request, ReportCard $report): View
     {
         if ($request->user()->student && ! $this->access->isAdmin($request->user())) {

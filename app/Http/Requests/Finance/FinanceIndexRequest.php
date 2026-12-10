@@ -12,7 +12,7 @@ class FinanceIndexRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->hasAnyRole(['admin', 'superadmin'])
+        return $this->user()->hasRole('admin')
             || $this->user()->can('finance.spp.manage')
             || $this->user()->can('finance.spp.view');
     }

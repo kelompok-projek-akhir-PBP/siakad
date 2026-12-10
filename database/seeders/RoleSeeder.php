@@ -12,10 +12,13 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = ['admin', 'student', 'teacher', 'staff'];
+        $roles = ['admin', 'student', 'teacher', 'staff-akademik', 'staff-keuangan'];
 
         foreach ($roles as $role) {
-            Role::firstOrCreate(['name' => $role]);
+            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
+
+        // Remove roles that were replaced (superadmin, generic staff, bendahara).
+        Role::whereIn('name', ['superadmin', 'staff', 'bendahara'])->delete();
     }
 }

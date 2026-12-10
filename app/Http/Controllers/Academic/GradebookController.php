@@ -70,8 +70,24 @@ class GradebookController extends Controller
             ? $grades[$e->student_id]->calculation : $this->gradebook->calculate($assignment, $e->student_id)]);
         $scores = GradeAssessmentScore::whereIn('grade_assessment_id', $assessments->pluck('id'))->get()->keyBy(fn ($s) => $s->grade_assessment_id.':'.$s->student_id);
         $locked = $grades->contains('status', 'submitted') || ! $canManage;
+        $activeAssessment = $assessments->firstWhere('id', $request->integer('assessment_id'))
+            ?? $assessments->firstWhere('is_included', true) ?? $assessments->first();
+        $allStudents = ClassEnrollment::where('classroom_id', $assignment->classroom_id)
+            ->where('academic_year_id', $assignment->semester->academic_year_id)->pluck('student_id');
+        $totalStudents = $allStudents->count();
+        $completedStudents = $allStudents->filter(fn (int $studentId) => $this->gradebook->calculate($assignment, $studentId)['complete'])->count();
 
-        return view('pages.academic.grades.show', compact('assignment', 'policy', 'assessments', 'enrollments', 'grades', 'results', 'scores', 'locked'));
+        return view('pages.academic.grades.show', compact('assignment', 'policy', 'assessments', 'enrollments', 'grades', 'results', 'scores', 'locked', 'activeAssessment', 'completedStudents', 'totalStudents'));
+    }
+
+    public function settings(Request $request, TeachingAssignment $assignment): View
+    {
+        $this->access->assignment($request->user(), $assignment);
+        $policy = $this->gradebook->policy($assignment);
+        $assessments = GradeAssessment::where('teaching_assignment_id', $assignment->id)->get();
+        $locked = StudentGrade::where('teaching_assignment_id', $assignment->id)->where('status', 'submitted')->exists();
+
+        return view('pages.academic.grades.settings', compact('assignment', 'policy', 'assessments', 'locked'));
     }
 
     public function update(GradebookUpdateRequest $request, TeachingAssignment $assignment): RedirectResponse
@@ -113,6 +129,23 @@ class GradebookController extends Controller
                     $assessment->fill(collect($data)->only(['title', 'category', 'weight'])->all());
                     $assessment->is_included = $request->boolean('is_included');
                     $assessment->save();
+                    break;
+                case 'scores':
+                    $assessment = GradeAssessment::where('teaching_assignment_id', $assignment->id)->findOrFail($data['assessment_id']);
+                    $students = ClassEnrollment::where('classroom_id', $assignment->classroom_id)
+                        ->where('academic_year_id', $assignment->semester->academic_year_id)->pluck('student_id')->flip();
+                    foreach ($data['scores'] ?? [] as $studentId => $score) {
+                        if ($score === null || $score === '' || ! $students->has((int) $studentId)) {
+                            continue;
+                        }
+                        $previous = GradeAssessmentScore::where('grade_assessment_id', $assessment->id)->where('student_id', $studentId)->first();
+                        $record = GradeAssessmentScore::updateOrCreate(['grade_assessment_id' => $assessment->id, 'student_id' => $studentId], [
+                            'score' => $score, 'is_exempt' => false, 'reason' => $data['reason'] ?? 'Input nilai massal',
+                            'updated_by_user_id' => $request->user()->id,
+                        ]);
+                        AcademicAuditLog::create(['user_id' => $request->user()->id, 'action' => 'score.updated', 'subject_type' => 'grade_assessment_score',
+                            'subject_id' => $record->id, 'reason' => $data['reason'] ?? 'Input nilai massal', 'before' => $previous?->toArray(), 'after' => $record->toArray()]);
+                    }
                     break;
                 case 'score':
                 case 'description':

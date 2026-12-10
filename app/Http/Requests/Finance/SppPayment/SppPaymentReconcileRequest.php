@@ -15,7 +15,7 @@ class SppPaymentReconcileRequest extends FormRequest
     {
         $bill = $this->route('attempt')->bill;
 
-        return $this->user()->hasAnyRole(['admin', 'superadmin'])
+        return $this->user()->hasRole('admin')
             || $this->user()->can('finance.spp.manage')
             || ($this->user()->student?->id === $bill->student_id && ! in_array($bill->status, ['draft', 'cancelled'], true));
     }
@@ -28,7 +28,7 @@ class SppPaymentReconcileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'session_id' => [Rule::excludeIf(fn () => ! $this->user()->hasAnyRole(['admin', 'superadmin']) && ! $this->user()->can('finance.spp.manage')), 'nullable', 'string', 'regex:/^ps-[a-zA-Z0-9-]+$/', 'max:100'],
+            'session_id' => [Rule::excludeIf(fn () => ! $this->user()->hasRole('admin') && ! $this->user()->can('finance.spp.manage')), 'nullable', 'string', 'regex:/^ps-[a-zA-Z0-9-]+$/', 'max:100'],
         ];
     }
 }

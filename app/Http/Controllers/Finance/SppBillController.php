@@ -49,7 +49,7 @@ class SppBillController extends Controller
         $bills = SppBill::whereIn('student_id', $students->pluck('id'))->whereDate('period', $period.'-01')->get()->keyBy('student_id');
         $rates = SppRate::where('is_active', true)->orderBy('name')->get();
         $selectedCount = $students->total();
-        $canManage = $request->user()->hasAnyRole(['admin', 'superadmin']) || $request->user()->can('finance.spp.manage');
+        $canManage = $request->user()->hasRole('admin') || $request->user()->can('finance.spp.manage');
         $legacyDrafts = SppBillingBatch::whereIn('status', ['draft', 'processing'])->orderBy('id')->get();
 
         return view('pages.finance.bills.index', compact('years', 'year', 'classrooms', 'classroom', 'period', 'filters', 'students', 'assignments', 'bills', 'rates', 'selectedCount', 'canManage', 'legacyDrafts', 'hasStudentFilters'));
@@ -75,7 +75,7 @@ class SppBillController extends Controller
 
     public function show(Request $request, SppBill $bill): View
     {
-        $canManage = $request->user()->hasAnyRole(['admin', 'superadmin']) || $request->user()->can('finance.spp.manage');
+        $canManage = $request->user()->hasRole('admin') || $request->user()->can('finance.spp.manage');
         $canViewFinance = $canManage || $request->user()->can('finance.spp.view');
         abort_unless($canViewFinance || ($request->user()->student?->id === $bill->student_id && ! in_array($bill->status, ['draft', 'cancelled'], true)), 403);
         $attempts = $bill->attempts()->latest('id')->get();

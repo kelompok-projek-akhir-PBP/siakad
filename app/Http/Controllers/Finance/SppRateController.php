@@ -24,14 +24,14 @@ class SppRateController extends Controller
                 $query->where('name', 'like', "%{$search}%");
             })
             ->latest()->paginate($perPage)->withQueryString();
-        $canManage = $request->user()->hasAnyRole(['admin', 'superadmin']) || $request->user()->can('finance.spp.manage');
+        $canManage = $request->user()->hasRole('admin') || $request->user()->can('finance.spp.manage');
 
         return view('pages.finance.rates.index', compact('rates', 'canManage'));
     }
 
     public function edit(SppRate $rate, FinanceIndexRequest $request): View
     {
-        abort_unless($request->user()->hasAnyRole(['admin', 'superadmin']) || $request->user()->can('finance.spp.manage'), 403);
+        abort_unless($request->user()->hasRole('admin') || $request->user()->can('finance.spp.manage'), 403);
 
         return view('pages.finance.rates.edit', compact('rate'));
     }

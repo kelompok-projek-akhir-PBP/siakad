@@ -9,12 +9,15 @@ use App\Models\ReportCard;
 use App\Models\Semester;
 use App\Models\StudentGrade;
 use App\Models\TeachingAssignment;
+use App\Services\Notification\NotificationService;
 use App\Support\ClassroomName;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ReportCardService
 {
+    public function __construct(private NotificationService $notifications) {}
+
     /** @return array<string, int|float|string> */
     public function attendance(ClassEnrollment $enrollment, Semester $semester): array
     {
@@ -35,7 +38,7 @@ class ReportCardService
 
     public function publish(ClassEnrollment $enrollment, Semester $semester, int $userId, ?string $note): ReportCard
     {
-        return DB::transaction(function () use ($enrollment, $semester, $userId, $note): ReportCard {
+        $report = DB::transaction(function () use ($enrollment, $semester, $userId, $note): ReportCard {
             ClassEnrollment::whereKey($enrollment->id)->lockForUpdate()->firstOrFail();
             if ($enrollment->academic_year_id !== $semester->academic_year_id) {
                 throw ValidationException::withMessages(['report' => 'Semester tidak sesuai tahun ajaran kelas.']);
@@ -69,6 +72,10 @@ class ReportCardService
 
             return $report;
         });
+
+        $this->notifications->reportCardPublished($report);
+
+        return $report;
     }
 
     public function reopen(ReportCard $report, int $userId, string $reason): void

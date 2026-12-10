@@ -4,10 +4,12 @@
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Kelas</h1>
         </div>
         <div>
+            @can('academic.classroom.create')
             <x-ui.button href="{{ route('classrooms.create') }}" variant="primary">
                 <x-lucide-plus class="w-4 h-4" />
                 Tambah Kelas
             </x-ui.button>
+            @endcan
         </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
@@ -52,7 +54,7 @@
                     :headers="['No', 'Nama Kelas', 'Tahun Ajaran', 'Jurusan', 'Wali Kelas', 'Jumlah Siswa', 'Aksi']"
                     :search-url="route('classrooms.index')"
                     :query-params="['academic_year_id' => $selectedAcademicYearId ?? '', 'major_id' => $selectedMajorId]"
-                    :bulk-delete-url="route('classrooms.destroy', 'bulk')"
+                    :bulk-delete-url="auth()->user()?->can('academic.classroom.delete') ? route('classrooms.destroy', 'bulk') : null"
                     search-placeholder="Cari tingkat, rombel, atau jurusan..."
                     :paginator="$classrooms"
                     empty-message="Belum ada data kelas."
@@ -79,9 +81,12 @@
                             </td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
+                                    @can('academic.classroom.edit')
                                     <x-ui.button onclick="window.location.href='{{ route('classrooms.edit', $item->id) }}'" type="button" variant="primary" size="sm">
                                         <x-lucide-pencil class="w-4 h-4" />
                                     </x-ui.button>
+                                    @endcan
+                                    @can('academic.classroom.delete')
                                     <form action="{{ route('classrooms.destroy', $item->id) }}" method="POST" class="delete-form">
                                         @csrf
                                         @method('DELETE')
@@ -89,6 +94,7 @@
                                             <x-lucide-trash class="w-4 h-4" />
                                         </x-ui.button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

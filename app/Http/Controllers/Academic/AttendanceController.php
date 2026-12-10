@@ -8,6 +8,7 @@ use App\Models\AttendanceSession;
 use App\Models\ClassEnrollment;
 use App\Models\Classroom;
 use App\Models\Schedules;
+use App\Models\TeachingAssignment;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,9 @@ class AttendanceController extends Controller
             'end_slot',
         ])
             ->where('day_of_week', $dayOfWeek)
+            ->when(! $request->user()->hasRole('admin') && $request->user()->teacher, function ($query) use ($request): void {
+                $query->whereHas('teaching_assignment', fn ($q) => $q->where('teacher_id', $request->user()->teacher->id));
+            })
             ->when($classroomId, function ($query, $classroomId): void {
                 $query->whereHas('teaching_assignment', function ($q) use ($classroomId): void {
                     $q->where('classroom_id', $classroomId);
@@ -89,6 +93,7 @@ class AttendanceController extends Controller
         ]);
 
         $schedule = Schedules::with('teaching_assignment')->findOrFail($validated['schedule_id']);
+        $this->ensureCanManage($request, $schedule->teaching_assignment);
         $sessionDate = Carbon::parse($validated['session_date'])->startOfDay();
 
         $session = AttendanceSession::firstOrCreate(
@@ -115,6 +120,8 @@ class AttendanceController extends Controller
             'records',
         ]);
 
+        $this->ensureCanView(request(), $attendanceSession->schedule->teaching_assignment);
+
         $classroomId = $attendanceSession->schedule->teaching_assignment->classroom_id;
 
         $enrollments = ClassEnrollment::with('student.user')
@@ -137,6 +144,9 @@ class AttendanceController extends Controller
 
     public function update(Request $request, AttendanceSession $attendanceSession): RedirectResponse
     {
+        $attendanceSession->loadMissing('schedule.teaching_assignment');
+        $this->ensureCanManage($request, $attendanceSession->schedule->teaching_assignment);
+
         $validated = $request->validate([
             'records' => ['required', 'array'],
             'records.*.student_id' => ['required', 'exists:students,id'],
@@ -161,5 +171,31 @@ class AttendanceController extends Controller
         toastr()->success('Data absensi berhasil disimpan.');
 
         return redirect()->route('attendances.show', $attendanceSession);
+    }
+
+    private function ensureCanManage(Request $request, TeachingAssignment $assignment): void
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->hasRole('admin')
+            || ($user->teacher && $assignment->teacher_id === $user->teacher->id)
+            || ($user->teacher && $assignment->classroom?->teacher_id === $user->teacher->id),
+            403
+        );
+    }
+
+    private function ensureCanView(Request $request, TeachingAssignment $assignment): void
+    {
+        $user = $request->user();
+
+        if ($user->hasRole('admin') || ! $user->teacher) {
+            return;
+        }
+
+        abort_unless(
+            $assignment->teacher_id === $user->teacher->id
+            || $assignment->classroom?->teacher_id === $user->teacher->id,
+            403
+        );
     }
 }

@@ -4,10 +4,12 @@
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Pengguna</h1>
         </div>
         <div>
+            @can('administration.user.create')
             <x-ui.button href="{{ route('users.create') }}" variant="primary">
                 <x-lucide-plus class="w-4 h-4" />
                 Tambah Pengguna
             </x-ui.button>
+            @endcan
         </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
@@ -16,7 +18,7 @@
         <x-ui.datatable
             :headers="['No', 'Nama', 'Email', 'Role', 'Aksi']"
             :search-url="route('users.index')"
-            :bulk-delete-url="route('users.destroy', 'bulk')"
+            :bulk-delete-url="auth()->user()?->can('administration.user.delete') ? route('users.destroy', 'bulk') : null"
             search-placeholder="Cari berdasarkan nama atau email..."
             :paginator="$users"
             empty-message="Belum ada data pengguna."
@@ -58,6 +60,7 @@
                     </td>
                     <td class="px-3">
                         <div class="flex gap-1 items-center justify-center">
+                            @can('administration.user.edit')
                             <x-ui.button
                                 onclick="window.location.href='{{ route('users.edit', $item->id) }}'"
                                 type="button"
@@ -66,7 +69,9 @@
                             >
                                 <x-lucide-pencil class="w-4 h-4" />
                             </x-ui.button>
+                            @endcan
 
+                            @can('administration.user.delete')
                             <form action="{{ route('users.destroy', $item->id) }}" method="POST" class="delete-form">
                                 @csrf
                                 @method('DELETE')
@@ -74,6 +79,7 @@
                                     <x-lucide-trash class="w-4 h-4" />
                                 </x-ui.button>
                             </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>

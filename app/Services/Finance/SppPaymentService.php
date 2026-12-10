@@ -126,7 +126,7 @@ class SppPaymentService
             if ($status === 'COMPLETED' && ! empty($data['payment_id'])) {
                 $duplicate = SppPaymentAttempt::where('gateway_payment_id', $data['payment_id'])->whereKeyNot($attempt->id)->exists();
                 if ($bill->status !== 'unpaid' || $duplicate || $attempt->bill_revision !== $bill->revision) {
-                    $attributes += ['status' => 'review', 'review_reason' => 'Pembayaran diterima untuk tagihan yang sudah lunas/dibatalkan, atau referensi pembayaran ganda. Perlu pemeriksaan bendahara.'];
+                    $attributes += ['status' => 'review', 'review_reason' => 'Pembayaran diterima untuk tagihan yang sudah lunas/dibatalkan, atau referensi pembayaran ganda. Perlu pemeriksaan staff keuangan.'];
                 } else {
                     $attributes += ['status' => 'succeeded', 'gateway_payment_id' => $data['payment_id'], 'paid_at' => now(), 'review_reason' => null];
                     $bill->update(['status' => 'paid', 'paid_at' => now()]);
