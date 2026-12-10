@@ -119,4 +119,27 @@ class Exam extends Model
     {
         return (int) $this->open_at->diffInMinutes($this->close_at);
     }
+
+    public function durationLabel(): string
+    {
+        $minutes = $this->durationInMinutes();
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        return match (true) {
+            $hours === 0 => $rest.' menit',
+            $rest === 0 => $hours.' jam',
+            default => $hours.' jam '.$rest.' menit',
+        };
+    }
+
+    public function scheduleLabel(): string
+    {
+        $open = $this->open_at->locale('id')->isoFormat('D MMM YYYY, HH.mm');
+        $close = $this->close_at->isSameDay($this->open_at)
+            ? $this->close_at->format('H.i')
+            : $this->close_at->locale('id')->isoFormat('D MMM YYYY, HH.mm');
+
+        return $open.' sampai '.$close;
+    }
 }

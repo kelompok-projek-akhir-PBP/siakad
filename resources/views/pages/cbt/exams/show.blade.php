@@ -8,54 +8,33 @@
         'missed' => ['Tidak mengikuti', 'danger'],
     ];
     [$stateLabel, $stateVariant] = $stateMap[$state];
+    $rowClass = 'flex items-center justify-between gap-4 py-2.5';
 @endphp
 
 <x-layout.main :title="$exam->title">
-    <header class="mb-3">
-        <a href="{{ route('cbt.exams.index') }}" class="text-xs text-primary hover:underline">&larr; Ujian Saya</a>
-        <div class="flex items-center gap-2 mt-2">
-            <h1 class="text-xl font-semibold text-fg dark:text-white">{{ $exam->title }}</h1>
-            <x-ui.badge :variant="$stateVariant" size="sm" dot>{{ $stateLabel }}</x-ui.badge>
-        </div>
-        <p class="text-sm text-fg-muted mt-1">{{ $exam->subject->name }} - {{ $exam->category }}</p>
-        <hr class="text-gray-200 dark:text-gray-800 my-5">
-    </header>
+    <x-ui.page-header :title="$exam->title" :subtitle="$exam->subject->name.' - '.$exam->category"
+                      :back="route('cbt.exams.index')" back-label="Ujian Saya">
+        <x-slot:actions>
+            <x-ui.badge :variant="$stateVariant" dot>{{ $stateLabel }}</x-ui.badge>
+        </x-slot:actions>
+    </x-ui.page-header>
 
     <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 lg:col-span-5 space-y-4">
-            <x-ui.card title="Informasi Ujian">
-                <dl class="space-y-3 text-sm">
-                    <div class="flex items-center justify-between">
-                        <dt class="text-fg-muted">Dibuka</dt>
-                        <dd class="font-semibold text-fg">{{ $exam->open_at->format('d M Y H:i') }}</dd>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <dt class="text-fg-muted">Ditutup</dt>
-                        <dd class="font-semibold text-fg">{{ $exam->close_at->format('d M Y H:i') }}</dd>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <dt class="text-fg-muted">Rentang waktu</dt>
-                        <dd class="font-semibold text-fg">{{ intdiv($durationMinutes, 60) }} jam {{ $durationMinutes % 60 }} menit</dd>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <dt class="text-fg-muted">Jumlah soal</dt>
-                        <dd class="font-semibold text-fg">{{ $exam->questions_count }}</dd>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <dt class="text-fg-muted">Kesempatan</dt>
-                        <dd class="font-semibold text-fg">1 kali</dd>
-                    </div>
-                </dl>
-            </x-ui.card>
-        </div>
-
-        <div class="col-span-12 lg:col-span-7 space-y-4">
+        <div class="col-span-12 lg:col-span-7">
             <x-ui.card title="Pengerjaan">
                 @if ($state === 'upcoming')
-                    <p class="text-sm text-fg-soft">
-                        Ujian ini dibuka pada <strong>{{ $exam->open_at->format('d M Y H:i') }}</strong>.
-                        Kembali ke halaman ini saat waktunya tiba.
-                    </p>
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg-muted">
+                            <x-lucide-clock class="h-5 w-5" />
+                        </span>
+                        <div>
+                            <p class="text-sm font-medium text-fg">Ujian belum dibuka</p>
+                            <p class="mt-1 text-sm text-fg-soft">
+                                Dibuka pada <strong class="text-fg">{{ $exam->open_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</strong>.
+                                Kembali ke halaman ini saat waktunya tiba.
+                            </p>
+                        </div>
+                    </div>
 
                 @elseif (in_array($state, ['can_start', 'in_progress']))
                     @if ($attempt?->is_locked)
@@ -63,43 +42,99 @@
                             Pelanggaran mencapai batas. Hubungi pengawas, lalu masukkan token terbaru untuk melanjutkan. Waktu ujian tetap berjalan.
                         </x-ui.alert>
                     @endif
-                    <ul class="list-disc ml-5 text-sm text-fg-soft space-y-1 mb-4">
-                        <li>Waktu ujian dihitung sampai <strong>{{ $exam->close_at->format('d M Y H:i') }}</strong>, bukan sejak kamu mulai. Mulai terlambat berarti waktumu lebih singkat.</li>
-                        <li>Hanya ada satu kesempatan. Setelah dikumpulkan, jawaban tidak bisa diubah.</li>
-                        <li>Soal yang tidak dijawab dianggap salah.</li>
-                    </ul>
 
-                    <form action="{{ route('cbt.exams.start', $exam) }}" method="POST" class="space-y-4">
+                    <div class="rounded-lg bg-surface-muted/60 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-fg-muted">Sebelum mulai</p>
+                        <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-fg-soft">
+                            <li>Waktu dihitung sampai <strong class="text-fg">{{ $exam->close_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</strong>, bukan sejak kamu mulai. Mulai terlambat berarti waktumu lebih singkat.</li>
+                            <li>Ujian berjalan dalam layar penuh. Pindah tab atau keluar dari layar penuh dicatat sebagai pelanggaran.</li>
+                            <li>Hanya ada satu kesempatan. Setelah dikumpulkan, jawaban tidak bisa diubah.</li>
+                            <li>Soal yang tidak dijawab dianggap salah.</li>
+                        </ul>
+                    </div>
+
+                    <form action="{{ route('cbt.exams.start', $exam) }}" method="POST" class="mt-5 space-y-4">
                         @csrf
-                        <x-ui.input name="token" label="Token Ujian" required autocomplete="off"
-                                    placeholder="Masukkan token dari pengawas" />
-                        <x-ui.button type="submit" class="w-full">
-                            {{ $state === 'in_progress' ? 'Lanjutkan Ujian' : 'Mulai Ujian' }}
+                        <x-ui.input name="token" label="Token ujian" icon="key-round" required autocomplete="off"
+                                    placeholder="Masukkan token dari pengawas"
+                                    class="font-mono uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" />
+                        <x-ui.button type="submit" size="lg" class="w-full">
+                            {{ $state === 'in_progress' ? 'Lanjutkan ujian' : 'Mulai ujian' }}
                         </x-ui.button>
                     </form>
 
                 @elseif ($state === 'submitted')
-                    <p class="text-sm text-fg-soft">
-                        Jawabanmu sudah dikumpulkan. Nilai akan terlihat setelah admin mengumumkan hasil ujian.
-                    </p>
-                    @if ($attempt?->submitted_at)
-                        <p class="text-xs text-fg-muted mt-2">
-                            Dikumpulkan {{ $attempt->submitted_at->format('d M Y H:i') }}
-                            @if ($attempt->submit_type === 'otomatis') (otomatis, waktu habis) @endif
-                        </p>
-                    @endif
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            <x-lucide-check class="h-5 w-5" />
+                        </span>
+                        <div>
+                            <p class="text-sm font-medium text-fg">Jawabanmu sudah dikumpulkan</p>
+                            <p class="mt-1 text-sm text-fg-soft">Nilai akan terlihat setelah admin mengumumkan hasil ujian.</p>
+                            @if ($attempt?->submitted_at)
+                                <p class="mt-2 text-xs text-fg-muted">
+                                    Dikumpulkan {{ $attempt->submitted_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}
+                                    @if ($attempt->submit_type === 'otomatis') (otomatis, waktu habis) @endif
+                                </p>
+                            @endif
+                        </div>
+                    </div>
 
                 @elseif ($state === 'result')
-                    <p class="text-xs text-fg-muted">Nilai kamu</p>
-                    <p class="text-5xl font-bold text-primary mt-1">{{ (float) $attempt->score }}</p>
-                    <p class="text-sm text-fg-soft mt-2">
-                        {{ $attempt->correct_count }} benar dari {{ $attempt->total_questions }} soal
-                    </p>
+                    <div class="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
+                        <div class="bg-surface px-4 py-5 text-center">
+                            <p class="text-xs text-fg-muted">Nilai</p>
+                            <p class="mt-1 text-3xl font-semibold text-primary dark:text-primary-light">{{ (float) $attempt->score }}</p>
+                        </div>
+                        <div class="bg-surface px-4 py-5 text-center">
+                            <p class="text-xs text-fg-muted">Benar</p>
+                            <p class="mt-1 text-3xl font-semibold text-fg">{{ $attempt->correct_count }}</p>
+                        </div>
+                        <div class="bg-surface px-4 py-5 text-center">
+                            <p class="text-xs text-fg-muted">Jumlah soal</p>
+                            <p class="mt-1 text-3xl font-semibold text-fg">{{ $attempt->total_questions }}</p>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-xs text-fg-muted">Soal yang tidak dijawab dihitung salah.</p>
 
                 @else
-                    <x-ui.badge variant="danger" dot>Tidak Mengikuti</x-ui.badge>
-                    <p class="text-sm text-fg-soft mt-3">Ujian ini sudah ditutup dan kamu tidak mengerjakannya.</p>
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
+                            <x-lucide-x class="h-5 w-5" />
+                        </span>
+                        <div>
+                            <p class="text-sm font-medium text-fg">Kamu tidak mengikuti ujian ini</p>
+                            <p class="mt-1 text-sm text-fg-soft">Ujian sudah ditutup dan kamu tidak mengerjakannya.</p>
+                        </div>
+                    </div>
                 @endif
+            </x-ui.card>
+        </div>
+
+        <div class="col-span-12 lg:col-span-5">
+            <x-ui.card title="Informasi ujian">
+                <dl class="divide-y divide-line text-sm">
+                    <div class="{{ $rowClass }}">
+                        <dt class="text-fg-muted">Dibuka</dt>
+                        <dd class="text-right font-medium text-fg">{{ $exam->open_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</dd>
+                    </div>
+                    <div class="{{ $rowClass }}">
+                        <dt class="text-fg-muted">Ditutup</dt>
+                        <dd class="text-right font-medium text-fg">{{ $exam->close_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</dd>
+                    </div>
+                    <div class="{{ $rowClass }}">
+                        <dt class="text-fg-muted">Rentang waktu</dt>
+                        <dd class="font-medium text-fg">{{ $exam->durationLabel() }}</dd>
+                    </div>
+                    <div class="{{ $rowClass }}">
+                        <dt class="text-fg-muted">Jumlah soal</dt>
+                        <dd class="font-medium text-fg">{{ $exam->questions_count }}</dd>
+                    </div>
+                    <div class="{{ $rowClass }}">
+                        <dt class="text-fg-muted">Kesempatan</dt>
+                        <dd class="font-medium text-fg">1 kali</dd>
+                    </div>
+                </dl>
             </x-ui.card>
         </div>
     </div>

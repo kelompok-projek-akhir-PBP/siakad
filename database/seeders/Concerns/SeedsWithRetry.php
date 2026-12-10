@@ -2,18 +2,12 @@
 
 namespace Database\Seeders\Concerns;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PDOException;
 use Throwable;
 
-/**
- * Setiap langkah seeding berjalan dalam satu transaksi.
- *
- * Kalau satu langkah gagal (koneksi DB putus, deadlock, dsb), HANYA langkah itu
- * yang diulang, maksimal 3 kali dengan jeda 1 detik lalu 2 detik. Langkah yang
- * sudah sukses tidak diulang, dan karena tiap langkah idempoten, menjalankan
- * ulang `php artisan db:seed` akan melanjutkan dari bagian yang belum selesai.
- */
 trait SeedsWithRetry
 {
     protected int $retryTimes = 3;
@@ -21,11 +15,14 @@ trait SeedsWithRetry
     protected function step(string $label, callable $callback): mixed
     {
         $startedAt = microtime(true);
+        $attempts = 0;
 
         try {
             $result = retry(
                 $this->retryTimes,
-                function (int $attempt) use ($label, $callback) {
+                function (int $attempt) use ($label, $callback, &$attempts) {
+                    $attempts = $attempt;
+
                     if ($attempt > 1) {
                         $this->command?->warn("    ↻ Mengulang ({$attempt}/{$this->retryTimes}): {$label}");
                     }
@@ -34,6 +31,10 @@ trait SeedsWithRetry
                 },
                 fn (int $attempt) => 1000 * $attempt,
                 function (Throwable $e) use ($label) {
+                    if (! $this->isRetryable($e)) {
+                        return false;
+                    }
+
                     $this->command?->error("    ✗ {$label}: ".Str::limit($e->getMessage(), 200));
                     $this->reconnectDatabase();
 
@@ -41,8 +42,12 @@ trait SeedsWithRetry
                 }
             );
         } catch (Throwable $e) {
-            $this->command?->error("    ✗ {$label} tetap gagal setelah {$this->retryTimes} percobaan.");
-            $this->command?->error('      '.Str::limit($e->getMessage(), 400));
+            $reason = $this->isRetryable($e)
+                ? "tetap gagal setelah {$attempts} percobaan (masalah database/koneksi)."
+                : 'gagal karena kesalahan data/kode, tidak diulang.';
+
+            $this->command?->error("    ✗ {$label} {$reason}");
+            $this->command?->error('      '.get_class($e).': '.Str::limit($e->getMessage(), 400));
             $this->command?->line('      Perbaiki penyebabnya lalu jalankan ulang seeder. Langkah yang sudah sukses akan dilewati.');
 
             throw $e;
@@ -54,12 +59,17 @@ trait SeedsWithRetry
         return $result;
     }
 
+    private function isRetryable(Throwable $e): bool
+    {
+        return $e instanceof QueryException || $e instanceof PDOException;
+    }
+
     private function reconnectDatabase(): void
     {
         try {
             DB::reconnect();
         } catch (Throwable) {
-            // biarkan percobaan berikutnya yang melaporkan error
+            // 
         }
     }
 }

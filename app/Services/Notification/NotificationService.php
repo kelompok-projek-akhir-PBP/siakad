@@ -49,7 +49,7 @@ class NotificationService
                 $this->studentUserIds($room),
                 'tugas_baru',
                 'Tugas baru: '.$task->title,
-                $room->subject->name.' ('.ClassroomName::of($room->classroom).'). Tenggat '.$task->due_at->format('d M Y H:i').'.',
+                $room->subject->name.' ('.ClassroomName::of($room->classroom).'). Tenggat '.$task->due_at->locale('id')->isoFormat('D MMM YYYY, HH.mm').'.',
                 'lms_task',
                 $task->id,
             );

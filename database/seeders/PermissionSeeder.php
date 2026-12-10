@@ -19,38 +19,38 @@ class PermissionSeeder extends Seeder
     ];
 
     private const ACTIONS = ['view', 'create', 'edit', 'delete'];
-
     private const EXTRA = ['lms.mengajar', 'lms.belajar', 'cbt.kelola', 'cbt.ikut', 'profile.view', 'profile.edit'];
 
     public function run(): void
     {
         $this->step('Permission & hak akses tiap role', function () {
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            $registrar = app(PermissionRegistrar::class);
+            $registrar->forgetCachedPermissions();
 
-            $all = [];
+            $names = [];
             foreach (self::RESOURCES as $module => $resources) {
                 foreach ($resources as $resource) {
                     foreach (self::ACTIONS as $action) {
-                        $all[] = "{$module}.{$resource}.{$action}";
+                        $names[] = "{$module}.{$resource}.{$action}";
                     }
                 }
             }
-            $all = array_merge($all, self::EXTRA);
+            $names = array_merge($names, self::EXTRA);
 
-            foreach ($all as $name) {
-                Permission::findOrCreate($name, 'web');
-            }
+            $permissions = collect($names)->mapWithKeys(fn (string $name) => [
+                $name => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
+            ]);
 
-            // Staff: lihat saja (master data + akademik), tanpa administrasi dan CBT
+            $registrar->forgetCachedPermissions();
+
             $viewOnly = array_filter(
-                $all,
+                $names,
                 fn ($p) => str_ends_with($p, '.view') && ! str_starts_with($p, 'administration.')
             );
 
             $map = [
-                // superadmin juga lolos lewat Gate::before, tapi tetap diberi semua agar konsisten
-                'superadmin' => $all,
-                'admin' => $all,
+                'superadmin' => $names,
+                'admin' => $names,
                 'staff' => array_values(array_unique([...$viewOnly, 'profile.view', 'profile.edit'])),
                 'teacher' => [
                     'lms.mengajar',
@@ -69,11 +69,12 @@ class PermissionSeeder extends Seeder
                 ],
             ];
 
-            foreach ($map as $role => $permissions) {
-                Role::findOrCreate($role, 'web')->syncPermissions($permissions);
+            foreach ($map as $roleName => $rolePermissions) {
+                $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+                $role->syncPermissions($permissions->only($rolePermissions)->values()->all());
             }
 
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            $registrar->forgetCachedPermissions();
         });
     }
 }

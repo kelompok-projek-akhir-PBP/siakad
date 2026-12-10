@@ -8,16 +8,13 @@ use Database\Seeders\Simulation\LmsSeeder;
 use Database\Seeders\Simulation\MasterDataSeeder;
 use Database\Seeders\Simulation\PeopleSeeder;
 use Database\Seeders\Simulation\TeachingScheduleSeeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
-        $this->command?->info('Menyiapkan data simulasi SIAKAD (tiap langkah dicoba ulang maks 3x bila gagal)...');
+        $this->command?->info('Menyiapkan data simulasi SIAKAD (error koneksi DB dicoba ulang maks 3x)...');
 
         $this->call([
             RoleSeeder::class,
