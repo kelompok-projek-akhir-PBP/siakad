@@ -35,8 +35,7 @@
                             <x-ui.button type="submit" variant="success">Terbitkan</x-ui.button>
                         </form>
                     @else
-                        <form action="{{ route('lms.materials.unpublish', $material) }}" method="POST"
-                              onsubmit="return confirm('Sembunyikan materi ini? Siswa tidak bisa melihatnya sampai diterbitkan lagi.')">
+                        <form action="{{ route('lms.materials.unpublish', $material) }}" method="POST" data-confirm="Sembunyikan materi ini?">
                             @csrf
                             @method('PATCH')
                             <x-ui.button type="submit" variant="outline-secondary">Sembunyikan</x-ui.button>
@@ -45,8 +44,7 @@
 
                     <x-ui.button variant="outline" :href="route('lms.materials.edit', $material)">Edit</x-ui.button>
 
-                    <form action="{{ route('lms.materials.destroy', $material) }}" method="POST"
-                          onsubmit="return confirm('Hapus materi ini beserta lampirannya? Tindakan ini tidak bisa dibatalkan.')">
+                    <form action="{{ route('lms.materials.destroy', $material) }}" method="POST" data-confirm='Hapus materi ini beserta lampirannya? Tindakan ini tidak bisa dibatalkan.'>
                         @csrf
                         @method('DELETE')
                         <x-ui.button type="submit" variant="danger">Hapus</x-ui.button>

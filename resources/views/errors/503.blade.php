@@ -1,0 +1,1 @@
+<x-layout.error code="503" icon="wrench" tone="danger"  :retry="true" title="Sedang dalam pemeliharaan" message="Sistem SIAKAD sedang menjalani pembaruan rutin untuk meningkatkan layanan. Silakan coba muat ulang halaman ini dalam beberapa menit."/>

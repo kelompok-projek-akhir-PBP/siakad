@@ -12,6 +12,9 @@ use App\Models\SppBill;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
+use App\Services\Dashboard\AdminDashboard;
+use App\Services\Dashboard\StudentDashboard;
+use App\Services\Dashboard\TeacherDashboard;
 use App\Support\ClassroomName;
 use App\Support\IdentityCardPdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +25,12 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private AdminDashboard $admin,
+        private TeacherDashboard $teacher,
+        private StudentDashboard $student,
+    ) {}
+
     public function index(Request $request): View
     {
         $request->validate(['day' => 'nullable|integer|between:1,7']);
@@ -42,7 +51,10 @@ class DashboardController extends Controller
             $schedules = $this->schedules($semester?->id, $day)
                 ->whereHas('teaching_assignment', fn ($query) => $query->where('classroom_id', $enrollment?->classroom_id ?? 0))->get();
 
-            return view('pages.dashboard.student', $common + compact('student', 'outstanding', 'unpaidBills', 'paidBills', 'schedules'));
+            return view('pages.dashboard', $common + compact('student', 'outstanding', 'unpaidBills', 'paidBills', 'schedules') + [
+                'role' => 'student',
+                'data' => $this->student->build($user),
+            ]);
         }
 
         if ($user->hasRole('teacher')) {
@@ -54,7 +66,10 @@ class DashboardController extends Controller
             $schedules = $this->schedules($semester?->id, $day)
                 ->whereHas('teaching_assignment', fn ($query) => $query->where('teacher_id', $teacher?->id ?? 0))->get();
 
-            return view('pages.dashboard.teacher', $common + compact('teacher', 'assignments', 'homerooms', 'schedules'));
+            return view('pages.dashboard', $common + compact('teacher', 'assignments', 'homerooms', 'schedules') + [
+                'role' => 'teacher',
+                'data' => $this->teacher->build($user),
+            ]);
         }
 
         $counts = [
@@ -73,7 +88,10 @@ class DashboardController extends Controller
             'Pembayaran Bulan Ini' => SppBill::where('status', 'paid')->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('amount'),
         ] : [];
 
-        return view('pages.dashboard.overview', $common + compact('counts', 'classrooms', 'publishedReports', 'finance'));
+        return view('pages.dashboard', $common + compact('counts', 'classrooms', 'publishedReports', 'finance') + [
+            'role' => $user->getRoleNames()->first(),
+            'data' => $user->hasRole('admin') ? $this->admin->build() + ['system' => $this->admin->system()] : [],
+        ]);
     }
 
     public function identity(Request $request, IdentityCardPdf $pdf): Response

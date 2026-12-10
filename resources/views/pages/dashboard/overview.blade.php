@@ -1,14 +1,14 @@
-<x-layout.main title="Dashboard">
-    <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 class="text-lg font-semibold text-fg">Selamat datang, {{ $user->name }}</h1><p class="mt-1 text-sm text-fg-muted">Ringkasan akademik sekolah dan kegiatan semester aktif.</p></div>
-        <x-ui.badge variant="light">{{ $semester ? $semester->academic_year->name.' · '.ucfirst($semester->type) : 'Belum ada semester aktif' }}</x-ui.badge>
-    </header>
+    @unless ($semester)
+        <x-ui.alert type="info" class="mb-5">Belum ada semester aktif</x-ui.alert>
+    @endunless
     <div class="space-y-5">
+        @unless ($user->hasRole('admin'))
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($counts as $label => $count)
                 <x-ui.card><p class="text-sm text-fg-muted">{{ $label }}</p><p class="mt-2 text-3xl font-semibold text-fg">{{ number_format($count, 0, ',', '.') }}</p><p class="mt-1 text-xs text-fg-muted">{{ in_array($label, ['Kelas', 'Penugasan Mengajar']) ? 'Semester aktif' : 'Seluruh sekolah' }}</p></x-ui.card>
             @endforeach
         </div>
+        @endunless
         @if ($finance)
             <x-ui.card title="Ringkasan Keuangan SPP">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -42,4 +42,3 @@
             </x-ui.card>
         </div>
     </div>
-</x-layout.main>

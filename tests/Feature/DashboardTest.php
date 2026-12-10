@@ -41,7 +41,7 @@ test('students see their own bills and active class timetable with today selecte
     Semester::query()->update(['is_active' => false]);
     $assignment->semester->update(['is_active' => true]);
 
-    $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard.student')
+    $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard')
         ->assertSee($student->name)->assertSee('Pelajaran Senin Milik Siswa')->assertDontSee('Pelajaran Kelas Lain')
         ->assertSee('Desember 2026')->assertSee('Oktober 2026')->assertDontSee('Agustus 2026')->assertDontSee('Juli 2026')
         ->assertSee(route('spp.show', $bill))->assertDontSee(route('spp.show', $hiddenBill))->assertViewHas('day', 1);
@@ -55,7 +55,7 @@ test('teachers only see their teaching assignments and can download their identi
     $other->subject->update(['name' => 'Mapel Guru Lain']);
     $user = $assignment->teacher->user;
     $user->assignRole(Role::findOrCreate('teacher', 'web'));
-    $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard.teacher')
+    $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard')
         ->assertSee($assignment->teacher->name)->assertSee($assignment->subject->name)->assertDontSee('Mapel Guru Lain');
     $pdf = $this->get(route('dashboard.identity'))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     expect($pdf->getContent())->toStartWith('%PDF-1.4')->toContain('KARTU IDENTITAS GURU', $assignment->teacher->nip);
@@ -82,9 +82,12 @@ test('identity PDFs include the current students identity and uploaded photo wit
 test('overview finance totals are restricted and missing profiles and semester have clear empty states', function () {
     $staff = User::factory()->create();
     $staff->assignRole(Role::findOrCreate('staff-akademik', 'web'));
-    $this->actingAs($staff)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard.overview')
+    $this->actingAs($staff)->get(route('dashboard.index'))->assertOk()->assertViewIs('pages.dashboard')
         ->assertSee('Belum ada semester aktif')->assertDontSee('Ringkasan Keuangan SPP');
     $this->get(route('dashboard.identity'))->assertForbidden();
+    $financeStaff = User::factory()->create()->assignRole('staff-keuangan');
+    $this->actingAs($financeStaff)->get(route('dashboard.index'))->assertOk()
+        ->assertSee('Ringkasan Keuangan SPP')->assertDontSee('peran yang dikenali');
     $admin = User::factory()->create();
     $admin->assignRole(Role::findOrCreate('admin', 'web'));
     $this->actingAs($admin)->get(route('dashboard.index'))->assertOk()->assertSee('Ringkasan Keuangan SPP');

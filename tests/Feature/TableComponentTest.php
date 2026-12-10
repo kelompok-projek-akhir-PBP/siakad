@@ -70,13 +70,14 @@ test('it supports striped, hover, and size options', function () {
     $htmlSm = Blade::render('<x-ui.table size="sm" striped :hover="true" :headers="[\'Code\']"><tr><td>CD01</td></tr></x-ui.table>');
     $htmlLg = Blade::render('<x-ui.table size="lg" :striped="false" :hover="false" :headers="[\'Code\']"><tr><td>CD01</td></tr></x-ui.table>');
 
-    expect($htmlSm)
+    expect(html_entity_decode($htmlSm))
         ->toContain('[&_td]:px-3.5')
-        ->toContain('[&>tr:nth-child(even)]:bg-gray-50/50')
-        ->toContain('hover:[&>tr]:bg-primary-subtle/20');
+        ->toContain('[&>tr:nth-child(even)]:bg-surface-muted/40')
+        ->toContain('[&>tr:hover]:bg-primary/5');
 
-    expect($htmlLg)
-        ->toContain('[&_td]:px-6');
+    expect(html_entity_decode($htmlLg))
+        ->toContain('[&_td]:px-6')
+        ->not->toContain('[&>tr:hover]:bg-primary/5', 'nth-child(even)');
 });
 
 test('it renders automatic empty state when slot is empty', function () {
@@ -107,7 +108,8 @@ test('it renders subcomponents th, td, tr, empty properly', function () {
         ->toContain('NIM')
         ->toContain('Siti')
         ->toContain('text-center')
-        ->toContain('bg-primary-subtle/30');
+        ->toContain('bg-primary/10')
+        ->toContain('aria-sort="ascending"');
 });
 
 test('it renders subcomponent empty', function () {

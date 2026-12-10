@@ -32,8 +32,7 @@
             <p class="text-sm text-fg-soft mb-3">
                 Diumumkan pada {{ $exam->results_announced_at->format('d M Y H:i') }}. Siswa dapat melihat nilai akhirnya.
             </p>
-            <form action="{{ route('cbt.admin.exams.unannounce', $exam) }}" method="POST"
-                  onsubmit="return confirm('Tarik pengumuman? Siswa tidak akan melihat nilainya lagi sampai diumumkan kembali.')">
+            <form action="{{ route('cbt.admin.exams.unannounce', $exam) }}" method="POST" data-confirm="Tarik pengumuman? Siswa tidak akan melihat nilainya lagi sampai diumumkan kembali.">
                 @csrf
                 @method('PATCH')
                 <x-ui.button type="submit" variant="outline-secondary">Tarik Pengumuman</x-ui.button>
@@ -42,8 +41,7 @@
             <p class="text-sm text-fg-soft mb-3">
                 Ujian sudah ditutup. Pengerjaan yang belum dikumpulkan akan diselesaikan otomatis saat diumumkan.
             </p>
-            <form action="{{ route('cbt.admin.exams.announce', $exam) }}" method="POST"
-                  onsubmit="return confirm({{ \Illuminate\Support\Js::from($announceWarning) }})">
+            <form action="{{ route('cbt.admin.exams.announce', $exam) }}" method="POST" data-confirm="{{ $announceWarning }}" data-confirm-title="Umumkan hasil?">
                 @csrf
                 @method('PATCH')
                 <x-ui.button type="submit" variant="success">Umumkan Hasil</x-ui.button>
@@ -161,8 +159,7 @@
                         </td>
                         <td class="px-5 py-3 text-center">
                             @if ($attempt)
-                                <form action="{{ route('cbt.admin.exams.attempts.reset', [$exam, $attempt]) }}" method="POST"
-                                      onsubmit="return confirm({{ \Illuminate\Support\Js::from($resetWarning) }})">
+                                <form action="{{ route('cbt.admin.exams.attempts.reset', [$exam, $attempt]) }}" method="POST" data-confirm="{{ $resetWarning }}" data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <x-ui.button type="submit" size="sm" variant="danger">Reset</x-ui.button>

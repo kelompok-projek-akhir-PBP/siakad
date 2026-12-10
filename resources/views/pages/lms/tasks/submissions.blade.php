@@ -29,8 +29,7 @@
             </div>
 
             @if ($stats['submitted'] + $stats['working'] > 0)
-                <form action="{{ route('lms.tasks.submissions.reset-all', $task) }}" method="POST"
-                      onsubmit="return confirm({{ \Illuminate\Support\Js::from('Reset semua pengerjaan? Jawaban dan nilai semua siswa dihapus.'.$deadlineNote) }})">
+                <form action="{{ route('lms.tasks.submissions.reset-all', $task) }}" method="POST" data-confirm="{{ 'Reset semua pengerjaan? Jawaban dan nilai semua siswa dihapus.'.$deadlineNote }}" data-confirm-variant="danger" data-confirm-button="Ya, reset">
                     @csrf
                     @method('DELETE')
                     <x-ui.button type="submit" variant="outline">Reset semua pengerjaan</x-ui.button>
@@ -111,8 +110,7 @@
                     </td>
                     <td class="text-right">
                         @if (in_array($row['state'], ['submitted', 'working'], true))
-                            <form action="{{ route('lms.tasks.students.reset', [$task, $student]) }}" method="POST" class="inline"
-                                  onsubmit="return confirm({{ \Illuminate\Support\Js::from($resetMessage) }})">
+                            <form action="{{ route('lms.tasks.students.reset', [$task, $student]) }}" method="POST" class="inline" data-confirm="{{ $resetMessage }}" data-confirm-variant="danger">
                                 @csrf
                                 @method('DELETE')
                                 <x-ui.button type="submit" size="sm" variant="outline">Reset</x-ui.button>

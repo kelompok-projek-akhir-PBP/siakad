@@ -97,5 +97,5 @@ test('attendance index uses the shared datatable with an empty state', function 
         'errors' => new ViewErrorBag,
     ])->render();
 
-    expect($html)->toContain('name="per_page"', 'Cari mata pelajaran, kelas, atau guru...', 'Tidak ada data yang ditampilkan', 'Tidak ada jadwal pelajaran');
+    expect($html)->toContain('name="per_page"', 'Cari mata pelajaran, kelas, atau guru...', 'Tidak ada data yang ditampilkan', 'Belum ada data jadwal untuk absensi.');
 });

@@ -1,13 +1,4 @@
-<x-layout.main title="Dashboard Siswa">
-    <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <h1 class="text-lg font-semibold text-fg">Halo, {{ $student?->name ?? $user->name }}</h1>
-            <p class="mt-1 text-sm text-fg-muted">Informasi siswa, pembayaran, dan jadwal pelajaran Anda.</p>
-        </div>
-        <p class="text-sm text-fg-muted">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
-    </header>
     <div class="space-y-5">
-        @include('pages.dashboard.identity', ['person' => $student, 'isStudent' => true])
         <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
             <x-ui.card title="Tagihan SPP">
                 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -40,6 +31,4 @@
                 </x-ui.table>
             </x-ui.card>
         </div>
-        @include('pages.dashboard.schedule', ['isStudent' => true])
     </div>
-</x-layout.main>

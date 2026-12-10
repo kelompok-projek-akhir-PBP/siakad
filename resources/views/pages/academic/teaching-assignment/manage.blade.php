@@ -103,7 +103,7 @@
                                             </x-ui.button>
                                             @endcan
                                             @can('academic.teaching-assignment.delete')
-                                            <form action="{{ route('teaching-assignments.destroy', $item->id) }}" method="POST" class="delete-form" data-title="Hapus penugasan mata pelajaran ini?">
+                                            <form action="{{ route('teaching-assignments.destroy', $item->id) }}" method="POST" data-confirm="Hapus penugasan mata pelajaran ini?" data-confirm-variant="danger">
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="danger" size="sm" aria-label="Hapus penugasan {{ $item->subject->name ?? '' }}" title="Hapus">
