@@ -21,7 +21,7 @@
                 @endphp
 
                 <a href="{{ route('lms.rooms.show', $room) }}"
-                   class="group flex items-start gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
+                   class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
 
                     {{-- Kiri: foto guru (siswa) atau nama kelas (guru) --}}
                     @if ($mode === 'learning')
@@ -73,7 +73,7 @@
                         </div>
                     </div>
 
-                    <x-lucide-chevron-right class="mt-1 h-5 w-5 shrink-0 text-fg-muted group-hover:text-primary" />
+                    <x-lucide-chevron-right class="h-5 w-5 shrink-0 text-fg-muted group-hover:text-primary" />
                 </a>
             @endforeach
         </div>

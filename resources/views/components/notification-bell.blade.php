@@ -44,7 +44,7 @@
         <div class="max-h-80 overflow-y-auto divide-y divide-line">
             @forelse ($items as $notif)
                 <a href="{{ route('notifications.open', $notif->id) }}"
-                   class="p-3.5 hover:bg-surface-muted transition-colors flex gap-3 group {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
+                   class="p-3.5 hover:bg-surface-muted transition-colors flex items-center gap-3 group {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
                     <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary dark:text-primary-light shrink-0 flex items-center justify-center">
                         <x-dynamic-component :component="'lucide-'.$notif->icon()" class="w-4 h-4" />
                     </div>

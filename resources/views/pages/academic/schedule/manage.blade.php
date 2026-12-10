@@ -1,68 +1,54 @@
-<x-layout.main title="Atur Jadwal Pelajaran">
-    <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-            <h1 class="font-semibold text-gray-800 dark:text-gray-200">
-                {{ $editable ? 'Atur Jadwal' : 'Jadwal' }}: {{ $classroom->grade_level }} {{ $classroom->major->abbrevation ?? '' }} {{ $classroom->class_number }}
-            </h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
-                {{ $classroom->major->name ?? '-' }} &bull; Tahun Ajaran {{ $classroom->academic_year->name ?? '-' }} &bull; Wali Kelas: {{ $classroom->teacher->name ?? '-' }}
-            </p>
-        </div>
-        <div>
-            <x-ui.button href="{{ route('schedules.index', ['semester_id' => $selectedSemesterId]) }}" variant="outline">
-                <x-lucide-arrow-left class="w-4 h-4" />
-                Kembali
-            </x-ui.button>
-        </div>
-    </header>
-    <hr class="border-gray-200 dark:border-gray-800 my-5">
+@use('App\Support\ClassroomName')
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {{-- Panel Kiri: Daftar Mapel (Draggable) --}}
-        <div class="lg:col-span-3">
-            <x-ui.card title="Daftar Mata Pelajaran" :subtitle="$editable ? 'Seret ke tabel jadwal' : 'Mata pelajaran kelas ini'">
+<x-layout.main title="Atur Jadwal Pelajaran">
+    <x-ui.page-header :title="'Jadwal '.ClassroomName::of($classroom)"
+                      :subtitle="($classroom->major->name ?? '-').' - '.($classroom->academic_year->name ?? '-').' - Wali kelas: '.($classroom->teacher->name ?? '-')"
+                      :back="route('schedules.index', ['semester_id' => $selectedSemesterId])" back-label="Jadwal Pelajaran">
+        <x-slot:actions>
+            <span id="dirty-chip" class="hidden items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/25 dark:text-amber-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Belum disimpan
+            </span>
+            <x-ui.button type="button" id="save-schedule-btn">
+                <x-lucide-save class="h-4 w-4" /> Simpan jadwal
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        {{-- Kiri: mata pelajaran yang bisa diseret --}}
+        <div class="lg:sticky lg:top-20 lg:col-span-3">
+            <x-ui.card title="Mata pelajaran" subtitle="Seret ke tabel jadwal">
                 @if ($assignments->isEmpty())
-                    <div class="py-6 text-center text-sm text-gray-500">
-                        Belum ada penugasan mengajar untuk kelas ini.
-                        <div class="mt-2">
-                            <x-ui.button href="{{ route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}" variant="outline" size="sm">
-                                Atur Mapel
-                            </x-ui.button>
-                        </div>
+                    <div class="py-4 text-center">
+                        <p class="text-sm text-fg-muted">Belum ada penugasan mengajar untuk kelas ini.</p>
+                        <x-ui.button size="sm" variant="outline" class="mt-3"
+                                     :href="route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
+                            Atur mapel
+                        </x-ui.button>
                     </div>
                 @else
-                    <div id="assignment-list" class="space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
+                    <div id="assignment-list" class="max-h-[65vh] space-y-2.5 overflow-y-auto pr-1"></div>
                 @endif
             </x-ui.card>
         </div>
 
-        {{-- Panel Kanan: Timetable Grid --}}
+        {{-- Kanan: grid jadwal --}}
         <div class="lg:col-span-9">
-            <x-ui.card title="Tabel Jadwal Pelajaran">
-                <div class="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-                    <table class="w-full text-xs text-left border-collapse">
-                        <thead class="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 uppercase">
+            <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-xs">
+                        <thead class="bg-surface-muted/70">
                             <tr>
-                                <th class="px-3 py-3 border-b border-r border-gray-200 dark:border-gray-700 w-32">Jam / Slot</th>
-                                @foreach ($days as $dayNum => $dayName)
-                                    <th class="px-3 py-3 border-b border-r last:border-r-0 border-gray-200 dark:border-gray-700 text-center min-w-[140px]">
-                                        {{ $dayName }}
-                                    </th>
+                                <th class="w-32 border-b border-r border-line px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Jam</th>
+                                @foreach ($days as $dayName)
+                                    <th class="min-w-[140px] border-b border-r border-line px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-fg-muted last:border-r-0">{{ $dayName }}</th>
                                 @endforeach
                             </tr>
                         </thead>
-                        <tbody id="timetable-body" class="divide-y divide-gray-200 dark:divide-gray-800"></tbody>
+                        <tbody id="timetable-body"></tbody>
                     </table>
                 </div>
-
-                <div class="mt-4 flex items-center justify-end gap-3">
-                    @can('academic.schedule.edit')
-                    <x-ui.button type="button" id="save-schedule-btn" variant="primary">
-                        Simpan Jadwal
-                    </x-ui.button>
-                    @endcan
-                </div>
-            </x-ui.card>
+            </div>
         </div>
     </div>
 
@@ -87,13 +73,10 @@
         $jsInitialSchedules = $schedules->map(function ($s) use ($periodSlots, $slotNumberById) {
             $startNum = $slotNumberById[$s->start_slot_id] ?? 0;
             $endNum = $slotNumberById[$s->end_slot_id] ?? 0;
-            $jpCount = $periodSlots
-                ->where('is_break', false)
-                ->whereBetween('slot_number', [$startNum, $endNum])
-                ->count();
+            $jpCount = $periodSlots->where('is_break', false)->whereBetween('slot_number', [$startNum, $endNum])->count();
 
             return [
-                'uid' => 'db_' . $s->id,
+                'uid' => 'db_'.$s->id,
                 'teaching_assignment_id' => $s->teaching_assignment_id,
                 'day_of_week' => (int) $s->day_of_week,
                 'start_slot_id' => $s->start_slot_id,
@@ -107,11 +90,32 @@
             const slots = @json($jsSlots);
             const assignments = @json($jsAssignments);
             const days = @json($days);
-            const editable = @json($editable);
             let draftSchedules = @json($jsInitialSchedules);
 
             const slotsById = Object.fromEntries(slots.map(s => [s.id, s]));
             const assignmentsById = Object.fromEntries(assignments.map(a => [a.id, a]));
+
+            const TONES = [
+                { bg: 'bg-sky-500/10', bd: 'border-sky-500/30', tx: 'text-sky-700 dark:text-sky-300' },
+                { bg: 'bg-emerald-500/10', bd: 'border-emerald-500/30', tx: 'text-emerald-700 dark:text-emerald-300' },
+                { bg: 'bg-violet-500/10', bd: 'border-violet-500/30', tx: 'text-violet-700 dark:text-violet-300' },
+                { bg: 'bg-amber-500/10', bd: 'border-amber-500/30', tx: 'text-amber-700 dark:text-amber-300' },
+                { bg: 'bg-rose-500/10', bd: 'border-rose-500/30', tx: 'text-rose-700 dark:text-rose-300' },
+                { bg: 'bg-teal-500/10', bd: 'border-teal-500/30', tx: 'text-teal-700 dark:text-teal-300' },
+            ];
+            const toneOf = id => TONES[Math.max(0, assignments.findIndex(a => a.id === id)) % TONES.length];
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+            const dirtyChip = document.getElementById('dirty-chip');
+            let dirty = false;
+            function setDirty(value) {
+                dirty = value;
+                dirtyChip.classList.toggle('hidden', !value);
+                dirtyChip.classList.toggle('inline-flex', value);
+            }
+            window.addEventListener('beforeunload', e => {
+                if (dirty) { e.preventDefault(); e.returnValue = ''; }
+            });
 
             let draggedAssignmentId = null;
             let draggedJpCount = 1;
@@ -135,61 +139,52 @@
             function renderAssignments() {
                 const container = document.getElementById('assignment-list');
                 if (!container) return;
-
                 container.innerHTML = '';
 
                 assignments.forEach(a => {
-                    const usedJp = getUsedJp(a.id);
-                    const remainingJp = Math.max(0, a.weekly_jp_target - usedJp);
-                    const isDone = remainingJp <= 0;
+                    const used = getUsedJp(a.id);
+                    const remaining = Math.max(0, a.weekly_jp_target - used);
+                    const done = remaining <= 0;
+                    const tone = toneOf(a.id);
 
                     const card = document.createElement('div');
-                    card.setAttribute('draggable', !editable || isDone ? 'false' : 'true');
-                    card.setAttribute('data-assignment-id', a.id);
-                    card.className = `assignment-card p-3 rounded-lg border transition select-none ${
-                        isDone
-                            ? 'bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-800 opacity-60 cursor-not-allowed'
-                            : (editable
-                                ? 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-primary shadow-sm cursor-grab active:cursor-grabbing'
-                                : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700')
-                    }`;
+                    card.setAttribute('draggable', done ? 'false' : 'true');
+                    card.dataset.assignmentId = a.id;
+                    card.className = 'rounded-lg border p-3 select-none transition-colors ' + (done
+                        ? 'cursor-not-allowed border-line bg-surface-muted/50 opacity-60'
+                        : 'cursor-grab border-line-strong bg-surface shadow-xs hover:border-primary active:cursor-grabbing');
 
                     let selectHtml = '';
-                    if (editable && !isDone) {
-                        const defaultJp = Math.min(2, remainingJp);
+                    if (!done) {
+                        const defaultJp = Math.min(2, remaining);
                         let options = '';
-                        for (let i = 1; i <= remainingJp; i++) {
+                        for (let i = 1; i <= remaining; i++) {
                             options += `<option value="${i}" ${i === defaultJp ? 'selected' : ''}>${i} JP</option>`;
                         }
                         selectHtml = `
-                            <div class="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
-                                <label class="text-xs text-gray-500 dark:text-gray-400">Durasi drop:</label>
-                                <select class="jp-select text-xs rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 py-0.5 px-2">
-                                    ${options}
-                                </select>
-                            </div>
-                        `;
+                            <div class="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2">
+                                <label class="text-xs text-fg-muted">Durasi saat dilepas</label>
+                                <select class="jp-select rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg focus:border-primary focus:outline-none">${options}</select>
+                            </div>`;
                     }
 
                     card.innerHTML = `
                         <div class="flex items-start justify-between gap-2">
-                            <div class="font-medium text-sm text-gray-900 dark:text-gray-100">${a.subject_name}</div>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium shrink-0 ${
-                                isDone
-                                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                                    : 'bg-primary/10 text-primary'
-                            }">${usedJp}/${a.weekly_jp_target} JP</span>
+                            <p class="text-sm font-medium leading-snug ${tone.tx}">${esc(a.subject_name)}</p>
+                            <span class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${done
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-surface-muted text-fg-soft'}">${used}/${a.weekly_jp_target} JP</span>
                         </div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">${a.teacher_name}</div>
-                        ${selectHtml}
-                    `;
+                        <p class="mt-1 text-xs text-fg-muted">${esc(a.teacher_name)}</p>
+                        ${selectHtml}`;
 
-                    if (editable && !isDone) {
+                    if (!done) {
                         card.addEventListener('dragstart', function (e) {
-                            draggedAssignmentId = parseInt(this.getAttribute('data-assignment-id'), 10);
+                            draggedAssignmentId = parseInt(this.dataset.assignmentId, 10);
                             const jpSelect = this.querySelector('.jp-select');
                             draggedJpCount = jpSelect ? parseInt(jpSelect.value, 10) : 1;
                             e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(draggedAssignmentId));
                         });
                     }
 
@@ -203,111 +198,89 @@
 
                 slots.forEach((slot, slotIndex) => {
                     const tr = document.createElement('tr');
+                    tr.className = 'border-b border-line last:border-b-0';
 
                     if (slot.is_break) {
-                        tr.className = 'bg-amber-50/70 dark:bg-amber-900/10';
+                        tr.className += ' bg-amber-500/5';
                         tr.innerHTML = `
-                            <td class="px-3 py-2 border-r border-gray-200 dark:border-gray-700 font-medium text-amber-800 dark:text-amber-300">
-                                <div>${slot.label}</div>
+                            <td class="border-r border-line px-3 py-2 font-medium text-amber-700 dark:text-amber-300">
+                                <div>${esc(slot.label)}</div>
                                 <div class="text-[11px] opacity-75">${slot.start_time} - ${slot.end_time}</div>
                             </td>
-                            <td colspan="${Object.keys(days).length}" class="px-3 py-2 text-center font-medium text-amber-700 dark:text-amber-300 tracking-wide uppercase">
-                                ${slot.label}
-                            </td>
-                        `;
+                            <td colspan="${Object.keys(days).length}" class="px-3 py-2 text-center text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300">${esc(slot.label)}</td>`;
                         tbody.appendChild(tr);
                         return;
                     }
 
                     const timeTd = document.createElement('td');
-                    timeTd.className = 'px-3 py-2.5 border-r border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30';
+                    timeTd.className = 'border-r border-line bg-surface-muted/50 px-3 py-2.5';
                     timeTd.innerHTML = `
-                        <div class="font-semibold text-gray-800 dark:text-gray-200">${slot.label}</div>
-                        <div class="text-[11px] text-gray-500">${slot.start_time} - ${slot.end_time}</div>
-                    `;
+                        <div class="font-semibold text-fg">${esc(slot.label)}</div>
+                        <div class="text-[11px] text-fg-muted">${slot.start_time} - ${slot.end_time}</div>`;
                     tr.appendChild(timeTd);
 
                     Object.keys(days).forEach(dayKey => {
                         const dayNum = parseInt(dayKey, 10);
 
-                        const matched = draftSchedules.find(item => {
-                            if (item.day_of_week !== dayNum) return false;
-                            return getScheduleSlotIds(item).includes(slot.id);
-                        });
+                        const matched = draftSchedules.find(item =>
+                            item.day_of_week === dayNum && getScheduleSlotIds(item).includes(slot.id));
 
                         if (!matched) {
                             const td = document.createElement('td');
-                            td.className = 'drop-cell p-1.5 border-r last:border-r-0 border-gray-200 dark:border-gray-700 align-top h-16 transition';
-                            td.setAttribute('data-day', dayNum);
-                            td.setAttribute('data-slot-id', slot.id);
-
-                            if (editable) {
-                                td.addEventListener('dragover', function (e) {
-                                    e.preventDefault();
-                                    this.classList.add('bg-primary/10');
-                                });
-                                td.addEventListener('dragleave', function () {
-                                    this.classList.remove('bg-primary/10');
-                                });
-                                td.addEventListener('drop', function (e) {
-                                    e.preventDefault();
-                                    this.classList.remove('bg-primary/10');
-                                    handleDrop(dayNum, slot.id);
-                                });
-                            }
-
+                            td.className = 'h-16 border-r border-line p-1.5 align-top transition-colors last:border-r-0';
+                            td.addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('bg-primary/10'); });
+                            td.addEventListener('dragleave', function () { this.classList.remove('bg-primary/10'); });
+                            td.addEventListener('drop', function (e) {
+                                e.preventDefault();
+                                this.classList.remove('bg-primary/10');
+                                handleDrop(dayNum, slot.id);
+                            });
                             tr.appendChild(td);
                             return;
                         }
 
                         const prevSlot = slotIndex > 0 ? slots[slotIndex - 1] : null;
-                        const isSegmentStart = (matched.start_slot_id === slot.id) || (prevSlot && prevSlot.is_break);
+                        const isSegmentStart = matched.start_slot_id === slot.id || (prevSlot && prevSlot.is_break);
+                        if (!isSegmentStart) return;
 
-                        if (isSegmentStart) {
-                            const coveredIds = getScheduleSlotIds(matched);
-                            let segmentSpan = 0;
-                            for (let i = slotIndex; i < slots.length; i++) {
-                                const checkSlot = slots[i];
-                                if (checkSlot.is_break || !coveredIds.includes(checkSlot.id)) {
-                                    break;
-                                }
-                                segmentSpan++;
-                            }
-                            segmentSpan = Math.max(1, segmentSpan);
-
-                            const assignment = assignmentsById[matched.teaching_assignment_id];
-                            const endSlotId = coveredIds[coveredIds.length - 1];
-                            const startLabel = slotsById[matched.start_slot_id]?.label || '';
-                            const endLabel = slotsById[endSlotId]?.label || '';
-
-                            const td = document.createElement('td');
-                            td.setAttribute('rowspan', segmentSpan);
-                            td.className = 'p-1.5 border-r last:border-r-0 border-gray-200 dark:border-gray-700 align-top h-16';
-                            td.innerHTML = `
-                                <div class="h-full min-h-[52px] p-2 rounded-md bg-primary/10 border border-primary/30 text-gray-800 dark:text-gray-100 relative flex flex-col justify-between">
-                                    ${editable ? `<button
-                                        type="button"
-                                        data-uid="${matched.uid}"
-                                        class="remove-draft-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600"
-                                        title="Hapus jadwal"
-                                    >&times;</button>` : ''}
-                                    <div>
-                                        <div class="font-semibold text-xs text-primary pr-5 leading-tight">${assignment?.subject_name || '-'}</div>
-                                        <div class="text-[11px] text-gray-600 dark:text-gray-300 mt-0.5 truncate">${assignment?.teacher_name || '-'}</div>
-                                    </div>
-                                    <div class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">${startLabel} - ${endLabel}</div>
-                                </div>
-                            `;
-
-                            td.querySelector('.remove-draft-btn')?.addEventListener('click', function () {
-                                const uid = this.getAttribute('data-uid');
-                                draftSchedules = draftSchedules.filter(s => s.uid !== uid);
-                                renderAssignments();
-                                renderTimetable();
-                            });
-
-                            tr.appendChild(td);
+                        const coveredIds = getScheduleSlotIds(matched);
+                        let span = 0;
+                        for (let i = slotIndex; i < slots.length; i++) {
+                            if (slots[i].is_break || !coveredIds.includes(slots[i].id)) break;
+                            span++;
                         }
+                        span = Math.max(1, span);
+
+                        const assignment = assignmentsById[matched.teaching_assignment_id];
+                        const tone = toneOf(matched.teaching_assignment_id);
+                        const endSlotId = coveredIds[coveredIds.length - 1];
+                        const startLabel = slotsById[matched.start_slot_id]?.label || '';
+                        const endLabel = slotsById[endSlotId]?.label || '';
+
+                        const td = document.createElement('td');
+                        td.setAttribute('rowspan', span);
+                        td.className = 'h-16 border-r border-line p-1.5 align-top last:border-r-0';
+                        td.innerHTML = `
+                            <div class="relative flex h-full min-h-[52px] flex-col justify-between rounded-lg border p-2 ${tone.bg} ${tone.bd}">
+                                <button type="button" data-uid="${matched.uid}" title="Hapus dari jadwal" aria-label="Hapus dari jadwal"
+                                        class="remove-draft-btn absolute right-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface hover:text-red-600">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                </button>
+                                <div>
+                                    <p class="pr-5 text-xs font-semibold leading-tight ${tone.tx}">${esc(assignment?.subject_name || '-')}</p>
+                                    <p class="mt-0.5 truncate text-[11px] text-fg-soft">${esc(assignment?.teacher_name || '-')}</p>
+                                </div>
+                                <p class="mt-1 text-[10px] text-fg-muted">${esc(startLabel)} - ${esc(endLabel)}</p>
+                            </div>`;
+
+                        td.querySelector('.remove-draft-btn').addEventListener('click', function () {
+                            draftSchedules = draftSchedules.filter(s => s.uid !== this.dataset.uid);
+                            setDirty(true);
+                            renderAssignments();
+                            renderTimetable();
+                        });
+
+                        tr.appendChild(td);
                     });
 
                     tbody.appendChild(tr);
@@ -324,26 +297,18 @@
                     .map(s => s.id);
 
                 if (candidateSlotIds.length < draggedJpCount) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Slot Tidak Cukup',
-                        text: 'Jumlah slot jam pelajaran yang tersisa di hari ini tidak mencukupi.',
-                    });
+                    Swal.fire({ icon: 'warning', title: 'Slot tidak cukup', text: 'Sisa slot jam pelajaran di hari ini tidak mencukupi.' });
                     return;
                 }
 
-                const hasOverlap = draftSchedules.some(item => {
+                const overlap = draftSchedules.some(item => {
                     if (item.day_of_week !== dayNum) return false;
-                    const existingIds = getScheduleSlotIds(item);
-                    return candidateSlotIds.some(id => existingIds.includes(id));
+                    const existing = getScheduleSlotIds(item);
+                    return candidateSlotIds.some(id => existing.includes(id));
                 });
 
-                if (hasOverlap) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Slot Terisi',
-                        text: 'Slot waktu tersebut sudah terisi di kelas ini.',
-                    });
+                if (overlap) {
+                    Swal.fire({ icon: 'warning', title: 'Slot terisi', text: 'Slot waktu tersebut sudah terisi di kelas ini.' });
                     return;
                 }
 
@@ -356,11 +321,12 @@
                 });
 
                 draggedAssignmentId = null;
+                setDirty(true);
                 renderAssignments();
                 renderTimetable();
             }
 
-            document.getElementById('save-schedule-btn')?.addEventListener('click', async function () {
+            document.getElementById('save-schedule-btn').addEventListener('click', async function () {
                 const btn = this;
                 btn.disabled = true;
 
@@ -387,27 +353,15 @@
                     const data = await response.json();
 
                     if (!response.ok) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Menyimpan',
-                            text: data.message || 'Terjadi kesalahan saat menyimpan jadwal.',
-                        });
+                        Swal.fire({ icon: 'error', title: 'Gagal menyimpan', text: data.message || 'Terjadi kesalahan saat menyimpan jadwal.' });
                         return;
                     }
 
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil',
-                        text: data.message || 'Jadwal pelajaran berhasil disimpan.',
-                        confirmButtonText: 'OK',
-                    });
+                    setDirty(false);
+                    Swal.fire({ icon: 'success', title: 'Jadwal tersimpan', text: data.message || 'Jadwal pelajaran berhasil disimpan.', confirmButtonText: 'OK' });
                 } catch (err) {
                     console.error(err);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Terjadi kesalahan jaringan.',
-                    });
+                    Swal.fire({ icon: 'error', title: 'Gangguan jaringan', text: 'Jadwal belum tersimpan. Coba lagi.' });
                 } finally {
                     btn.disabled = false;
                 }

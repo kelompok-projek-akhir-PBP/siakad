@@ -3,9 +3,6 @@
     $onLms = request()->routeIs('lms.*');
     $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
 
-    // Set SIDEBAR_SHOW_ALL=true only when every menu must be visible to everyone.
-    $showAll = config('siakad.sidebar_show_all');
-
     $menuGroups = [
         [
             'group' => 'Utama',
@@ -35,27 +32,10 @@
                 ['label' => 'Penilaian', 'icon' => 'list-checks', 'url' => route('grades.index'), 'active' => request()->routeIs('grades.*'), 'can' => 'academic.gradebook.view'],
                 ['label' => 'Rapor', 'icon' => 'file-text', 'url' => route('reports.index'), 'active' => request()->routeIs('reports.*'), 'can' => ['academic.report-card.view', 'academic.report-card.self']],
                 ['label' => 'Kenaikan Kelas', 'icon' => 'graduation-cap', 'url' => route('promotions.index'), 'active' => request()->routeIs('promotions.*'), 'can' => 'academic.promotion.view'],
-            ],
-        ],
-        [
-            'group' => 'Pembelajaran',
-            'items' => [
-                [
-                    'label' => 'Ruang Mengajar',
-                    'icon' => 'graduation-cap',
-                    'url' => route('lms.teaching.index'),
-                    'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser),
-                    'can' => 'lms.mengajar',
-                ],
-                [
-                    'label' => 'Ruang Belajar',
-                    'icon' => 'book-open',
-                    'url' => route('lms.learning.index'),
-                    'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser),
-                    'can' => 'lms.belajar',
-                ],
+                ['label' => 'Ruang Mengajar', 'icon' => 'graduation-cap', 'url' => route('lms.teaching.index'), 'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser),'can' => 'lms.mengajar',],
+                ['label' => 'Ruang Belajar', 'icon' => 'book-open', 'url' => route('lms.learning.index'), 'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser), 'can' => 'lms.belajar', 'roles' => ['student']],
                 ['label' => 'Kelola Ujian', 'icon' => 'clipboard-list', 'url' => route('cbt.admin.exams.index'), 'active' => request()->routeIs('cbt.admin.*'), 'can' => 'cbt.kelola'],
-                ['label' => 'Ujian Saya', 'icon' => 'clipboard-check', 'url' => route('cbt.exams.index'), 'active' => request()->routeIs('cbt.exams.*'), 'can' => 'cbt.ikut'],
+                ['label' => 'Ujian Saya', 'icon' => 'clipboard-check', 'url' => route('cbt.exams.index'), 'active' => request()->routeIs('cbt.exams.*'), 'can' => 'cbt.ikut', 'roles' => ['student']],
             ],
         ],
         [
@@ -77,18 +57,22 @@
     ];
 
     $menuGroups = collect($menuGroups)
-        ->map(function ($group) use ($currentUser, $showAll) {
+        ->map(function ($group) use ($currentUser) {
             $group['items'] = array_values(array_filter(
                 $group['items'],
-                function ($item) use ($currentUser, $showAll) {
-                    if ($showAll || empty($item['can'])) {
-                        return true;
-                    }
-
+                function ($item) use ($currentUser) {
                     if (! $currentUser) {
                         return false;
                     }
-
+                    if (! empty($item['roles']) && ! $currentUser->hasAnyRole($item['roles'])) {
+                        return false;
+                    }
+                    if ($currentUser->hasRole('superadmin') && ($item['allow_superadmin'] ?? false)) {
+                        return true;
+                    }
+                    if (empty($item['can'])) {
+                        return true;
+                    }
                     return is_array($item['can'])
                         ? $currentUser->hasAnyPermission($item['can'])
                         : $currentUser->can($item['can']);
@@ -102,7 +86,9 @@
         ->all();
 
     $roleLabel = match ($currentUser?->getRoleNames()->first()) {
+        'superadmin' => 'Super Administrator',
         'admin' => 'Administrator',
+        'staff' => 'Staff',
         'teacher' => 'Guru',
         'student' => 'Siswa',
         'staff-akademik' => 'Staff Akademik',

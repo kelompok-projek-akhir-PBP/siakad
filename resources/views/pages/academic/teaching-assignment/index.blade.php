@@ -1,121 +1,80 @@
+@use('App\Support\ClassroomName')
+
 <x-layout.main title="Penugasan Mengajar">
-    <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-            <h1 class="font-semibold text-gray-800 dark:text-gray-200">Penugasan Mengajar</h1>
+    <x-ui.page-header title="Penugasan Mengajar" subtitle="Tentukan mata pelajaran, guru pengampu, dan target JP tiap kelas. Penugasan juga menjadi ruang pembelajaran LMS." />
+
+    <x-ui.filter-bar :action="route('teaching-assignments.index')">
+        <div class="w-full sm:w-56">
+            <x-ui.select name="semester_id" label="Semester" onchange="this.form.submit()">
+                @foreach ($semesters as $semester)
+                    <x-ui.option value="{{ $semester->id }}" :selected="$selectedSemesterId == $semester->id">
+                        {{ $semester->academic_year->name ?? '-' }} - {{ ucfirst($semester->type) }}
+                    </x-ui.option>
+                @endforeach
+            </x-ui.select>
         </div>
-    </header>
-    <hr class="border-gray-200 dark:border-gray-800 my-5">
+        <div class="w-full sm:w-52">
+            <x-ui.select name="major_id" label="Jurusan" onchange="this.form.submit()">
+                <x-ui.option value="">Semua jurusan</x-ui.option>
+                @foreach ($majors as $major)
+                    <x-ui.option value="{{ $major->id }}" :selected="$selectedMajorId == $major->id">{{ $major->abbrevation }} - {{ $major->name }}</x-ui.option>
+                @endforeach
+            </x-ui.select>
+        </div>
+        <div class="w-full sm:w-44">
+            <x-ui.select name="status" label="Status" onchange="this.form.submit()">
+                <x-ui.option value="">Semua status</x-ui.option>
+                <x-ui.option value="assigned" :selected="$selectedStatus === 'assigned'">Sudah diatur</x-ui.option>
+                <x-ui.option value="unassigned" :selected="$selectedStatus === 'unassigned'">Belum diatur</x-ui.option>
+            </x-ui.select>
+        </div>
+        <div class="w-full sm:w-56">
+            <x-ui.input name="search" label="Cari" icon="search" placeholder="Kelas atau wali kelas..." value="{{ request('search') }}" />
+        </div>
+    </x-ui.filter-bar>
 
-    <x-ui.card title="Data Penugasan Mengajar">
-        <form method="GET" action="{{ route('teaching-assignments.index') }}" class="mb-4 flex flex-wrap items-end gap-2">
-            @if (request('search'))
-                <input type="hidden" name="search" value="{{ request('search') }}">
-            @endif
-            @if (request('per_page'))
-                <input type="hidden" name="per_page" value="{{ request('per_page') }}">
-            @endif
-            <div class="w-full sm:w-52">
-                <x-ui.select name="semester_id" id="filter_semester_id" label="Semester" placeholder="Semua Semester">
-                    <x-ui.option value="" :selected="empty($selectedSemesterId)">Semua Semester</x-ui.option>
-                    @foreach ($semesters as $semester)
-                        <x-ui.option value="{{ $semester->id }}" :selected="$selectedSemesterId == $semester->id">
-                            {{ $semester->academic_year->name ?? '-' }} - {{ ucfirst($semester->type) }}
-                        </x-ui.option>
-                    @endforeach
-                </x-ui.select>
-            </div>
-            <div class="w-full sm:w-52">
-                <x-ui.select name="major_id" id="filter_major_id" label="Jurusan" placeholder="Semua Jurusan">
-                    <x-ui.option value="" :selected="empty($selectedMajorId)">Semua Jurusan</x-ui.option>
-                    @foreach ($majors as $major)
-                        <x-ui.option value="{{ $major->id }}" :selected="$selectedMajorId == $major->id">
-                            {{ $major->name }} ({{ $major->abbrevation }})
-                        </x-ui.option>
-                    @endforeach
-                </x-ui.select>
-            </div>
-            <div class="w-full sm:w-48">
-                <x-ui.select name="status" id="filter_status" label="Status Penugasan" placeholder="Semua Status">
-                    <x-ui.option value="" :selected="empty($selectedStatus)">Semua Status</x-ui.option>
-                    <x-ui.option value="assigned" :selected="$selectedStatus === 'assigned'">Sudah Diatur</x-ui.option>
-                    <x-ui.option value="unassigned" :selected="$selectedStatus === 'unassigned'">Belum Diatur</x-ui.option>
-                </x-ui.select>
-            </div>
-            <div class="flex items-center gap-2">
-                <x-ui.button type="submit" variant="primary">Filter</x-ui.button>
-                <x-ui.button href="{{ route('teaching-assignments.index') }}" variant="outline">Reset</x-ui.button>
-            </div>
-        </form>
-
-        <x-ui.datatable
-            :headers="['No', 'Kelas', 'Wali Kelas', 'Mata Pelajaran', 'Status', 'Aksi']"
-            :search-url="route('teaching-assignments.index')"
-            :query-params="['semester_id' => $selectedSemesterId ?? '', 'major_id' => $selectedMajorId, 'status' => $selectedStatus]"
-            search-placeholder="Cari kelas, jurusan, atau wali kelas..."
-            :paginator="$classrooms"
-            empty-message="Belum ada data penugasan mengajar."
-        >
-                    @forelse ($classrooms as $index => $classroom)
-                        @php
-                            $assignments = $classroom->teaching_assignments;
-                            $assignmentCount = $assignments->count();
-                            $totalJp = $assignments->sum('weekly_jp_target');
-                            $isAssigned = $assignmentCount > 0;
-                        @endphp
-                        <tr class="text-center">
-                            <td class="px-4 py-3">{{ $classrooms->firstItem() + $index }}</td>
-                            <td class="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
-                                {{ $classroom->grade_level }} {{ $classroom->major->abbrevation ?? '' }} {{ $classroom->class_number }}
-                            </td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                {{ $classroom->teacher->name ?? '-' }}
-                            </td>
-                            <td class="px-4 py-3">
-                                @if ($isAssigned)
-                                    <div class="flex flex-wrap gap-1.5">
-                                        @foreach ($assignments->take(4) as $item)
-                                            <x-ui.badge variant="neutral">
-                                                {{ $item->subject->name ?? '-' }}
-                                            </x-ui.badge>
-                                        @endforeach
-                                        @if ($assignmentCount > 4)
-                                            <x-ui.badge variant="primary">
-                                                +{{ $assignmentCount - 4 }} lainnya
-                                            </x-ui.badge>
-                                        @endif
-                                    </div>
-                                @else
-                                    <span class="text-xs text-gray-400 italic">Belum ada mata pelajaran</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-center whitespace-nowrap">
-                                @if ($isAssigned)
-                                    <x-ui.badge variant="success">
-                                        {{ $assignmentCount }} Mapel ({{ $totalJp }} JP)
-                                    </x-ui.badge>
-                                @else
-                                    <x-ui.badge variant="neutral">
-                                        Belum Diatur
-                                    </x-ui.badge>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-center whitespace-nowrap">
-                                <x-ui.button
-                                    href="{{ route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
-                                    variant="primary"
-                                    size="sm"
-                                >
-                                    Atur Mapel
-                                </x-ui.button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="p-6 text-center text-gray-500 dark:text-gray-400">
-                                Tidak ada kelas yang sesuai dengan filter yang dipilih.
-                            </td>
-                        </tr>
-                    @endforelse
-        </x-ui.datatable>
-    </x-ui.card>
+    <x-ui.table
+        :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], ['label' => 'Mata Pelajaran', 'align' => 'left'], 'Status', 'Aksi']"
+        empty-title="Tidak ada kelas yang sesuai filter"
+    >
+        @foreach ($classrooms as $index => $classroom)
+            @php
+                $assignments = $classroom->teaching_assignments;
+                $count = $assignments->count();
+                $totalJp = $assignments->sum('weekly_jp_target');
+            @endphp
+            <tr>
+                <td class="text-center">{{ $index + 1 }}</td>
+                <td class="whitespace-nowrap font-semibold text-fg">{{ ClassroomName::of($classroom) }}</td>
+                <td class="whitespace-nowrap text-fg-soft">{{ $classroom->teacher->name ?? '-' }}</td>
+                <td>
+                    @if ($count > 0)
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($assignments->take(4) as $item)
+                                <x-ui.badge variant="neutral" size="sm">{{ $item->subject->name ?? '-' }}</x-ui.badge>
+                            @endforeach
+                            @if ($count > 4)
+                                <x-ui.badge variant="light" size="sm">+{{ $count - 4 }} lainnya</x-ui.badge>
+                            @endif
+                        </div>
+                    @else
+                        <span class="text-xs text-fg-muted">Belum ada mata pelajaran</span>
+                    @endif
+                </td>
+                <td class="whitespace-nowrap text-center">
+                    @if ($count > 0)
+                        <x-ui.badge variant="success" size="sm" dot>{{ $count }} mapel - {{ $totalJp }} JP</x-ui.badge>
+                    @else
+                        <x-ui.badge variant="neutral" size="sm">Belum diatur</x-ui.badge>
+                    @endif
+                </td>
+                <td class="whitespace-nowrap text-center">
+                    <x-ui.button size="sm" :variant="$count > 0 ? 'outline' : 'primary'"
+                                 :href="route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
+                        Atur mapel
+                    </x-ui.button>
+                </td>
+            </tr>
+        @endforeach
+    </x-ui.table>
 </x-layout.main>

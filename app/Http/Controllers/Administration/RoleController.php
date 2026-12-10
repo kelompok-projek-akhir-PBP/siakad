@@ -95,15 +95,19 @@ class RoleController extends Controller
      */
     public function destroy(Request $request, string $id)
     {
+        $protected = ['superadmin', 'admin', 'teacher', 'student'];
         if ($request->filled('ids')) {
             $ids = (array) $request->input('ids');
-            Role::whereIn('id', $ids)->delete();
-            toastr()->success(count($ids).' role berhasil dihapus!');
-
+            $count = Role::whereIn('id', $ids)->whereNotIn('name', $protected)->delete();
+            toastr()->success($count.' role berhasil dihapus!');
             return back();
         }
 
         $role = Role::findOrFail($id);
+        if (in_array($role->name, $protected, true)) {
+            toastr()->error('Role bawaan tidak bisa dihapus.');
+            return back();
+        }
         $role->delete();
         toastr()->success('Role berhasil dihapus!');
 

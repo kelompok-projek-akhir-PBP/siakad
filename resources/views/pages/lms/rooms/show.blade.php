@@ -9,7 +9,7 @@
         </x-ui.button>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
-            <div class="flex min-w-0 items-start gap-4">
+            <div class="flex min-w-0 items-center gap-4">
                 <x-ui.avatar :name="$room->teacher->name" size="lg" />
                 <div class="min-w-0">
                     <h1 class="text-xl font-semibold tracking-tight text-fg">{{ $room->subject->name }}</h1>
@@ -43,8 +43,8 @@
                 $pastDue = $isTask && $model->due_at->isPast();
             @endphp
 
-            <a href="{{ $url }}" class="flex items-start gap-4 border-b border-line px-5 py-4 last:border-b-0 hover:bg-surface-muted/60">
-                <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $isTask ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-primary/10 text-primary dark:text-primary-light' }}">
+            <a href="{{ $url }}" class="flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 hover:bg-surface-muted/60">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $isTask ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-primary/10 text-primary dark:text-primary-light' }}">
                     @if ($isTask)
                         <x-lucide-clipboard-list class="h-5 w-5" />
                     @else
@@ -95,7 +95,7 @@
                     @endif
                 </div>
 
-                <x-lucide-chevron-right class="mt-2 h-5 w-5 shrink-0 text-fg-muted" />
+                <x-lucide-chevron-right class="h-5 w-5 shrink-0 text-fg-muted" />
             </a>
         @empty
             <div class="px-5 py-14 text-center">

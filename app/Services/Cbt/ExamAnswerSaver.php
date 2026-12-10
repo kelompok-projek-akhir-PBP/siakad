@@ -11,30 +11,38 @@ class ExamAnswerSaver
 {
     public function save(ExamAttempt $attempt, Exam $exam, array $answers): int
     {
-        $optionIds = collect($answers)
-            ->filter(fn ($optionId) => $optionId !== null && $optionId !== '')
-            ->map(fn ($optionId) => (int) $optionId)
-            ->unique()
-            ->values();
+        $cleared = [];
+        $chosen = [];
 
-        if ($optionIds->isEmpty()) {
+        foreach ($answers as $questionId => $optionId) {
+            if ($optionId === null || $optionId === '') {
+                $cleared[] = (int) $questionId;
+            } elseif ((int) $optionId > 0) {
+                $chosen[(int) $questionId] = (int) $optionId;
+            }
+        }
+
+        if ($cleared !== []) {
+            ExamAnswer::where('exam_attempt_id', $attempt->id)
+                ->whereIn('exam_question_id', $cleared)
+                ->delete();
+        }
+
+        if ($chosen === []) {
             return 0;
         }
 
         $valid = ExamQuestionOption::query()
             ->join('exam_questions', 'exam_questions.id', '=', 'exam_question_options.exam_question_id')
             ->where('exam_questions.exam_id', $exam->id)
-            ->whereIn('exam_question_options.id', $optionIds)
+            ->whereIn('exam_question_options.id', array_values($chosen))
             ->pluck('exam_question_options.exam_question_id', 'exam_question_options.id');
 
         $now = now();
         $rows = [];
 
-        foreach ($answers as $questionId => $optionId) {
-            $questionId = (int) $questionId;
-            $optionId = (int) $optionId;
-
-            if ($optionId === 0 || (int) ($valid[$optionId] ?? 0) !== $questionId) {
+        foreach ($chosen as $questionId => $optionId) {
+            if ((int) ($valid[$optionId] ?? 0) !== $questionId) {
                 continue;
             }
 
@@ -58,6 +66,7 @@ class ExamAnswerSaver
             ['exam_attempt_id', 'exam_question_id'],
             ['selected_option_id', 'answered_at', 'updated_at']
         );
+
         return count($rows);
     }
 }

@@ -137,7 +137,7 @@ class ExamResultController extends Controller
         ]);
 
         $exam->update(['close_at' => $request->date('close_at')]);
-        toastr()->success('Waktu tutup diperpanjang hingga '.$exam->close_at->format('d M Y H:i'));
+        toastr()->success('Waktu tutup diperpanjang hingga '.$exam->close_at->locale('id')->isoFormat('D MMM YYYY, HH.mm'));
         return back();
     }
 

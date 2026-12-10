@@ -1,75 +1,56 @@
-@props([
-    'students',
-    'enrolledByYear' => [],
-    'selectedStudentIds' => [],
-    'isEdit' => false,
-])
-
 @php
+    $enrolledByYear ??= [];
+    $selectedStudentIds ??= [];
+    $isEdit ??= false;
     $initialSelectedIds = collect(old('student_ids', $selectedStudentIds))->map(fn ($id) => (int) $id)->all();
+    $th = 'sticky top-0 z-10 bg-surface-muted px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-fg-muted';
+    $tr = 'hover:bg-surface-muted/60';
 @endphp
 
 @if ($isEdit)
-    <x-ui.card title="Siswa di Kelas Ini" subtitle="Daftar siswa yang saat ini terdaftar di kelas ini. Klik Tambah Siswa untuk menambahkan siswa baru.">
-        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <x-ui.card title="Siswa di kelas ini" subtitle="Perubahan baru tersimpan setelah kamu menekan Simpan perubahan.">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="w-full sm:max-w-sm">
-                <x-ui.input
-                    id="enrolled-student-search"
-                    name="enrolled_student_search"
-                    placeholder="Cari nama atau NIS siswa di kelas..."
-                />
+                <x-ui.input id="enrolled-student-search" name="enrolled_student_search" icon="search" placeholder="Cari nama atau NIS..." />
             </div>
             <div class="flex items-center gap-3">
-                <span class="text-sm text-gray-500 dark:text-gray-400">
-                    Total: <span id="enrolled-count" class="font-semibold text-primary">{{ count($initialSelectedIds) }}</span> siswa
-                </span>
-                <x-ui.button type="button" id="open-add-student-modal" variant="primary">
-                    <x-lucide-plus class="w-4 h-4" />
-                    Tambah Siswa
+                <span class="text-sm text-fg-muted">Total <span id="enrolled-count" class="font-semibold text-fg">{{ count($initialSelectedIds) }}</span> siswa</span>
+                <x-ui.button type="button" id="open-add-student-modal">
+                    <x-lucide-plus class="h-4 w-4" /> Tambah siswa
                 </x-ui.button>
             </div>
         </div>
 
-        <div class="max-h-96 overflow-y-auto overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-            <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                <thead class="sticky top-0 z-10 text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+        <div class="max-h-96 overflow-auto rounded-lg border border-line">
+            <table class="w-full text-sm text-fg-soft">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3">NIS</th>
-                        <th class="px-4 py-3">Nama Siswa</th>
-                        <th class="px-4 py-3">L/P</th>
-                        <th class="px-4 py-3">Jurusan</th>
-                        <th class="px-4 py-3 w-24 text-center">Aksi</th>
+                        <th class="{{ $th }}">NIS</th>
+                        <th class="{{ $th }}">Nama</th>
+                        <th class="{{ $th }}">L/P</th>
+                        <th class="{{ $th }}">Jurusan</th>
+                        <th class="{{ $th }} w-16 text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody id="enrolled-table-body" class="divide-y divide-gray-200 dark:divide-gray-800">
+                <tbody id="enrolled-table-body" class="divide-y divide-line">
                     <tr id="empty-enrolled-row" class="{{ count($initialSelectedIds) > 0 ? 'hidden' : '' }}">
-                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                            Belum ada siswa di kelas ini. Klik tombol "Tambah Siswa" untuk menambahkan.
-                        </td>
+                        <td colspan="5" class="px-4 py-10 text-center text-sm text-fg-muted">Belum ada siswa di kelas ini.</td>
                     </tr>
                     @foreach ($students as $student)
-                        @if (in_array($student->id, $initialSelectedIds))
-                            <tr
-                                class="enrolled-row hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                                data-student-id="{{ $student->id }}"
-                                data-name="{{ strtolower($student->name) }}"
-                                data-nis="{{ strtolower($student->nis) }}"
-                            >
-                                <td class="px-4 py-3">
+                        @if (in_array($student->id, $initialSelectedIds, true))
+                            <tr class="enrolled-row {{ $tr }}" data-student-id="{{ $student->id }}"
+                                data-name="{{ strtolower($student->name) }}" data-nis="{{ strtolower($student->nis) }}">
+                                <td class="px-4 py-2.5">
                                     <input type="hidden" name="student_ids[]" value="{{ $student->id }}">
                                     {{ $student->nis }}
                                 </td>
-                                <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{{ $student->name }}</td>
-                                <td class="px-4 py-3">{{ $student->gender }}</td>
-                                <td class="px-4 py-3">{{ $student->major->name ?? '-' }}</td>
-                                <td class="px-4 py-3 text-center">
-                                    <button
-                                        type="button"
-                                        class="remove-enrolled-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-md transition"
-                                        title="Keluarkan dari kelas"
-                                    >
-                                        <x-lucide-trash-2 class="w-3.5 h-3.5" />
-                                        Hapus
+                                <td class="px-4 py-2.5 font-medium text-fg">{{ $student->name }}</td>
+                                <td class="px-4 py-2.5">{{ $student->gender }}</td>
+                                <td class="px-4 py-2.5">{{ $student->major->name ?? '-' }}</td>
+                                <td class="px-4 py-2.5 text-center">
+                                    <button type="button" title="Keluarkan dari kelas" aria-label="Keluarkan dari kelas"
+                                            class="remove-enrolled-btn inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-fg-muted hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400">
+                                        <x-lucide-user-minus class="h-4 w-4" />
                                     </button>
                                 </td>
                             </tr>
@@ -80,171 +61,104 @@
         </div>
     </x-ui.card>
 
-    {{-- Modal Tambah Siswa --}}
-    <div id="add-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-        <div class="w-full max-w-3xl bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-800 flex flex-col max-h-[85vh]">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
-                <div>
-                    <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Tambah Siswa ke Kelas</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Menampilkan siswa yang belum terdaftar di kelas lain pada tahun ajaran & jurusan ini.</p>
-                </div>
-                <button type="button" id="close-add-student-modal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                    <x-lucide-x class="w-5 h-5" />
-                </button>
-            </div>
+    <x-ui.modal id="add-student-modal" title="Tambah siswa ke kelas" maxWidth="2xl">
+        <p class="mb-3 text-xs text-fg-muted">Menampilkan siswa dengan jurusan yang sama dan belum punya kelas pada tahun ajaran ini.</p>
 
-            <div class="p-5 flex-1 overflow-hidden flex flex-col">
-                <div class="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="w-full sm:max-w-sm">
-                        <x-ui.input
-                            id="student-search"
-                            name="modal_student_search"
-                            placeholder="Cari nama atau NIS siswa..."
-                        />
-                    </div>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                        Dipilih: <span id="selected-count" class="font-semibold text-primary">0</span> siswa
-                    </div>
-                </div>
-
-                <div class="flex-1 overflow-y-auto overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-                    <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                        <thead class="sticky top-0 z-10 text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                            <tr>
-                                <th class="px-4 py-3 w-12 text-center">
-                                    <input
-                                        type="checkbox"
-                                        id="select-all-students"
-                                        class="rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary cursor-pointer"
-                                    >
-                                </th>
-                                <th class="px-4 py-3">NIS</th>
-                                <th class="px-4 py-3">Nama Siswa</th>
-                                <th class="px-4 py-3">L/P</th>
-                                <th class="px-4 py-3">Jurusan</th>
-                            </tr>
-                        </thead>
-                        <tbody id="student-table-body" class="divide-y divide-gray-200 dark:divide-gray-800">
-                            <tr id="empty-filter-row" class="hidden">
-                                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                                    Pilih Tahun Ajaran dan Jurusan terlebih dahulu untuk menampilkan daftar siswa.
-                                </td>
-                            </tr>
-                            <tr id="no-student-match-row" class="hidden">
-                                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                                    Tidak ada siswa yang tersedia untuk ditambahkan.
-                                </td>
-                            </tr>
-                            @foreach ($students as $student)
-                                <tr
-                                    class="student-row hidden hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                                    data-student-id="{{ $student->id }}"
-                                    data-major-id="{{ $student->major_id }}"
-                                    data-name="{{ strtolower($student->name) }}"
-                                    data-nis="{{ strtolower($student->nis) }}"
-                                    data-display-nis="{{ $student->nis }}"
-                                    data-display-name="{{ $student->name }}"
-                                    data-display-gender="{{ $student->gender }}"
-                                    data-display-major="{{ $student->major->name ?? '-' }}"
-                                >
-                                    <td class="px-4 py-3 text-center">
-                                        <input
-                                            type="checkbox"
-                                            value="{{ $student->id }}"
-                                            class="student-checkbox rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary cursor-pointer"
-                                        >
-                                    </td>
-                                    <td class="px-4 py-3">{{ $student->nis }}</td>
-                                    <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{{ $student->name }}</td>
-                                    <td class="px-4 py-3">{{ $student->gender }}</td>
-                                    <td class="px-4 py-3">{{ $student->major->name ?? '-' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+        <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="w-full sm:max-w-xs">
+                <x-ui.input id="student-search" name="modal_student_search" icon="search" placeholder="Cari nama atau NIS..." />
             </div>
-
-            <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200 dark:border-gray-800">
-                <x-ui.button type="button" id="cancel-add-student-modal" variant="outline">Batal</x-ui.button>
-                <x-ui.button type="button" id="confirm-add-students" variant="primary">Tambahkan ke Kelas</x-ui.button>
-            </div>
-        </div>
-    </div>
-@else
-    <x-ui.card title="Penempatan Siswa (Opsional)" subtitle="Daftar siswa difilter berdasarkan jurusan dan tahun ajaran yang dipilih. Boleh dikosongkan dan diisi nanti.">
-        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="w-full sm:max-w-sm">
-                <x-ui.input
-                    id="student-search"
-                    name="student_search"
-                    placeholder="Cari nama atau NIS siswa..."
-                />
-            </div>
-            <div class="flex items-center gap-4">
-                <label class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer select-none">
-                    <input
-                        type="checkbox"
-                        id="toggle-selected-only"
-                        class="rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary cursor-pointer"
-                    >
-                    <span>Hanya tampilkan yang terpilih</span>
-                </label>
-                <div class="text-sm text-gray-500 dark:text-gray-400">
-                    Terpilih: <span id="selected-count" class="font-semibold text-primary">0</span> siswa
-                </div>
-            </div>
+            <span class="text-sm text-fg-muted">Dipilih <span id="selected-count" class="font-semibold text-fg">0</span> siswa</span>
         </div>
 
-        <div class="max-h-96 overflow-y-auto overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-            <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                <thead class="sticky top-0 z-10 text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+        <div class="max-h-80 overflow-auto rounded-lg border border-line">
+            <table class="w-full text-sm text-fg-soft">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 w-12 text-center">
-                            <input
-                                type="checkbox"
-                                id="select-all-students"
-                                class="rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary cursor-pointer"
-                            >
+                        <th class="{{ $th }} w-10 text-center">
+                            <input type="checkbox" id="select-all-students" class="cursor-pointer rounded border-line-strong accent-primary">
                         </th>
-                        <th class="px-4 py-3">NIS</th>
-                        <th class="px-4 py-3">Nama Siswa</th>
-                        <th class="px-4 py-3">L/P</th>
-                        <th class="px-4 py-3">Jurusan</th>
+                        <th class="{{ $th }}">NIS</th>
+                        <th class="{{ $th }}">Nama</th>
+                        <th class="{{ $th }}">L/P</th>
                     </tr>
                 </thead>
-                <tbody id="student-table-body" class="divide-y divide-gray-200 dark:divide-gray-800">
-                    <tr id="empty-filter-row">
-                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                            Pilih Tahun Ajaran dan Jurusan terlebih dahulu untuk menampilkan daftar siswa.
-                        </td>
+                <tbody id="student-table-body" class="divide-y divide-line">
+                    <tr id="empty-filter-row" class="hidden">
+                        <td colspan="4" class="px-4 py-10 text-center text-sm text-fg-muted">Pilih tahun ajaran dan jurusan dulu.</td>
                     </tr>
                     <tr id="no-student-match-row" class="hidden">
-                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                            Tidak ada siswa yang tersedia untuk jurusan/tahun ajaran ini.
-                        </td>
+                        <td colspan="4" class="px-4 py-10 text-center text-sm text-fg-muted">Tidak ada siswa yang bisa ditambahkan.</td>
                     </tr>
                     @foreach ($students as $student)
-                        <tr
-                            class="student-row hidden hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                            data-student-id="{{ $student->id }}"
-                            data-major-id="{{ $student->major_id }}"
-                            data-name="{{ strtolower($student->name) }}"
-                            data-nis="{{ strtolower($student->nis) }}"
-                        >
-                            <td class="px-4 py-3 text-center">
-                                <input
-                                    type="checkbox"
-                                    name="student_ids[]"
-                                    value="{{ $student->id }}"
-                                    class="student-checkbox rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary cursor-pointer"
-                                    {{ in_array($student->id, $initialSelectedIds) ? 'checked' : '' }}
-                                >
+                        <tr class="student-row hidden {{ $tr }}" data-student-id="{{ $student->id }}" data-major-id="{{ $student->major_id }}"
+                            data-name="{{ strtolower($student->name) }}" data-nis="{{ strtolower($student->nis) }}"
+                            data-display-nis="{{ $student->nis }}" data-display-name="{{ $student->name }}"
+                            data-display-gender="{{ $student->gender }}" data-display-major="{{ $student->major->name ?? '-' }}">
+                            <td class="px-4 py-2.5 text-center">
+                                <input type="checkbox" value="{{ $student->id }}" class="student-checkbox cursor-pointer rounded border-line-strong accent-primary">
                             </td>
-                            <td class="px-4 py-3">{{ $student->nis }}</td>
-                            <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{{ $student->name }}</td>
-                            <td class="px-4 py-3">{{ $student->gender }}</td>
-                            <td class="px-4 py-3">{{ $student->major->name ?? '-' }}</td>
+                            <td class="px-4 py-2.5">{{ $student->nis }}</td>
+                            <td class="px-4 py-2.5 font-medium text-fg">{{ $student->name }}</td>
+                            <td class="px-4 py-2.5">{{ $student->gender }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <x-slot:footer>
+            <x-ui.button type="button" id="cancel-add-student-modal" variant="outline" size="sm">Batal</x-ui.button>
+            <x-ui.button type="button" id="confirm-add-students" size="sm">Tambahkan ke kelas</x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
+@else
+    <x-ui.card title="Penempatan siswa" subtitle="Opsional. Daftar mengikuti tahun ajaran dan jurusan yang dipilih di atas, dan bisa diisi nanti.">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="w-full sm:max-w-sm">
+                <x-ui.input id="student-search" name="student_search" icon="search" placeholder="Cari nama atau NIS..." />
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <label class="inline-flex cursor-pointer select-none items-center gap-2 text-sm text-fg-soft">
+                    <input type="checkbox" id="toggle-selected-only" class="cursor-pointer rounded border-line-strong accent-primary">
+                    Hanya yang terpilih
+                </label>
+                <span class="text-sm text-fg-muted">Terpilih <span id="selected-count" class="font-semibold text-fg">0</span> siswa</span>
+            </div>
+        </div>
+
+        <div class="max-h-96 overflow-auto rounded-lg border border-line">
+            <table class="w-full text-sm text-fg-soft">
+                <thead>
+                    <tr>
+                        <th class="{{ $th }} w-10 text-center">
+                            <input type="checkbox" id="select-all-students" class="cursor-pointer rounded border-line-strong accent-primary">
+                        </th>
+                        <th class="{{ $th }}">NIS</th>
+                        <th class="{{ $th }}">Nama</th>
+                        <th class="{{ $th }}">L/P</th>
+                        <th class="{{ $th }}">Jurusan</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-line">
+                    <tr id="empty-filter-row">
+                        <td colspan="5" class="px-4 py-10 text-center text-sm text-fg-muted">Pilih tahun ajaran dan jurusan dulu untuk menampilkan siswa.</td>
+                    </tr>
+                    <tr id="no-student-match-row" class="hidden">
+                        <td colspan="5" class="px-4 py-10 text-center text-sm text-fg-muted">Tidak ada siswa yang tersedia untuk jurusan dan tahun ajaran ini.</td>
+                    </tr>
+                    @foreach ($students as $student)
+                        <tr class="student-row hidden {{ $tr }}" data-student-id="{{ $student->id }}" data-major-id="{{ $student->major_id }}"
+                            data-name="{{ strtolower($student->name) }}" data-nis="{{ strtolower($student->nis) }}">
+                            <td class="px-4 py-2.5 text-center">
+                                <input type="checkbox" name="student_ids[]" value="{{ $student->id }}"
+                                       class="student-checkbox cursor-pointer rounded border-line-strong accent-primary"
+                                       @checked(in_array($student->id, $initialSelectedIds, true))>
+                            </td>
+                            <td class="px-4 py-2.5">{{ $student->nis }}</td>
+                            <td class="px-4 py-2.5 font-medium text-fg">{{ $student->name }}</td>
+                            <td class="px-4 py-2.5">{{ $student->gender }}</td>
+                            <td class="px-4 py-2.5">{{ $student->major->name ?? '-' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -257,116 +171,106 @@
     document.addEventListener('DOMContentLoaded', function () {
         const isEdit = @json($isEdit);
         const enrolledByYear = @json($enrolledByYear);
-        const academicYearSelect = document.getElementById('academic_year_id');
+
+        const yearSelect = document.getElementById('academic_year_id');
         const majorSelect = document.getElementById('major_id');
         const searchInput = document.getElementById('student-search');
-        const selectAllCheckbox = document.getElementById('select-all-students');
+        const selectAll = document.getElementById('select-all-students');
         const studentRows = Array.from(document.querySelectorAll('.student-row'));
         const emptyFilterRow = document.getElementById('empty-filter-row');
         const noMatchRow = document.getElementById('no-student-match-row');
         const selectedCountEl = document.getElementById('selected-count');
-        const toggleSelectedOnly = document.getElementById('toggle-selected-only');
+        const selectedOnlyToggle = document.getElementById('toggle-selected-only');
 
-        function getEnrolledInClassIds() {
+        // Enter di kotak cari jangan men-submit form kelas
+        document.querySelectorAll('#student-search, #enrolled-student-search').forEach(input => {
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+        });
+
+        const el = (tag, cls, text) => {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        };
+
+        function enrolledInClassIds() {
             if (!isEdit) return new Set();
-            return new Set(
-                Array.from(document.querySelectorAll('#enrolled-table-body .enrolled-row'))
-                    .map(row => row.getAttribute('data-student-id'))
-            );
+            return new Set(Array.from(document.querySelectorAll('#enrolled-table-body .enrolled-row')).map(r => r.dataset.studentId));
         }
 
         function updateSelectedCount() {
-            const checked = document.querySelectorAll('.student-checkbox:checked').length;
-            selectedCountEl.textContent = checked;
+            selectedCountEl.textContent = document.querySelectorAll('.student-checkbox:checked').length;
         }
 
         function filterStudents() {
-            const yearId = academicYearSelect.value;
+            const yearId = yearSelect.value;
             const majorId = majorSelect.value;
             const enrolledSet = new Set((enrolledByYear[yearId] || []).map(String));
-            const inClassSet = getEnrolledInClassIds();
+            const inClassSet = enrolledInClassIds();
             const query = (searchInput.value || '').trim().toLowerCase();
-            const selectedOnly = toggleSelectedOnly ? toggleSelectedOnly.checked : false;
+            const selectedOnly = selectedOnlyToggle ? selectedOnlyToggle.checked : false;
 
             if (!yearId || !majorId) {
                 emptyFilterRow.classList.remove('hidden');
                 noMatchRow.classList.add('hidden');
                 studentRows.forEach(row => row.classList.add('hidden'));
-                selectAllCheckbox.checked = false;
+                selectAll.checked = false;
                 updateSelectedCount();
                 return;
             }
 
             emptyFilterRow.classList.add('hidden');
-            let visibleCount = 0;
-            let visibleCheckedCount = 0;
+            let visible = 0;
+            let visibleChecked = 0;
 
             studentRows.forEach(row => {
-                const studentId = row.getAttribute('data-student-id');
-                const rowMajorId = row.getAttribute('data-major-id');
-                const name = row.getAttribute('data-name') || '';
-                const nis = row.getAttribute('data-nis') || '';
+                const id = row.dataset.studentId;
                 const checkbox = row.querySelector('.student-checkbox');
-                const isAlreadyEnrolled = enrolledSet.has(studentId) || inClassSet.has(studentId);
-                const matchesMajor = rowMajorId === majorId;
-                const matchesSearch = query === '' || name.includes(query) || nis.includes(query);
-                const matchesSelectedOnly = !selectedOnly || checkbox.checked;
+                const taken = enrolledSet.has(id) || inClassSet.has(id);
+                const sameMajor = row.dataset.majorId === majorId;
+                const matchSearch = query === '' || row.dataset.name.includes(query) || row.dataset.nis.includes(query);
+                const matchSelected = !selectedOnly || checkbox.checked;
 
-                if (!isAlreadyEnrolled && matchesMajor && matchesSearch && matchesSelectedOnly) {
+                if (!taken && sameMajor && matchSearch && matchSelected) {
                     row.classList.remove('hidden');
-                    visibleCount++;
-                    if (checkbox.checked) {
-                        visibleCheckedCount++;
-                    }
+                    visible++;
+                    if (checkbox.checked) visibleChecked++;
                 } else {
                     row.classList.add('hidden');
-                    if (!matchesMajor || isAlreadyEnrolled) {
-                        checkbox.checked = false;
-                    }
+                    if (!sameMajor || taken) checkbox.checked = false;
                 }
             });
 
-            noMatchRow.classList.toggle('hidden', visibleCount > 0);
-            selectAllCheckbox.checked = visibleCount > 0 && visibleCheckedCount === visibleCount;
+            noMatchRow.classList.toggle('hidden', visible > 0);
+            selectAll.checked = visible > 0 && visibleChecked === visible;
             updateSelectedCount();
         }
 
-        academicYearSelect.addEventListener('change', filterStudents);
+        yearSelect.addEventListener('change', filterStudents);
         majorSelect.addEventListener('change', filterStudents);
         searchInput.addEventListener('input', filterStudents);
-        if (toggleSelectedOnly) {
-            toggleSelectedOnly.addEventListener('change', filterStudents);
-        }
+        if (selectedOnlyToggle) selectedOnlyToggle.addEventListener('change', filterStudents);
 
-        selectAllCheckbox.addEventListener('change', function () {
-            const isChecked = this.checked;
+        selectAll.addEventListener('change', function () {
             studentRows.forEach(row => {
-                if (!row.classList.contains('hidden')) {
-                    row.querySelector('.student-checkbox').checked = isChecked;
-                }
+                if (!row.classList.contains('hidden')) row.querySelector('.student-checkbox').checked = this.checked;
             });
             updateSelectedCount();
         });
 
-        document.getElementById('student-table-body').addEventListener('change', function (e) {
-            if (e.target.classList.contains('student-checkbox')) {
-                updateSelectedCount();
-                if (toggleSelectedOnly && toggleSelectedOnly.checked) {
-                    filterStudents();
-                }
-            }
+        document.getElementById('student-table-body').addEventListener('change', e => {
+            if (!e.target.classList.contains('student-checkbox')) return;
+            updateSelectedCount();
+            if (selectedOnlyToggle && selectedOnlyToggle.checked) filterStudents();
         });
 
         if (isEdit) {
             const modal = document.getElementById('add-student-modal');
-            const openBtn = document.getElementById('open-add-student-modal');
-            const closeBtn = document.getElementById('close-add-student-modal');
-            const cancelBtn = document.getElementById('cancel-add-student-modal');
-            const confirmBtn = document.getElementById('confirm-add-students');
             const enrolledBody = document.getElementById('enrolled-table-body');
             const emptyEnrolledRow = document.getElementById('empty-enrolled-row');
             const enrolledCountEl = document.getElementById('enrolled-count');
-            const enrolledSearchInput = document.getElementById('enrolled-student-search');
+            const CELL = 'px-4 py-2.5';
 
             function updateEnrolledState() {
                 const rows = enrolledBody.querySelectorAll('.enrolled-row');
@@ -374,76 +278,64 @@
                 emptyEnrolledRow.classList.toggle('hidden', rows.length > 0);
             }
 
-            function openModal() {
-                filterStudents();
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
+            function buildEnrolledRow(src) {
+                const tr = el('tr', 'enrolled-row hover:bg-surface-muted/60');
+                tr.dataset.studentId = src.dataset.studentId;
+                tr.dataset.name = src.dataset.name;
+                tr.dataset.nis = src.dataset.nis;
+
+                const nisTd = el('td', CELL);
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'student_ids[]';
+                hidden.value = src.dataset.studentId;
+                nisTd.append(hidden, document.createTextNode(src.dataset.displayNis));
+
+                const btnTd = el('td', CELL + ' text-center');
+                const btn = el('button', 'remove-enrolled-btn inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-fg-muted hover:bg-red-500/10 hover:text-red-600');
+                btn.type = 'button';
+                btn.title = 'Keluarkan dari kelas';
+                btn.setAttribute('aria-label', 'Keluarkan dari kelas');
+                btn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+                btnTd.appendChild(btn);
+
+                tr.append(
+                    nisTd,
+                    el('td', CELL + ' font-medium text-fg', src.dataset.displayName),
+                    el('td', CELL, src.dataset.displayGender),
+                    el('td', CELL, src.dataset.displayMajor),
+                    btnTd
+                );
+                return tr;
             }
 
-            function closeModal() {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
+            const openModal = () => { filterStudents(); modal.showModal(); };
 
-            openBtn.addEventListener('click', openModal);
-            closeBtn.addEventListener('click', closeModal);
-            cancelBtn.addEventListener('click', closeModal);
-            modal.addEventListener('click', function (e) {
-                if (e.target === modal) closeModal();
-            });
+            document.getElementById('open-add-student-modal').addEventListener('click', openModal);
+            document.getElementById('cancel-add-student-modal').addEventListener('click', () => modal.close());
 
-            confirmBtn.addEventListener('click', function () {
+            document.getElementById('confirm-add-students').addEventListener('click', () => {
                 studentRows.forEach(row => {
                     const checkbox = row.querySelector('.student-checkbox');
-                    if (checkbox.checked) {
-                        const id = row.getAttribute('data-student-id');
-                        const nis = row.getAttribute('data-display-nis');
-                        const name = row.getAttribute('data-display-name');
-                        const gender = row.getAttribute('data-display-gender');
-                        const major = row.getAttribute('data-display-major');
-
-                        const tr = document.createElement('tr');
-                        tr.className = 'enrolled-row hover:bg-gray-50 dark:hover:bg-gray-800/50';
-                        tr.setAttribute('data-student-id', id);
-                        tr.setAttribute('data-name', row.getAttribute('data-name'));
-                        tr.setAttribute('data-nis', row.getAttribute('data-nis'));
-                        tr.innerHTML = `
-                            <td class="px-4 py-3">
-                                <input type="hidden" name="student_ids[]" value="${id}">
-                                ${nis}
-                            </td>
-                            <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">${name}</td>
-                            <td class="px-4 py-3">${gender}</td>
-                            <td class="px-4 py-3">${major}</td>
-                            <td class="px-4 py-3 text-center">
-                                <button type="button" class="remove-enrolled-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-md transition" title="Keluarkan dari kelas">
-                                    Hapus
-                                </button>
-                            </td>
-                        `;
-                        enrolledBody.appendChild(tr);
-                        checkbox.checked = false;
-                    }
+                    if (!checkbox.checked) return;
+                    enrolledBody.appendChild(buildEnrolledRow(row));
+                    checkbox.checked = false;
                 });
-
                 updateEnrolledState();
-                closeModal();
+                modal.close();
             });
 
-            enrolledBody.addEventListener('click', function (e) {
-                const removeBtn = e.target.closest('.remove-enrolled-btn');
-                if (removeBtn) {
-                    removeBtn.closest('.enrolled-row').remove();
-                    updateEnrolledState();
-                }
+            enrolledBody.addEventListener('click', e => {
+                const btn = e.target.closest('.remove-enrolled-btn');
+                if (!btn) return;
+                btn.closest('.enrolled-row').remove();
+                updateEnrolledState();
             });
 
-            enrolledSearchInput.addEventListener('input', function () {
+            document.getElementById('enrolled-student-search').addEventListener('input', function () {
                 const q = (this.value || '').trim().toLowerCase();
                 enrolledBody.querySelectorAll('.enrolled-row').forEach(row => {
-                    const name = row.getAttribute('data-name') || '';
-                    const nis = row.getAttribute('data-nis') || '';
-                    row.classList.toggle('hidden', q !== '' && !name.includes(q) && !nis.includes(q));
+                    row.classList.toggle('hidden', q !== '' && !row.dataset.name.includes(q) && !row.dataset.nis.includes(q));
                 });
             });
         }

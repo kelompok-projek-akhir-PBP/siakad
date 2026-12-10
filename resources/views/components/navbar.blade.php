@@ -1,42 +1,5 @@
 @php
-    $segments = request()->segments();
-
-    $labels = [
-        'dashboard' => 'Dashboard', 'notifikasi' => 'Notifikasi', 'roles' => 'Role',
-        'academic-years' => 'Tahun Ajaran', 'semesters' => 'Semester', 'majors' => 'Jurusan', 'subjects' => 'Mata Pelajaran',
-        'lms' => 'Pembelajaran', 'mengajar' => 'Ruang Mengajar', 'belajar' => 'Ruang Belajar',
-        'rooms' => 'Ruang', 'materials' => 'Materi', 'tasks' => 'Tugas', 'submissions' => 'Rekap', 'work' => 'Mengerjakan',
-        'cbt' => 'CBT', 'exams' => 'Ujian', 'ujian' => 'Ujian', 'questions' => 'Soal', 'hasil' => 'Hasil',
-        'create' => 'Tambah', 'edit' => 'Edit', 'show' => 'Detail',
-    ];
-    $hiddenSegments = ['admin'];
-
-    // Hanya jadikan tautan jika path-nya memang route GET yang ada.
-    $routes = app('router')->getRoutes();
-    $linkable = function (string $path) use ($routes) {
-        try {
-            $routes->match(\Illuminate\Http\Request::create($path, 'GET'));
-
-            return true;
-        } catch (\Throwable $e) {
-            return false;
-        }
-    };
-
-    $crumbs = [['label' => 'Dashboard', 'path' => '/dashboard']];
-    $path = '';
-    foreach ($segments as $segment) {
-        $path .= '/'.$segment;
-        if ($segment === 'dashboard' || in_array($segment, $hiddenSegments, true)) {
-            continue;
-        }
-        $crumbs[] = [
-            'label' => is_numeric($segment)
-                ? '#'.$segment
-                : ($labels[strtolower($segment)] ?? ucwords(str_replace(['-', '_'], ' ', $segment))),
-            'path' => $path,
-        ];
-    }
+    $crumbs = \App\Support\Breadcrumbs::current();
     $lastIndex = array_key_last($crumbs);
 @endphp
 
@@ -49,10 +12,7 @@
         <nav class="flex items-center min-w-0">
             <ol class="flex items-center gap-1.5 text-sm min-w-0">
                 @foreach ($crumbs as $i => $crumb)
-                    @php
-                        $isLast = $i === $lastIndex;
-                        $href = (! $isLast && $linkable($crumb['path'])) ? url($crumb['path']) : null;
-                    @endphp
+                    @php $isLast = $i === $lastIndex; @endphp
                     <li class="{{ $isLast ? 'inline-flex' : 'hidden sm:inline-flex' }} items-center gap-1.5 min-w-0">
                         @if ($i > 0)
                             <x-lucide-chevron-right class="w-3.5 h-3.5 text-fg-muted shrink-0 hidden sm:block" />
@@ -60,8 +20,8 @@
 
                         @if ($isLast)
                             <span class="font-semibold text-fg truncate max-w-48 sm:max-w-xs" aria-current="page">{{ $crumb['label'] }}</span>
-                        @elseif ($href)
-                            <a href="{{ $href }}" class="text-fg-muted hover:text-primary font-medium transition-colors truncate">{{ $crumb['label'] }}</a>
+                        @elseif ($crumb['url'])
+                            <a href="{{ $crumb['url'] }}" class="text-fg-muted hover:text-primary font-medium transition-colors truncate max-w-32 lg:max-w-48">{{ $crumb['label'] }}</a>
                         @else
                             <span class="text-fg-muted font-medium truncate">{{ $crumb['label'] }}</span>
                         @endif
