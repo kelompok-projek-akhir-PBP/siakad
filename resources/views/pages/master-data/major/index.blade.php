@@ -7,6 +7,7 @@
     <div class="grid grid-cols-12 gap-4">
         {{-- Kolom Kiri: Form Tambah --}}
         <div class="col-span-12 md:col-span-4">
+            @can('master-data.major.create')
             <x-ui.card title="Buat Jurusan Baru">
                 <form action="{{ route('majors.store') }}" method="POST">
                     @csrf
@@ -49,6 +50,7 @@
                     </div>
                 </form>
             </x-ui.card>
+            @endcan
         </div>
 
         {{-- Kolom Kanan: Pencarian + Tabel + Pagination --}}
@@ -57,9 +59,10 @@
                 <x-ui.datatable
                     :headers="['No', 'Nama', 'Singkatan', 'Aktif', 'Aksi']"
                     :search-url="route('majors.index')"
-                    :bulk-delete-url="route('majors.destroy', 'bulk')"
+                    :bulk-delete-url="auth()->user()?->can('master-data.major.delete') ? route('majors.destroy', 'bulk') : null"
                     search-placeholder="Cari Jurusan..."
                     :paginator="$majors"
+                    empty-message="Belum ada data jurusan."
                 >
                     @foreach ($majors as $index => $item)
                         <tr class="text-center">
@@ -89,6 +92,7 @@
                             </td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
+                                    @can('master-data.major.edit')
                                     <x-ui.button
                                         onclick="window.location.href='{{ route('majors.edit', $item->id) }}'"
                                         type="button"
@@ -96,7 +100,9 @@
                                     >
                                         <x-lucide-pencil class="w-4 h-4" />
                                     </x-ui.button>
+                                    @endcan
 
+                                    @can('master-data.major.delete')
                                     <form action="{{ route('majors.destroy', $item->id) }}" method="POST" class="delete-form">
                                         @csrf
                                         @method('DELETE')
@@ -104,6 +110,7 @@
                                             <x-lucide-trash class="w-4 h-4" />
                                         </x-ui.button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

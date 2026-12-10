@@ -5,6 +5,7 @@
     </header>
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-12 md:col-span-4">
+            @can('master-data.period-slot.create')
             <x-ui.card title="Buat Slot Jam Pelajaran">
                 <form action="{{ route('period-slots.store') }}" method="POST">
                     @csrf
@@ -66,15 +67,17 @@
                     </div>
                 </form>
             </x-ui.card>
+            @endcan
         </div>
         <div class="col-span-12 md:col-span-8">
             <x-ui.card title="Data Slot Jam Pelajaran">
                 <x-ui.datatable
                     :headers="['Slot', 'Label', 'Jam Mulai', 'Jam Selesai', 'Tipe', 'Aksi']"
                     :search-url="route('period-slots.index')"
-                    :bulk-delete-url="route('period-slots.destroy', 'bulk')"
+                    :bulk-delete-url="auth()->user()?->can('master-data.period-slot.delete') ? route('period-slots.destroy', 'bulk') : null"
                     search-placeholder="Cari label atau urutan slot..."
                     :paginator="$periodSlots"
+                    empty-message="Belum ada data slot jam pelajaran."
                 >
                     @forelse ($periodSlots as $item)
                         <tr class="text-center">
@@ -105,9 +108,12 @@
                             </td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
+                                    @can('master-data.period-slot.edit')
                                     <x-ui.button onclick="window.location.href='{{ route('period-slots.edit', $item->id) }}'" type="button" variant="primary" size="sm">
                                         <x-lucide-pencil class="w-4 h-4" />
                                     </x-ui.button>
+                                    @endcan
+                                    @can('master-data.period-slot.delete')
                                     <form action="{{ route('period-slots.destroy', $item->id) }}" method="POST" class="delete-form">
                                         @csrf
                                         @method('DELETE')
@@ -115,6 +121,7 @@
                                             <x-lucide-trash class="w-4 h-4" />
                                         </x-ui.button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

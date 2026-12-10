@@ -1,11 +1,15 @@
 <x-layout.main title="Edit Kelas">
-    <header class="mb-3">
-        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Kelas</h1>
-        <hr class="border-gray-200 dark:border-gray-800 my-5">
+    <header class="mb-3 flex items-center justify-between gap-3">
+        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Edit Kelas</h1>
+        <x-ui.button href="{{ route('classrooms.index') }}" variant="outline">
+            <x-lucide-arrow-left class="w-4 h-4" />
+            Kembali
+        </x-ui.button>
     </header>
+    <hr class="border-gray-200 dark:border-gray-800 my-5">
     <div>
+        <form action="{{ route('classrooms.update', $classroom->id) }}" method="POST">
         <x-ui.card title="Edit Kelas">
-            <form action="{{ route('classrooms.update', $classroom->id) }}" method="POST">
                 @csrf
                 @method('PUT')
                 <div class="grid grid-cols-12 gap-4 mb-3">
@@ -56,7 +60,7 @@
                             name="class_number"
                             id="class_number"
                             type="text"
-                            label="Nomor / Rombel"
+                            label="Nomor"
                             value="{{ old('class_number', $classroom->class_number) }}"
                             required
                         />

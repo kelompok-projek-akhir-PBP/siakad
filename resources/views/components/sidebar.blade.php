@@ -3,13 +3,14 @@
     $onLms = request()->routeIs('lms.*');
     $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
 
+    // Set SIDEBAR_SHOW_ALL=true only when every menu must be visible to everyone.
     $showAll = config('siakad.sidebar_show_all');
 
     $menuGroups = [
         [
             'group' => 'Utama',
             'items' => [
-                ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'url' => route('dashboard.index'), 'active' => request()->routeIs('dashboard.*')],
+                ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'url' => route('dashboard.index'), 'active' => request()->routeIs('dashboard.*'), 'can' => 'dashboard.view'],
             ],
         ],
         [
@@ -29,8 +30,11 @@
             'items' => [
                 ['label' => 'Kelas', 'icon' => 'school', 'url' => route('classrooms.index'), 'active' => request()->routeIs('classrooms.*'), 'can' => 'academic.classroom.view'],
                 ['label' => 'Penugasan Mengajar', 'icon' => 'book-open', 'url' => route('teaching-assignments.index'), 'active' => request()->routeIs('teaching-assignments.*'), 'can' => 'academic.teaching-assignment.view'],
-                ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => 'academic.schedule.view'],
-                ['label' => 'Absensi', 'icon' => 'clipboard-check', 'url' => route('attendances.index'), 'active' => request()->routeIs('attendances.*')],
+                ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => ['academic.schedule.view', 'academic.schedule.self']],
+                ['label' => 'Absensi', 'icon' => 'clipboard-check', 'url' => route('attendances.index'), 'active' => request()->routeIs('attendances.*'), 'can' => 'academic.attendance.view'],
+                ['label' => 'Penilaian', 'icon' => 'list-checks', 'url' => route('grades.index'), 'active' => request()->routeIs('grades.*'), 'can' => 'academic.gradebook.view'],
+                ['label' => 'Rapor', 'icon' => 'file-text', 'url' => route('reports.index'), 'active' => request()->routeIs('reports.*'), 'can' => ['academic.report-card.view', 'academic.report-card.self']],
+                ['label' => 'Kenaikan Kelas', 'icon' => 'graduation-cap', 'url' => route('promotions.index'), 'active' => request()->routeIs('promotions.*'), 'can' => 'academic.promotion.view'],
             ],
         ],
         [
@@ -55,6 +59,15 @@
             ],
         ],
         [
+            'group' => 'Keuangan',
+            'items' => [
+                ['label' => 'Tarif SPP', 'icon' => 'wallet', 'url' => route('spp.rates'), 'active' => request()->routeIs('spp.rates*'), 'can' => 'finance.spp.view'],
+                ['label' => 'Tagihan SPP', 'icon' => 'receipt', 'url' => route('spp.index'), 'active' => request()->routeIs('spp.index', 'spp.show', 'spp.assign', 'spp.store'), 'can' => 'finance.spp.view'],
+                ['label' => 'Laporan SPP', 'icon' => 'chart-column', 'url' => route('spp.report'), 'active' => request()->routeIs('spp.report'), 'can' => 'finance.spp.view'],
+                ['label' => 'SPP Saya', 'icon' => 'wallet', 'url' => route('spp.mine'), 'active' => request()->routeIs('spp.mine'), 'can' => 'finance.spp.self'],
+            ],
+        ],
+        [
             'group' => 'Sistem',
             'items' => [
                 ['label' => 'Pengguna', 'icon' => 'shield-check', 'url' => route('users.index'), 'active' => request()->routeIs('users.*'), 'can' => 'administration.user.view'],
@@ -67,7 +80,19 @@
         ->map(function ($group) use ($currentUser, $showAll) {
             $group['items'] = array_values(array_filter(
                 $group['items'],
-                fn ($item) => $showAll || empty($item['can']) || $currentUser?->can($item['can'])
+                function ($item) use ($currentUser, $showAll) {
+                    if ($showAll || empty($item['can'])) {
+                        return true;
+                    }
+
+                    if (! $currentUser) {
+                        return false;
+                    }
+
+                    return is_array($item['can'])
+                        ? $currentUser->hasAnyPermission($item['can'])
+                        : $currentUser->can($item['can']);
+                }
             ));
 
             return $group;
@@ -77,10 +102,11 @@
         ->all();
 
     $roleLabel = match ($currentUser?->getRoleNames()->first()) {
-        'superadmin' => 'Super Admin',
         'admin' => 'Administrator',
         'teacher' => 'Guru',
         'student' => 'Siswa',
+        'staff-akademik' => 'Staff Akademik',
+        'staff-keuangan' => 'Staff Keuangan',
         default => 'Pengguna',
     };
     $userName = $currentUser?->student?->name ?? $currentUser?->teacher?->name ?? $currentUser?->name ?? 'Pengguna';

@@ -6,10 +6,17 @@
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
 
-    <x-ui.card title="Daftar Kelas" class="overflow-visible">
-        <form method="GET" action="{{ route('schedules.index') }}" class="mb-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div>
+    <x-ui.card title="Data Jadwal Pelajaran">
+        <form method="GET" action="{{ route('schedules.index') }}" class="mb-4 flex flex-wrap items-end gap-2">
+            @if (request('search'))
+                <input type="hidden" name="search" value="{{ request('search') }}">
+            @endif
+            @if (request('per_page'))
+                <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+            @endif
+            <div class="w-full sm:w-52">
                 <x-ui.select name="semester_id" id="filter_semester_id" label="Semester">
+                    <x-ui.option value="" :selected="empty($selectedSemesterId)">Semua Semester</x-ui.option>
                     @foreach ($semesters as $semester)
                         <x-ui.option value="{{ $semester->id }}" :selected="$selectedSemesterId == $semester->id">
                             {{ $semester->academic_year->name ?? '-' }} - {{ ucfirst($semester->type) }}
@@ -17,8 +24,9 @@
                     @endforeach
                 </x-ui.select>
             </div>
-            <div>
+            <div class="w-full sm:w-52">
                 <x-ui.select name="major_id" id="filter_major_id" label="Jurusan" placeholder="Semua Jurusan">
+                    <x-ui.option value="" :selected="empty($selectedMajorId)">Semua Jurusan</x-ui.option>
                     @foreach ($majors as $major)
                         <x-ui.option value="{{ $major->id }}" :selected="$selectedMajorId == $major->id">
                             {{ $major->name }} ({{ $major->abbrevation }})
@@ -26,39 +34,23 @@
                     @endforeach
                 </x-ui.select>
             </div>
-            <div>
-                <x-ui.input
-                    name="search"
-                    id="filter_search"
-                    label="Cari Nama Kelas"
-                    placeholder="Contoh: 10, RPL, 1..."
-                    value="{{ request('search') }}"
-                />
-            </div>
             <div class="flex items-center gap-2">
-                <x-ui.button type="submit" variant="primary" class="w-full justify-center">Filter</x-ui.button>
-                <x-ui.button href="{{ route('schedules.index') }}" variant="outline" class="w-full justify-center">Reset</x-ui.button>
+                <x-ui.button type="submit" variant="primary">Filter</x-ui.button>
+                <x-ui.button href="{{ route('schedules.index') }}" variant="outline">Reset</x-ui.button>
             </div>
         </form>
 
-        <div class="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-            <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                    <tr>
-                        <th class="px-4 py-3 w-12 text-center">No</th>
-                        <th class="px-4 py-3">Kelas</th>
-                        <th class="px-4 py-3">Wali Kelas</th>
-                        <th class="px-4 py-3 text-center">Total Mapel</th>
-                        <th class="px-4 py-3 text-center">Sudah Terjadwal</th>
-                        <th class="px-4 py-3 text-center">Belum Terjadwal</th>
-                        <th class="px-4 py-3 text-center">Progress JP</th>
-                        <th class="px-4 py-3 text-center w-32">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+        <x-ui.datatable
+            :headers="['No', 'Kelas', 'Wali Kelas', 'Total Mapel', 'Sudah Terjadwal', 'Belum Terjadwal', 'Progres JP', 'Aksi']"
+            :search-url="route('schedules.index')"
+            :query-params="['semester_id' => $selectedSemesterId ?? '', 'major_id' => $selectedMajorId]"
+            search-placeholder="Cari tingkat, rombel, atau jurusan..."
+            :paginator="$classrooms"
+            empty-message="Belum ada data jadwal pelajaran."
+        >
                     @forelse ($classrooms as $index => $classroom)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                            <td class="px-4 py-3 text-center">{{ $index + 1 }}</td>
+                        <tr class="text-center">
+                            <td class="px-4 py-3">{{ $classrooms->firstItem() + $index }}</td>
                             <td class="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">
                                 {{ $classroom->grade_level }} {{ $classroom->major->abbrevation ?? '' }} {{ $classroom->class_number }}
                             </td>
@@ -66,24 +58,24 @@
                                 {{ $classroom->teacher->name ?? '-' }}
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                                <x-ui.badge variant="neutral">
                                     {{ $classroom->total_subjects }} Mapel
-                                </span>
+                                </x-ui.badge>
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                <x-ui.badge variant="success">
                                     {{ $classroom->completed_subjects }} Mapel
-                                </span>
+                                </x-ui.badge>
                             </td>
                             <td class="px-4 py-3 text-center">
                                 @if ($classroom->uncompleted_subjects > 0)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                                    <x-ui.badge variant="warning">
                                         {{ $classroom->uncompleted_subjects }} Mapel
-                                    </span>
+                                    </x-ui.badge>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                                    <x-ui.badge variant="neutral">
                                         0 Mapel
-                                    </span>
+                                    </x-ui.badge>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-center">
@@ -92,24 +84,32 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <x-ui.button
-                                    href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
-                                    variant="primary"
-                                    size="sm"
-                                >
-                                    Edit Jadwal
-                                </x-ui.button>
+                                @can('academic.schedule.edit')
+                                    <x-ui.button
+                                        href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
+                                        variant="primary"
+                                        size="sm"
+                                    >
+                                        Edit Jadwal
+                                    </x-ui.button>
+                                @else
+                                    <x-ui.button
+                                        href="{{ route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId]) }}"
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        Lihat Jadwal
+                                    </x-ui.button>
+                                @endcan
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                            <td colspan="8" class="p-6 text-center text-gray-500 dark:text-gray-400">
                                 Tidak ada data kelas yang sesuai dengan filter.
                             </td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
-        </div>
+        </x-ui.datatable>
     </x-ui.card>
 </x-layout.main>

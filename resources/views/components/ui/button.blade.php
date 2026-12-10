@@ -31,7 +31,7 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>
+    <a href="{!! e($href, false) !!}" {{ $attributes->merge(['class' => $classes]) }}>
         @if ($icon)
             <span class="shrink-0">{!! $icon !!}</span>
         @endif

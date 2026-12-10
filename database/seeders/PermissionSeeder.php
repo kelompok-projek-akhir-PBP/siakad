@@ -17,6 +17,13 @@ class PermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
+            // Dashboard & core
+            'dashboard.view',
+            'dashboard.identity',
+            'notifications.view',
+            'profile.view',
+            'profile.edit',
+
             // Master Data - Academic Year
             'master-data.academic-year.view',
             'master-data.academic-year.create',
@@ -41,17 +48,25 @@ class PermissionSeeder extends Seeder
             'master-data.subject.edit',
             'master-data.subject.delete',
 
+            // Master Data - Period Slot
+            'master-data.period-slot.view',
+            'master-data.period-slot.create',
+            'master-data.period-slot.edit',
+            'master-data.period-slot.delete',
+
             // Master Data - Student
             'master-data.student.view',
             'master-data.student.create',
             'master-data.student.edit',
             'master-data.student.delete',
+            'master-data.student.import',
 
             // Master Data - Teacher
             'master-data.teacher.view',
             'master-data.teacher.create',
             'master-data.teacher.edit',
             'master-data.teacher.delete',
+            'master-data.teacher.import',
 
             // Administration - User
             'administration.user.view',
@@ -82,6 +97,26 @@ class PermissionSeeder extends Seeder
             'academic.schedule.create',
             'academic.schedule.edit',
             'academic.schedule.delete',
+            'academic.schedule.self',
+
+            // Academic - Attendance
+            'academic.attendance.view',
+            'academic.attendance.manage',
+
+            // Academic - Gradebook
+            'academic.gradebook.view',
+            'academic.gradebook.manage',
+
+            // Academic - Report Card
+            'academic.report-card.view',
+            'academic.report-card.manage',
+            'academic.report-card.self',
+
+            // Academic - Promotion
+            'academic.promotion.view',
+            'academic.promotion.decide',
+            'academic.promotion.apply',
+            'academic.promotion.settings',
 
             // LMS
             'lms.mengajar',
@@ -91,39 +126,95 @@ class PermissionSeeder extends Seeder
             'cbt.kelola',
             'cbt.ikut',
 
-            // Profile
-            'profile.view',
-            'profile.edit',
+            // Finance
+            'finance.spp.view',
+            'finance.spp.manage',
+            'finance.spp.self',
         ];
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
 
-        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $adminRole->syncPermissions(Permission::all());
+        $allPermissions = Permission::query()->pluck('name')->all();
 
-        $teacherPermissions = [
-            'lms.mengajar',
+        // Administrator role receives every permission, including future permissions.
+        foreach (['admin'] as $roleName) {
+            Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web'])
+                ->syncPermissions($allPermissions);
+        }
+
+        $teacherRole = Role::firstOrCreate(['name' => 'teacher', 'guard_name' => 'web']);
+        $teacherRole->syncPermissions([
+            'dashboard.view',
+            'dashboard.identity',
+            'notifications.view',
+            'profile.view',
+            'profile.edit',
+            'master-data.student.view',
+            'master-data.subject.view',
             'academic.classroom.view',
             'academic.teaching-assignment.view',
             'academic.schedule.view',
+            'academic.attendance.view',
+            'academic.attendance.manage',
+            'academic.gradebook.view',
+            'academic.gradebook.manage',
+            'academic.report-card.view',
+            'academic.report-card.manage',
+            'academic.promotion.view',
+            'academic.promotion.decide',
+            'lms.mengajar',
+            'cbt.kelola',
+        ]);
+
+        $studentRole = Role::firstOrCreate(['name' => 'student', 'guard_name' => 'web']);
+        $studentRole->syncPermissions([
+            'dashboard.view',
+            'dashboard.identity',
+            'notifications.view',
             'profile.view',
             'profile.edit',
-        ];
-        $teacherRole = Role::firstOrCreate(['name' => 'teacher', 'guard_name' => 'web']);
-        $teacherRole->syncPermissions($teacherPermissions);
-
-        $studentPermissions = [
+            'academic.report-card.self',
+            'academic.schedule.self',
             'lms.belajar',
             'cbt.ikut',
-            'academic.schedule.view',
+            'finance.spp.self',
+        ]);
+
+        $staffRole = Role::firstOrCreate(['name' => 'staff-akademik', 'guard_name' => 'web']);
+        $staffRole->syncPermissions([
+            'dashboard.view',
+            'notifications.view',
             'profile.view',
             'profile.edit',
-        ];
-        $studentRole = Role::firstOrCreate(['name' => 'student', 'guard_name' => 'web']);
-        $studentRole->syncPermissions($studentPermissions);
+            'master-data.academic-year.view',
+            'master-data.semester.view',
+            'master-data.major.view',
+            'master-data.subject.view',
+            'master-data.period-slot.view',
+            'master-data.student.view',
+            'master-data.teacher.view',
+            'academic.classroom.view',
+            'academic.teaching-assignment.view',
+            'academic.schedule.view',
+            'academic.attendance.view',
+        ]);
+
+        $treasurerRole = Role::firstOrCreate(['name' => 'staff-keuangan', 'guard_name' => 'web']);
+        $treasurerRole->syncPermissions([
+            'dashboard.view',
+            'notifications.view',
+            'profile.view',
+            'profile.edit',
+            'master-data.student.view',
+            'finance.spp.view',
+            'finance.spp.manage',
+        ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // Keep the finance permissions in sync for installations that already ran this seeder.
+        $this->call(FinancePermissionSeeder::class);
     }
 }

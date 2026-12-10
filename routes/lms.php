@@ -4,8 +4,8 @@ use App\Http\Controllers\Lms\MaterialController;
 use App\Http\Controllers\Lms\RoomController;
 use App\Http\Controllers\Lms\TaskAttemptController;
 use App\Http\Controllers\Lms\TaskController;
-use App\Http\Controllers\Lms\TaskSubmissionController;
 use App\Http\Controllers\Lms\TaskDraftController;
+use App\Http\Controllers\Lms\TaskSubmissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
@@ -13,9 +13,11 @@ Route::middleware(['auth'])->prefix('lms')->name('lms.')->group(function () {
     Route::get('/mengajar', [RoomController::class, 'teaching'])->middleware('can:lms.mengajar')->name('teaching.index');
     Route::get('/belajar', [RoomController::class, 'learning'])->middleware('can:lms.belajar')->name('learning.index');
 
-    Route::get('/rooms/{teachingAssignment}', [RoomController::class, 'show'])->name('rooms.show');
-    Route::get('/materials/{learningMaterial}', [MaterialController::class, 'show'])->name('materials.show');
-    Route::get('/tasks/{lmsTask}', [TaskController::class, 'show'])->name('tasks.show');
+    Route::middleware('permission:lms.mengajar|lms.belajar')->group(function () {
+        Route::get('/rooms/{teachingAssignment}', [RoomController::class, 'show'])->name('rooms.show');
+        Route::get('/materials/{learningMaterial}', [MaterialController::class, 'show'])->name('materials.show');
+        Route::get('/tasks/{lmsTask}', [TaskController::class, 'show'])->name('tasks.show');
+    });
 
     Route::middleware('can:lms.mengajar')->group(function () {
         Route::get('/rooms/{teachingAssignment}/materials/create', [MaterialController::class, 'create'])->name('materials.create');

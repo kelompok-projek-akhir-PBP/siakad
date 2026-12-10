@@ -8,7 +8,7 @@
         $hour < 18 => 'Selamat sore',
         default => 'Selamat malam',
     };
-    $semester = $data['semester'] ?? null;
+    $semester = $data['semester'] ?? $semester ?? null;
 @endphp
 
 <x-layout.main title="Dashboard">
@@ -25,21 +25,32 @@
     </header>
 
     @switch($role)
-        @case('superadmin')
-            @include('pages.dashboard._admin', ['data' => $data])
-            @include('pages.dashboard._system', ['system' => $data['system']])
-            @break
-
         @case('admin')
             @include('pages.dashboard._admin', ['data' => $data])
+            @include('pages.dashboard._system', ['system' => $data['system']])
+            @include('pages.dashboard.overview')
             @break
 
         @case('teacher')
+            @can('dashboard.identity')
+                @include('pages.dashboard.identity', ['person' => $teacher, 'isStudent' => false])
+            @endcan
             @include('pages.dashboard._teacher', ['data' => $data])
             @break
 
         @case('student')
+            @can('dashboard.identity')
+                @include('pages.dashboard.identity', ['person' => $student, 'isStudent' => true])
+            @endcan
+            @can('finance.spp.self')
+                @include('pages.dashboard.student')
+            @endcan
             @include('pages.dashboard._student', ['data' => $data])
+            @break
+
+        @case('staff-akademik')
+        @case('staff-keuangan')
+            @include('pages.dashboard.overview')
             @break
 
         @default

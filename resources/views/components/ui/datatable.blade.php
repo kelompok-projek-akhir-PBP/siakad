@@ -6,6 +6,8 @@
     'searchPlaceholder' => 'Cari data...',
     'perPageOptions' => [10, 25, 50, 100],
     'paginator' => null,
+    'queryParams' => [],
+    'emptyMessage' => 'Belum ada data.',
 ])
 
 @php
@@ -20,18 +22,21 @@
             @if (request('search'))
                 <input type="hidden" name="search" value="{{ request('search') }}">
             @endif
+            @foreach ($queryParams as $name => $value)
+                @if (is_scalar($value))
+                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                @endif
+            @endforeach
             <span>Tampilkan</span>
-            <select
-                name="per_page"
-                onchange="this.form.submit()"
-                class="text-sm text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800/60 border border-gray-300 dark:border-gray-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-            >
-                @foreach ($perPageOptions as $option)
-                    <option value="{{ $option }}" {{ $currentPerPage === $option ? 'selected' : '' }} class="bg-white dark:bg-gray-900">
-                        {{ $option }}
-                    </option>
-                @endforeach
-            </select>
+            <div class="w-24 shrink-0">
+                <x-ui.select name="per_page" :searchable="false" aria-label="Jumlah data per halaman">
+                    @foreach ($perPageOptions as $option)
+                        <x-ui.option :value="$option" :selected="$currentPerPage === $option">
+                            {{ $option }}
+                        </x-ui.option>
+                    @endforeach
+                </x-ui.select>
+            </div>
             <span>data</span>
         </form>
 
@@ -57,6 +62,11 @@
                 @if (request('per_page'))
                     <input type="hidden" name="per_page" value="{{ $currentPerPage }}">
                 @endif
+                @foreach ($queryParams as $name => $value)
+                    @if (is_scalar($value))
+                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                    @endif
+                @endforeach
                 <x-ui.input
                     name="search"
                     placeholder="{{ $searchPlaceholder }}"
@@ -101,7 +111,15 @@
                     </thead>
                 @endif
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800 {{ $striped ? '[&>tr:nth-child(even)]:bg-gray-50/40 dark:[&>tr:nth-child(even)]:bg-gray-800/30' : '' }}">
-                    {{ $slot }}
+                    @if ($paginator && $paginator->count() === 0)
+                        <tr>
+                            <td colspan="{{ count($headers) + ($bulkDeleteUrl ? 1 : 0) }}" class="p-6 text-center text-gray-500 dark:text-gray-400">
+                                {{ $emptyMessage }}
+                            </td>
+                        </tr>
+                    @else
+                        {{ $slot }}
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -123,6 +141,27 @@
         </div>
     @endif
 </div>
+
+<script>
+    (function () {
+        const container = document.getElementById('{{ $tableId }}');
+        if (!container) return;
+
+        const perPageSelect = container.querySelector('select[name="per_page"]');
+        if (!perPageSelect) return;
+
+        perPageSelect.addEventListener('change', function () {
+            const form = this.closest('form');
+            if (!form) return;
+
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    })();
+</script>
 
 @if ($bulkDeleteUrl)
     <script>

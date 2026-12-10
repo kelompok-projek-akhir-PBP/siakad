@@ -12,15 +12,6 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $superadmin = User::firstOrCreate(
-            ['email' => 'superadmin@gmail.com'],
-            [
-                'name' => 'Superadmin',
-                'password' => 'password',
-            ]
-        );
-        $superadmin->assignRole('admin');
-
         $admin = User::firstOrCreate(
             ['email' => 'admin@gmail.com'],
             [

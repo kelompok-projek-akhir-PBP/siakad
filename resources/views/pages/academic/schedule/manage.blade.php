@@ -2,7 +2,7 @@
     <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">
-                Atur Jadwal: {{ $classroom->grade_level }} {{ $classroom->major->abbrevation ?? '' }} {{ $classroom->class_number }}
+                {{ $editable ? 'Atur Jadwal' : 'Jadwal' }}: {{ $classroom->grade_level }} {{ $classroom->major->abbrevation ?? '' }} {{ $classroom->class_number }}
             </h1>
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 {{ $classroom->major->name ?? '-' }} &bull; Tahun Ajaran {{ $classroom->academic_year->name ?? '-' }} &bull; Wali Kelas: {{ $classroom->teacher->name ?? '-' }}
@@ -10,7 +10,8 @@
         </div>
         <div>
             <x-ui.button href="{{ route('schedules.index', ['semester_id' => $selectedSemesterId]) }}" variant="outline">
-                Kembali ke Daftar Kelas
+                <x-lucide-arrow-left class="w-4 h-4" />
+                Kembali
             </x-ui.button>
         </div>
     </header>
@@ -19,7 +20,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {{-- Panel Kiri: Daftar Mapel (Draggable) --}}
         <div class="lg:col-span-3">
-            <x-ui.card title="Daftar Mata Pelajaran" subtitle="Seret ke tabel jadwal">
+            <x-ui.card title="Daftar Mata Pelajaran" :subtitle="$editable ? 'Seret ke tabel jadwal' : 'Mata pelajaran kelas ini'">
                 @if ($assignments->isEmpty())
                     <div class="py-6 text-center text-sm text-gray-500">
                         Belum ada penugasan mengajar untuk kelas ini.
@@ -55,9 +56,11 @@
                 </div>
 
                 <div class="mt-4 flex items-center justify-end gap-3">
+                    @can('academic.schedule.edit')
                     <x-ui.button type="button" id="save-schedule-btn" variant="primary">
                         Simpan Jadwal
                     </x-ui.button>
+                    @endcan
                 </div>
             </x-ui.card>
         </div>
@@ -104,6 +107,7 @@
             const slots = @json($jsSlots);
             const assignments = @json($jsAssignments);
             const days = @json($days);
+            const editable = @json($editable);
             let draftSchedules = @json($jsInitialSchedules);
 
             const slotsById = Object.fromEntries(slots.map(s => [s.id, s]));
@@ -140,16 +144,18 @@
                     const isDone = remainingJp <= 0;
 
                     const card = document.createElement('div');
-                    card.setAttribute('draggable', isDone ? 'false' : 'true');
+                    card.setAttribute('draggable', !editable || isDone ? 'false' : 'true');
                     card.setAttribute('data-assignment-id', a.id);
                     card.className = `assignment-card p-3 rounded-lg border transition select-none ${
                         isDone
                             ? 'bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-800 opacity-60 cursor-not-allowed'
-                            : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-primary shadow-sm cursor-grab active:cursor-grabbing'
+                            : (editable
+                                ? 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-primary shadow-sm cursor-grab active:cursor-grabbing'
+                                : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700')
                     }`;
 
                     let selectHtml = '';
-                    if (!isDone) {
+                    if (editable && !isDone) {
                         const defaultJp = Math.min(2, remainingJp);
                         let options = '';
                         for (let i = 1; i <= remainingJp; i++) {
@@ -178,7 +184,7 @@
                         ${selectHtml}
                     `;
 
-                    if (!isDone) {
+                    if (editable && !isDone) {
                         card.addEventListener('dragstart', function (e) {
                             draggedAssignmentId = parseInt(this.getAttribute('data-assignment-id'), 10);
                             const jpSelect = this.querySelector('.jp-select');
@@ -235,18 +241,20 @@
                             td.setAttribute('data-day', dayNum);
                             td.setAttribute('data-slot-id', slot.id);
 
-                            td.addEventListener('dragover', function (e) {
-                                e.preventDefault();
-                                this.classList.add('bg-primary/10');
-                            });
-                            td.addEventListener('dragleave', function () {
-                                this.classList.remove('bg-primary/10');
-                            });
-                            td.addEventListener('drop', function (e) {
-                                e.preventDefault();
-                                this.classList.remove('bg-primary/10');
-                                handleDrop(dayNum, slot.id);
-                            });
+                            if (editable) {
+                                td.addEventListener('dragover', function (e) {
+                                    e.preventDefault();
+                                    this.classList.add('bg-primary/10');
+                                });
+                                td.addEventListener('dragleave', function () {
+                                    this.classList.remove('bg-primary/10');
+                                });
+                                td.addEventListener('drop', function (e) {
+                                    e.preventDefault();
+                                    this.classList.remove('bg-primary/10');
+                                    handleDrop(dayNum, slot.id);
+                                });
+                            }
 
                             tr.appendChild(td);
                             return;
@@ -277,12 +285,12 @@
                             td.className = 'p-1.5 border-r last:border-r-0 border-gray-200 dark:border-gray-700 align-top h-16';
                             td.innerHTML = `
                                 <div class="h-full min-h-[52px] p-2 rounded-md bg-primary/10 border border-primary/30 text-gray-800 dark:text-gray-100 relative flex flex-col justify-between">
-                                    <button
+                                    ${editable ? `<button
                                         type="button"
                                         data-uid="${matched.uid}"
                                         class="remove-draft-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600"
                                         title="Hapus jadwal"
-                                    >&times;</button>
+                                    >&times;</button>` : ''}
                                     <div>
                                         <div class="font-semibold text-xs text-primary pr-5 leading-tight">${assignment?.subject_name || '-'}</div>
                                         <div class="text-[11px] text-gray-600 dark:text-gray-300 mt-0.5 truncate">${assignment?.teacher_name || '-'}</div>
@@ -291,7 +299,7 @@
                                 </div>
                             `;
 
-                            td.querySelector('.remove-draft-btn').addEventListener('click', function () {
+                            td.querySelector('.remove-draft-btn')?.addEventListener('click', function () {
                                 const uid = this.getAttribute('data-uid');
                                 draftSchedules = draftSchedules.filter(s => s.uid !== uid);
                                 renderAssignments();
@@ -352,7 +360,7 @@
                 renderTimetable();
             }
 
-            document.getElementById('save-schedule-btn').addEventListener('click', async function () {
+            document.getElementById('save-schedule-btn')?.addEventListener('click', async function () {
                 const btn = this;
                 btn.disabled = true;
 

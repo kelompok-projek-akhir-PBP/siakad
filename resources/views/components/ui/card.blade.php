@@ -5,13 +5,15 @@
     'footer' => null,
     'hover' => false,
     'flush' => false,
+    'overflow' => 'hidden',
 ])
 
 @php
     $hoverClass = $hover ? 'transition-all duration-200 hover:border-primary/40 hover:shadow-md' : '';
+    $overflowClass = $overflow === 'visible' ? 'overflow-visible' : 'overflow-hidden';
 @endphp
 
-<div {{ $attributes->merge(['class' => "bg-surface rounded-xl border border-line shadow-xs overflow-hidden transition-colors duration-200 {$hoverClass}"]) }}>
+<div {{ $attributes->merge(['class' => "bg-surface rounded-xl border border-line shadow-xs {$overflowClass} transition-colors duration-200 {$hoverClass}"]) }}>
     @if ($header || $title)
         <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
             @if ($header)

@@ -22,7 +22,7 @@
 
     <div class="mt-4 grid grid-cols-12 gap-4">
         <div class="col-span-12 lg:col-span-7">
-            @include('pages.dashboard._schedule', ['rows' => $data['schedule'], 'mode' => 'teacher'])
+            @include('pages.dashboard.schedule', ['isStudent' => false])
         </div>
 
         <div class="col-span-12 space-y-4 lg:col-span-5">
@@ -65,7 +65,14 @@
                             <x-ui.badge variant="primary" size="sm">{{ $class->class_enrollments_count }} siswa</x-ui.badge>
                         </div>
                     @endforeach
-                    <p class="px-5 py-3 text-xs text-fg-muted">Rekap nilai dan presensi kelas akan muncul di sini setelah modulnya tersedia.</p>
+                    <div class="flex flex-wrap gap-2 px-5 py-3">
+                        @can('academic.report-card.view')
+                            <x-ui.button :href="route('reports.index')" variant="outline" size="sm">Rapor Kelas</x-ui.button>
+                        @endcan
+                        @can('academic.attendance.view')
+                            <x-ui.button :href="route('attendances.index')" variant="outline" size="sm">Absensi</x-ui.button>
+                        @endcan
+                    </div>
                 </x-ui.card>
             @endif
         </div>

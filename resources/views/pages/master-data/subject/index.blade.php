@@ -5,6 +5,7 @@
     </header>
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-12 md:col-span-4">
+            @can('master-data.subject.create')
             <x-ui.card title="Buat Mata Pelajaran Baru">
                 <form action="{{ route('subjects.store') }}" method="POST">
                     @csrf
@@ -76,15 +77,17 @@
                     </div>
                 </form>
             </x-ui.card>
+            @endcan
         </div>
         <div class="col-span-12 md:col-span-8">
             <x-ui.card title="Data Mata Pelajaran">
                 <x-ui.datatable
                     :headers="['No', 'Nama', 'KKM', 'Bobot (A/T/U)', 'Aktif', 'Aksi']"
                     :search-url="route('subjects.index')"
-                    :bulk-delete-url="route('subjects.destroy', 'bulk')"
+                    :bulk-delete-url="auth()->user()?->can('master-data.subject.delete') ? route('subjects.destroy', 'bulk') : null"
                     search-placeholder="Cari Mata Pelajaran..."
                     :paginator="$subjects"
+                    empty-message="Belum ada data mata pelajaran."
                 >
                     @foreach ($subjects as $index => $item)
                         <tr class="text-center">
@@ -115,9 +118,12 @@
                             </td>
                             <td class="px-3">
                                 <div class="flex gap-1 items-center justify-center">
+                                    @can('master-data.subject.edit')
                                     <x-ui.button onclick="window.location.href='{{ route('subjects.edit', $item->id) }}'" type="button" variant="primary" size="sm">
                                         <x-lucide-pencil class="w-4 h-4" />
                                     </x-ui.button>
+                                    @endcan
+                                    @can('master-data.subject.delete')
                                     <form action="{{ route('subjects.destroy', $item->id) }}" method="POST" class="delete-form">
                                         @csrf
                                         @method('DELETE')
@@ -125,6 +131,7 @@
                                             <x-lucide-trash class="w-4 h-4" />
                                         </x-ui.button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

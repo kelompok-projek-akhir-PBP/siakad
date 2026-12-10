@@ -4,10 +4,12 @@
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Role</h1>
         </div>
         <div>
+            @can('administration.role.create')
             <x-ui.button href="{{ route('roles.create') }}" variant="primary">
                 <x-lucide-plus class="w-4 h-4" />
                 Tambah Role
             </x-ui.button>
+            @endcan
         </div>
     </header>
     <hr class="border-gray-200 dark:border-gray-800 my-5">
@@ -16,9 +18,10 @@
         <x-ui.datatable
             :headers="['No', 'Nama Role', 'Jumlah Permission', 'Aksi']"
             :search-url="route('roles.index')"
-            :bulk-delete-url="route('roles.destroy', 'bulk')"
+            :bulk-delete-url="auth()->user()?->can('administration.role.delete') ? route('roles.destroy', 'bulk') : null"
             search-placeholder="Cari Role..."
             :paginator="$roles"
+            empty-message="Belum ada data role."
         >
             @forelse ($roles as $index => $item)
                 <tr class="text-center">
@@ -39,6 +42,7 @@
                     </td>
                     <td class="px-3">
                         <div class="flex gap-1 items-center justify-center">
+                            @can('administration.role.edit')
                             <x-ui.button
                                 onclick="window.location.href='{{ route('roles.edit', $item->id) }}'"
                                 type="button"
@@ -47,7 +51,9 @@
                             >
                                 <x-lucide-pencil class="w-4 h-4" />
                             </x-ui.button>
+                            @endcan
 
+                            @can('administration.role.delete')
                             <form action="{{ route('roles.destroy', $item->id) }}" method="POST" class="delete-form">
                                 @csrf
                                 @method('DELETE')
@@ -55,6 +61,7 @@
                                     <x-lucide-trash class="w-4 h-4" />
                                 </x-ui.button>
                             </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>

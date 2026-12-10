@@ -17,8 +17,7 @@ class TeacherDashboard
     public function __construct(
         private RoomSummary $summary,
         private ScheduleBoard $board,
-    ) {
-    }
+    ) {}
 
     public function build(User $user): array
     {
