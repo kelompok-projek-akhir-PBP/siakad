@@ -1,120 +1,59 @@
 <x-layout.main title="Semester">
-    <header class="mb-3">
-        <h1 class="font-semibold text-gray-800 dark:text-gray-200">Semester</h1>
-        <hr class="border-gray-200 dark:border-gray-800 my-5">
-    </header>
-    <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 md:col-span-4">
-            <x-ui.card title="Buat Semester Baru">
-                <form action="{{ route('semesters.store') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <x-ui.select name="academic_year_id" id="academic_year_id" label="Tahun Ajaran" placeholder="Pilih Tahun Ajaran" required>
-                            @foreach ($academicYears as $year)
-                                <x-ui.option value="{{ $year->id }}" :selected="old('academic_year_id') == $year->id">
-                                    {{ $year->name }}
-                                </x-ui.option>
-                            @endforeach
-                        </x-ui.select>
-                    </div>
-                    <div class="mb-3">
-                        <x-ui.select name="type" id="type" label="Tipe Semester" placeholder="Pilih Tipe" required>
-                            <x-ui.option value="ganjil" :selected="old('type') === 'ganjil'">Ganjil</x-ui.option>
-                            <x-ui.option value="genap" :selected="old('type') === 'genap'">Genap</x-ui.option>
-                        </x-ui.select>
-                    </div>
-                    <div class="grid grid-cols-12 gap-4 mb-3">
-                        <div class="col-span-12 md:col-span-6">
-                            <x-ui.input
-                                name="start_date"
-                                id="start_date"
-                                type="date"
-                                label="Tanggal Mulai"
-                                value="{{ old('start_date') }}"
-                                required
-                            />
+    <x-ui.page-header title="Semester" subtitle="Setiap tahun ajaran punya semester ganjil dan genap. Semester aktif menjadi acuan seluruh modul.">
+        <x-slot:actions>
+            <x-ui.button onclick="document.getElementById('create-modal').showModal()">
+                <x-lucide-plus class="h-4 w-4" /> Tambah semester
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    <x-ui.card>
+        <x-ui.datatable
+            :headers="['No', 'Tahun Ajaran', 'Tipe', 'Mulai', 'Selesai', 'Status', 'Aksi']"
+            :search-url="route('semesters.index')"
+            :bulk-delete-url="route('semesters.destroy', 'bulk')"
+            search-placeholder="Cari semester (ganjil/genap)..."
+            :paginator="$semesters"
+        >
+            @foreach ($semesters as $index => $item)
+                <tr class="text-center">
+                    <td class="px-4 py-3">
+                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox class="cursor-pointer rounded border-line-strong accent-primary">
+                    </td>
+                    <td>{{ $semesters->firstItem() + $index }}</td>
+                    <td class="font-medium text-fg">{{ $item->academic_year?->name ?? '-' }}</td>
+                    <td><x-ui.badge variant="light" size="sm">{{ ucfirst($item->type) }}</x-ui.badge></td>
+                    <td class="text-fg-soft">{{ \Carbon\Carbon::parse($item->start_date)->locale('id')->translatedFormat('d M Y') }}</td>
+                    <td class="text-fg-soft">{{ \Carbon\Carbon::parse($item->end_date)->locale('id')->translatedFormat('d M Y') }}</td>
+                    <td><x-ui.active-badge :active="$item->is_active" /></td>
+                    <td>
+                        <div class="flex items-center justify-center gap-0.5">
+                            <x-ui.icon-button icon="pencil" title="Edit" :href="route('semesters.edit', $item->id)" />
+                            <form action="{{ route('semesters.destroy', $item->id) }}" method="POST" class="delete-form">
+                                @csrf
+                                @method('DELETE')
+                                <x-ui.icon-button icon="trash-2" title="Hapus" tone="danger" type="submit" />
+                            </form>
                         </div>
-                        <div class="col-span-12 md:col-span-6">
-                            <x-ui.input
-                                name="end_date"
-                                id="end_date"
-                                type="date"
-                                label="Tanggal Selesai"
-                                value="{{ old('end_date') }}"
-                                required
-                            />
-                        </div>
-                    </div>
-                    <div class="mb-3 text-end">
-                        <input id="is_active" name="is_active_checkbox" type="checkbox" class="rounded border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-primary focus:ring-primary">
-                        <label for="is_active" class="select-none cursor-pointer text-sm text-gray-700 dark:text-gray-300">Semester Aktif</label>
-                    </div>
-                    <div class="my-5 grid grid-cols-12 gap-2">
-                        <div class="col-span-12">
-                            <x-ui.button type="submit" variant="primary" class="w-full">Kirim</x-ui.button>
-                        </div>
-                        <div class="col-span-12">
-                            <x-ui.button type="reset" variant="outline" class="w-full">Reset</x-ui.button>
-                        </div>
-                    </div>
-                </form>
-            </x-ui.card>
-        </div>
-        <div class="col-span-12 md:col-span-8">
-            <x-ui.card title="Data Semester">
-                <x-ui.datatable
-                    :headers="['No', 'Tahun Ajaran', 'Tipe', 'Tanggal Mulai', 'Tanggal Selesai', 'Aktif', 'Aksi']"
-                    :search-url="route('semesters.index')"
-                    :bulk-delete-url="route('semesters.destroy', 'bulk')"
-                    search-placeholder="Cari Semester (ganjil/genap)..."
-                    :paginator="$semesters"
-                >
-                    @foreach ($semesters as $index => $item)
-                        <tr class="text-center">
-                            <td class="px-4 py-3">
-                                <input
-                                    type="checkbox"
-                                    value="{{ $item->id }}"
-                                    data-row-checkbox
-                                    class="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-primary focus:ring-primary cursor-pointer"
-                                >
-                            </td>
-                            <td class="p-3">{{ $semesters->firstItem() + $index }}</td>
-                            <td>{{ $item->academic_year?->name ?? '-' }}</td>
-                            <td class="capitalize">{{ $item->type }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->start_date)->locale('id')->translatedFormat('d F Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->end_date)->locale('id')->translatedFormat('d F Y') }}</td>
-                            <td>
-                                @if ($item->is_active)
-                                    <x-ui.badge variant="success">
-                                        <x-lucide-check-circle class="w-3.5 h-3.5" />
-                                        Aktif
-                                    </x-ui.badge>
-                                @else
-                                    <x-ui.badge variant="danger">
-                                        <x-lucide-x-circle class="w-3.5 h-3.5" />
-                                        Tidak Aktif
-                                    </x-ui.badge>
-                                @endif
-                            </td>
-                            <td class="px-3">
-                                <div class="flex gap-1 items-center justify-center">
-                                    <x-ui.button onclick="window.location.href='{{ route('semesters.edit', $item->id) }}'" type="button" variant="primary" size="sm">
-                                        <x-lucide-pencil class="w-4 h-4" />
-                                    </x-ui.button>
-                                    <form action="{{ route('semesters.destroy', $item->id) }}" method="POST" class="delete-form">
-                                        @csrf
-                                        @method('DELETE')
-                                        <x-ui.button type="submit" variant="danger" size="sm">
-                                            <x-lucide-trash class="w-4 h-4" />
-                                        </x-ui.button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </x-ui.datatable>
-            </x-ui.card>
-        </div>
-    </div>
+                    </td>
+                </tr>
+            @endforeach
+        </x-ui.datatable>
+    </x-ui.card>
+
+    <x-ui.modal id="create-modal" title="Tambah semester" maxWidth="lg">
+        <form id="create-form" action="{{ route('semesters.store') }}" method="POST">
+            @csrf
+            @include('pages.master-data.semester._fields', ['semester' => null])
+        </form>
+
+        <x-slot:footer>
+            <x-ui.button variant="outline" size="sm" onclick="document.getElementById('create-modal').close()">Batal</x-ui.button>
+            <x-ui.button type="submit" size="sm" form="create-form">Simpan</x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
+
+    @if ($errors->any())
+        <script>document.getElementById('create-modal').showModal();</script>
+    @endif
 </x-layout.main>

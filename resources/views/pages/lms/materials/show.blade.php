@@ -7,8 +7,8 @@
         </a>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
-            <div class="flex min-w-0 items-start gap-4">
-                <span class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-primary-light">
+            <div class="flex min-w-0 items-center gap-4">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-primary-light">
                     <x-lucide-file-text class="h-5 w-5" />
                 </span>
                 <div class="min-w-0">

@@ -47,7 +47,7 @@
                         @endif
                     </a>
                 @empty
-                    <p class="px-5 py-10 text-center text-sm text-fg-muted">Tidak ada tugas yang menunggu. Mantap.</p>
+                    <p class="px-5 py-10 text-center text-sm text-fg-muted">Tidak ada tugas yang menunggu.</p>
                 @endforelse
             </x-ui.card>
 
@@ -89,7 +89,7 @@
         <div class="col-span-12 lg:col-span-5">
             <x-ui.card title="Notifikasi" flush>
                 @forelse ($data['notifications'] as $notif)
-                    <a href="{{ route('notifications.open', $notif->id) }}" class="flex items-start gap-3 border-b border-line px-5 py-3.5 hover:bg-surface-muted/60 {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
+                    <a href="{{ route('notifications.open', $notif->id) }}" class="flex items-center gap-3 border-b border-line px-5 py-3.5 hover:bg-surface-muted/60 {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-primary-light">
                             <x-dynamic-component :component="'lucide-'.$notif->icon()" class="h-4 w-4" />
                         </span>

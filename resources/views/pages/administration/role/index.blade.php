@@ -1,70 +1,52 @@
-<x-layout.main title="Role">
-    <header class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-            <h1 class="font-semibold text-gray-800 dark:text-gray-200">Role</h1>
-        </div>
-        <div>
-            <x-ui.button href="{{ route('roles.create') }}" variant="primary">
-                <x-lucide-plus class="w-4 h-4" />
-                Tambah Role
-            </x-ui.button>
-        </div>
-    </header>
-    <hr class="border-gray-200 dark:border-gray-800 my-5">
+@php $protected = ['superadmin', 'admin', 'teacher', 'student']; @endphp
 
-    <x-ui.card title="Data Role">
+<x-layout.main title="Role">
+    <x-ui.page-header title="Role" subtitle="Kelompok hak akses pengguna. Role bawaan tidak bisa dihapus.">
+        <x-slot:actions>
+            <x-ui.button :href="route('roles.create')">
+                <x-lucide-plus class="h-4 w-4" /> Tambah role
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    <x-ui.card>
         <x-ui.datatable
-            :headers="['No', 'Nama Role', 'Jumlah Permission', 'Aksi']"
+            :headers="['No', ['label' => 'Nama Role', 'align' => 'left'], 'Hak Akses', 'Aksi']"
             :search-url="route('roles.index')"
             :bulk-delete-url="route('roles.destroy', 'bulk')"
-            search-placeholder="Cari Role..."
+            search-placeholder="Cari role..."
             :paginator="$roles"
         >
-            @forelse ($roles as $index => $item)
+            @foreach ($roles as $index => $item)
+                @php $isProtected = in_array($item->name, $protected, true); @endphp
                 <tr class="text-center">
                     <td class="px-4 py-3">
-                        <input
-                            type="checkbox"
-                            value="{{ $item->id }}"
-                            data-row-checkbox
-                            class="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-primary focus:ring-primary cursor-pointer"
-                        >
+                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox
+                               @disabled($isProtected)
+                               class="cursor-pointer rounded border-line-strong accent-primary disabled:cursor-not-allowed disabled:opacity-40">
                     </td>
-                    <td class="p-3">{{ $roles->firstItem() + $index }}</td>
-                    <td class="font-medium text-gray-800 dark:text-gray-100 capitalize">{{ $item->name }}</td>
+                    <td>{{ $roles->firstItem() + $index }}</td>
+                    <td class="text-left">
+                        <span class="font-medium capitalize text-fg">{{ $item->name }}</span>
+                        @if ($isProtected)
+                            <x-ui.badge variant="neutral" size="sm" class="ml-2">Bawaan</x-ui.badge>
+                        @endif
+                    </td>
+                    <td><x-ui.badge variant="light" size="sm">{{ $item->permissions_count }} izin</x-ui.badge></td>
                     <td>
-                        <x-ui.badge variant="primary">
-                            {{ $item->permissions_count }} Permission
-                        </x-ui.badge>
-                    </td>
-                    <td class="px-3">
-                        <div class="flex gap-1 items-center justify-center">
-                            <x-ui.button
-                                onclick="window.location.href='{{ route('roles.edit', $item->id) }}'"
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                            >
-                                <x-lucide-pencil class="w-4 h-4" />
-                            </x-ui.button>
-
-                            <form action="{{ route('roles.destroy', $item->id) }}" method="POST" class="delete-form">
-                                @csrf
-                                @method('DELETE')
-                                <x-ui.button type="submit" variant="danger" size="sm">
-                                    <x-lucide-trash class="w-4 h-4" />
-                                </x-ui.button>
-                            </form>
+                        <div class="flex items-center justify-center gap-0.5">
+                            <x-ui.icon-button icon="pencil" title="Edit" :href="route('roles.edit', $item->id)" />
+                            @unless ($isProtected)
+                                <form action="{{ route('roles.destroy', $item->id) }}" method="POST" class="delete-form">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-ui.icon-button icon="trash-2" title="Hapus" tone="danger" type="submit" />
+                                </form>
+                            @endunless
                         </div>
                     </td>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="5" class="p-6 text-center text-gray-500 dark:text-gray-400">
-                        Belum ada data role.
-                    </td>
-                </tr>
-            @endforelse
+            @endforeach
         </x-ui.datatable>
     </x-ui.card>
 </x-layout.main>

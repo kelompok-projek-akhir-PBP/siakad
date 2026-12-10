@@ -47,9 +47,9 @@
             <x-ui.card title="Pengguna terbaru" flush>
                 @foreach ($system['latest'] as $account)
                     <a href="{{ route('users.edit', $account->id) }}" class="flex items-center gap-3 border-b border-line px-5 py-3 last:border-b-0 hover:bg-surface-muted/60">
-                        <x-ui.avatar :name="$account->name" size="sm" />
+                        <x-ui.avatar :name="$account->display_name" size="sm" />
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium text-fg">{{ $account->name }}</p>
+                            <p class="truncate text-sm font-medium text-fg">{{ $account->display_name }}</p>
                             <p class="truncate text-xs text-fg-muted">{{ $account->email }}</p>
                         </div>
                         <div class="flex shrink-0 items-center gap-2">
