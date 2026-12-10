@@ -27,7 +27,7 @@ class ClassroomUpdateRequest extends FormRequest
             'major_id' => 'required|exists:majors,id',
             'teacher_id' => 'nullable|exists:teachers,id',
             'grade_level' => 'required|integer|min:1|max:12',
-            'class_number' => 'required|string|max:50',
+            'class_number' => 'required|integer|min:1|max:99',
             'student_ids' => 'nullable|array',
             'student_ids.*' => 'exists:students,id',
         ];

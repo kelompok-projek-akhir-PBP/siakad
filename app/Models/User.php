@@ -65,4 +65,9 @@ class User extends Authenticatable
 
         return strtoupper(mb_substr($displayName, 0, 2));
     }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->student?->name ?? $this->teacher?->name ?? $this->name;
+    }
 }

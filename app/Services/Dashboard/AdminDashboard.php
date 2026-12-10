@@ -55,7 +55,7 @@ class AdminDashboard
                 ->whereDoesntHave('teacher')->count(),
             'studentNoProfile' => User::whereHas('roles', fn ($q) => $q->where('name', 'student'))
                 ->whereDoesntHave('student')->count(),
-            'latest' => User::with('roles')->latest()->limit(5)->get(),
+            'latest' => User::with(['roles', 'student', 'teacher'])->latest()->limit(5)->get(),
         ];
     }
 
