@@ -65,6 +65,11 @@
         background-color: var(--canvas);
         color: var(--fg);
     }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+    }
 }
 
 /* ===== Toast (toastr / PHPFlasher) ===== */
@@ -95,7 +100,8 @@
 
 #toast-container > .toast::before {
     content: 'i';
-    position: absolute; left: 1rem; top: .875rem;
+    position: absolute; left: 1rem; top: calc(50% - 1.5px);
+    transform: translateY(-50%);
     display: flex; align-items: center; justify-content: center;
     width: 1.5rem; height: 1.5rem; border-radius: 9999px;
     font-size: .8rem; font-weight: 700; line-height: 1;
@@ -115,3 +121,23 @@
     color: var(--fg-muted) !important; opacity: 1;
 }
 #toast-container .toast-close-button:hover { color: var(--fg) !important; }
+
+#toast-container > .toast:is(.toast-success, .toast-error, .toast-warning, .toast-info) {
+    background-image: none !important;
+}
+
+
+input[type='file']::file-selector-button {
+    margin-right: .75rem;
+    border: 0;
+    border-radius: .5rem;
+    padding: .375rem .75rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+input[type='file']::file-selector-button:hover {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+}

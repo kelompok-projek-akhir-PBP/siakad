@@ -24,35 +24,18 @@
                 ['label' => 'Guru', 'icon' => 'user-check', 'url' => route('teachers.index'), 'active' => request()->routeIs('teachers.*'), 'can' => 'master-data.teacher.view'],
             ],
         ],
-        [
+                [
             'group' => 'Akademik',
             'items' => [
                 ['label' => 'Kelas', 'icon' => 'school', 'url' => route('classrooms.index'), 'active' => request()->routeIs('classrooms.*'), 'can' => 'academic.classroom.view'],
                 ['label' => 'Penugasan Mengajar', 'icon' => 'book-open', 'url' => route('teaching-assignments.index'), 'active' => request()->routeIs('teaching-assignments.*'), 'can' => 'academic.teaching-assignment.view'],
                 ['label' => 'Jadwal Pelajaran', 'icon' => 'calendar-days', 'url' => route('schedules.index'), 'active' => request()->routeIs('schedules.*'), 'can' => 'academic.schedule.view'],
-            ],
-        ],
-        [
-            'group' => 'Pembelajaran',
-            'items' => [
-                [
-                    'label' => 'Ruang Mengajar',
-                    'icon' => 'graduation-cap',
-                    'url' => route('lms.teaching.index'),
-                    'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser),
-                    'can' => 'lms.mengajar',
-                ],
-                [
-                    'label' => 'Ruang Belajar',
-                    'icon' => 'book-open',
-                    'url' => route('lms.learning.index'),
-                    'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser),
-                    'can' => 'lms.belajar',
-                ],
+                ['label' => 'Ruang Mengajar', 'icon' => 'graduation-cap', 'url' => route('lms.teaching.index'), 'active' => request()->routeIs('lms.teaching.*') || ($onLms && ! request()->routeIs('lms.learning.*') && $isTeacherUser), 'can' => 'lms.mengajar', ],
+                ['label' => 'Ruang Belajar', 'icon' => 'book-open', 'url' => route('lms.learning.index'), 'active' => request()->routeIs('lms.learning.*') || ($onLms && ! request()->routeIs('lms.teaching.*') && ! $isTeacherUser), 'can' => 'lms.belajar', ],
                 ['label' => 'Kelola Ujian', 'icon' => 'clipboard-list', 'url' => route('cbt.admin.exams.index'), 'active' => request()->routeIs('cbt.admin.*'), 'can' => 'cbt.kelola'],
                 ['label' => 'Ujian Saya', 'icon' => 'clipboard-check', 'url' => route('cbt.exams.index'), 'active' => request()->routeIs('cbt.exams.*'), 'can' => 'cbt.ikut'],
             ],
-        ],
+        ], 
         [
             'group' => 'Sistem',
             'items' => [
