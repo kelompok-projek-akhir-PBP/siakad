@@ -4,9 +4,12 @@ namespace App\Services\Notification;
 
 use App\Models\AppNotification;
 use App\Models\ClassEnrollment;
+use App\Models\Classroom;
 use App\Models\Exam;
 use App\Models\LearningMaterial;
 use App\Models\LmsTask;
+use App\Models\ReportCard;
+use App\Models\SppBill;
 use App\Models\Student;
 use App\Models\TeachingAssignment;
 use App\Support\ClassroomName;
@@ -85,6 +88,70 @@ class NotificationService
         });
     }
 
+    /** @param iterable<SppBill> $bills */
+    public function sppBillsIssued(iterable $bills): int
+    {
+        return $this->safely(function () use ($bills): int {
+            $sent = 0;
+            foreach ($bills as $bill) {
+                $bill->loadMissing('student');
+                $period = $bill->period->locale('id')->translatedFormat('F Y');
+                $title = 'Tagihan SPP '.$period;
+                $message = 'Tagihan SPP '.$period.' sebesar Rp'.number_format($bill->amount, 0, ',', '.')
+                    .' jatuh tempo '.$bill->due_date->locale('id')->translatedFormat('d F Y').'.';
+                if ($this->alreadySentTo($bill->student->user_id, 'tagihan_spp', 'spp_bill', $bill->id, $message)) {
+                    continue;
+                }
+                $sent += $this->notifyUsers([$bill->student->user_id], 'tagihan_spp', $title, $message, 'spp_bill', $bill->id);
+            }
+
+            return $sent;
+        });
+    }
+
+    /** @param iterable<int> $studentIds */
+    public function classroomAssigned(Classroom $classroom, iterable $studentIds): int
+    {
+        return $this->safely(function () use ($classroom, $studentIds): int {
+            $classroom->loadMissing(['major', 'academic_year']);
+            $students = Student::whereIn('id', collect($studentIds)->map(fn ($id) => (int) $id)->unique())->get(['id', 'user_id']);
+            $sent = 0;
+            foreach ($students as $student) {
+                if ($this->alreadySentTo($student->user_id, 'kelas_baru', 'classroom', $classroom->id)) {
+                    continue;
+                }
+                $sent += $this->notifyUsers(
+                    [$student->user_id],
+                    'kelas_baru',
+                    'Penempatan kelas',
+                    'Kamu ditempatkan di kelas '.ClassroomName::of($classroom).' tahun ajaran '.$classroom->academic_year->name.'.',
+                    'classroom',
+                    $classroom->id,
+                );
+            }
+
+            return $sent;
+        });
+    }
+
+    public function reportCardPublished(ReportCard $report): int
+    {
+        return $this->safely(function () use ($report): int {
+            $report->loadMissing(['enrollment.student', 'enrollment.classroom.major', 'semester.academic_year']);
+            $semester = ucfirst($report->semester->type);
+
+            return $this->notifyUsers(
+                [$report->enrollment->student->user_id],
+                'rapor_terbit',
+                'Rapor '.$semester.' diterbitkan',
+                'Rapor '.$semester.' '.$report->semester->academic_year->name.' untuk kelas '
+                    .ClassroomName::of($report->enrollment->classroom).' sudah final dan dapat dilihat.',
+                'report_card',
+                $report->id,
+            );
+        });
+    }
+
     public function notifyUsers(iterable $userIds, string $type, string $title, string $message, string $refType, int $refId): int
     {
         $ids = collect($userIds)->map(fn ($id) => (int) $id)->unique()->values();
@@ -120,6 +187,16 @@ class NotificationService
         return AppNotification::where('type', $type)
             ->where('ref_type', $refType)
             ->where('ref_id', $refId)
+            ->exists();
+    }
+
+    private function alreadySentTo(int $userId, string $type, string $refType, int $refId, ?string $message = null): bool
+    {
+        return AppNotification::where('user_id', $userId)
+            ->where('type', $type)
+            ->where('ref_type', $refType)
+            ->where('ref_id', $refId)
+            ->when($message !== null, fn ($query) => $query->where('message', Str::limit($message, 255, '...')))
             ->exists();
     }
 

@@ -31,7 +31,7 @@
 
     <div class="mt-4 grid grid-cols-12 gap-4">
         <div class="col-span-12 lg:col-span-7">
-            @include('pages.dashboard._schedule', ['rows' => $data['schedule'], 'mode' => 'student'])
+            @include('pages.dashboard.schedule', ['isStudent' => true])
         </div>
 
         <div class="col-span-12 space-y-4 lg:col-span-5">

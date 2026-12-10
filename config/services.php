@@ -2,6 +2,12 @@
 
 return [
 
+    'xendit' => [
+        'secret_key' => env('XENDIT_SECRET_KEY'),
+        'webhook_token' => env('XENDIT_WEBHOOK_TOKEN'),
+        'return_base_url' => env('XENDIT_RETURN_BASE_URL', env('APP_URL')),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

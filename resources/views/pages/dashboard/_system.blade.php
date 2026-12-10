@@ -1,5 +1,5 @@
 @php
-    $roleNames = ['superadmin' => 'Super Admin', 'admin' => 'Administrator', 'teacher' => 'Guru', 'student' => 'Siswa', 'staff' => 'Staf'];
+    $roleNames = ['admin' => 'Administrator', 'teacher' => 'Guru', 'student' => 'Siswa', 'staff-akademik' => 'Staff Akademik', 'staff-keuangan' => 'Staff Keuangan'];
     $issues = [
         ['label' => 'Pengguna tanpa role', 'count' => $system['noRole']],
         ['label' => 'Akun guru tanpa data guru', 'count' => $system['teacherNoProfile']],

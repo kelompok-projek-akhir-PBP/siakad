@@ -23,9 +23,11 @@ class LoginController extends Controller
 
         if (! Auth::attempt($request->only(['email', 'password']), isset($request->remember))) {
             toastr()->error('Email atau password salah!');
+
             return back();
         }
-        $request->session()->regenerate(); 
+        $request->session()->regenerate();
+
         return redirect()->intended(route('dashboard.index'));
     }
 

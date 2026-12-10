@@ -1,10 +1,19 @@
-@props(['title' => null, 'subtitle' => null, 'header' => null, 'footer' => null, 'hover' => false, 'flush' => false])
+@props([
+    'title' => null,
+    'subtitle' => null,
+    'header' => null,
+    'footer' => null,
+    'hover' => false,
+    'flush' => false,
+    'overflow' => 'hidden',
+])
 
 @php
     $hoverClass = $hover ? 'transition-colors hover:border-primary/40' : '';
+    $overflowClass = $overflow === 'visible' ? 'overflow-visible' : 'overflow-hidden';
 @endphp
 
-<div {{ $attributes->merge(['class' => "overflow-hidden rounded-xl border border-line bg-surface shadow-xs {$hoverClass}"]) }}>
+<div {{ $attributes->merge(['class' => "{$overflowClass} rounded-xl border border-line bg-surface shadow-xs {$hoverClass}"]) }}>
     @if ($header || $title)
         <div class="flex items-center justify-between border-b border-line px-5 py-4">
             @if ($header)

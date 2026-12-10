@@ -33,6 +33,8 @@ class AppNotification extends Model
             'learning_material' => route('lms.materials.show', $this->ref_id),
             'lms_task' => route('lms.tasks.show', $this->ref_id),
             'exam' => route('cbt.exams.show', $this->ref_id),
+            'spp_bill' => route('spp.show', $this->ref_id),
+            'report_card' => route('reports.show', $this->ref_id),
             default => null,
         };
     }
@@ -43,6 +45,9 @@ class AppNotification extends Model
             'materi_baru' => 'book-open',
             'tugas_baru' => 'clipboard-list',
             'hasil_ujian' => 'clipboard-check',
+            'tagihan_spp' => 'receipt',
+            'kelas_baru' => 'school',
+            'rapor_terbit' => 'file-check',
             default => 'bell',
         };
     }

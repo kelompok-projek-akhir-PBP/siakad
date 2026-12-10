@@ -19,7 +19,39 @@ class PermissionSeeder extends Seeder
     ];
 
     private const ACTIONS = ['view', 'create', 'edit', 'delete'];
-    private const EXTRA = ['lms.mengajar', 'lms.belajar', 'cbt.kelola', 'cbt.ikut', 'profile.view', 'profile.edit'];
+
+    private const EXTRA = [
+        'dashboard.view',
+        'dashboard.identity',
+        'notifications.view',
+        'profile.view',
+        'profile.edit',
+
+        'master-data.student.import',
+        'master-data.teacher.import',
+
+        'academic.schedule.self',
+        'academic.attendance.view',
+        'academic.attendance.manage',
+        'academic.gradebook.view',
+        'academic.gradebook.manage',
+        'academic.report-card.view',
+        'academic.report-card.manage',
+        'academic.report-card.self',
+        'academic.promotion.view',
+        'academic.promotion.decide',
+        'academic.promotion.apply',
+        'academic.promotion.settings',
+
+        'lms.mengajar',
+        'lms.belajar',
+        'cbt.kelola',
+        'cbt.ikut',
+
+        'finance.spp.view',
+        'finance.spp.manage',
+        'finance.spp.self',
+    ];
 
     public function run(): void
     {
@@ -35,7 +67,7 @@ class PermissionSeeder extends Seeder
                     }
                 }
             }
-            $names = array_merge($names, self::EXTRA);
+            $names = array_values(array_unique(array_merge($names, self::EXTRA)));
 
             $permissions = collect($names)->mapWithKeys(fn (string $name) => [
                 $name => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
@@ -51,21 +83,46 @@ class PermissionSeeder extends Seeder
             $map = [
                 'superadmin' => $names,
                 'admin' => $names,
-                'staff' => array_values(array_unique([...$viewOnly, 'profile.view', 'profile.edit'])),
+                'staff' => array_values(array_unique([
+                    ...$viewOnly,
+                    'profile.view',
+                    'profile.edit',
+                    'finance.spp.manage',
+                ])),
                 'teacher' => [
-                    'lms.mengajar',
+                    'dashboard.view',
+                    'dashboard.identity',
+                    'notifications.view',
+                    'profile.view',
+                    'profile.edit',
+                    'master-data.student.view',
+                    'master-data.subject.view',
                     'academic.classroom.view',
                     'academic.teaching-assignment.view',
                     'academic.schedule.view',
-                    'profile.view',
-                    'profile.edit',
+                    'academic.attendance.view',
+                    'academic.attendance.manage',
+                    'academic.gradebook.view',
+                    'academic.gradebook.manage',
+                    'academic.report-card.view',
+                    'academic.report-card.manage',
+                    'academic.promotion.view',
+                    'academic.promotion.decide',
+                    'lms.mengajar',
+                    'cbt.kelola',
                 ],
                 'student' => [
-                    'lms.belajar',
-                    'cbt.ikut',
-                    'academic.schedule.view',
+                    'dashboard.view',
+                    'dashboard.identity',
+                    'notifications.view',
                     'profile.view',
                     'profile.edit',
+                    'academic.schedule.view',
+                    'academic.schedule.self',
+                    'academic.report-card.self',
+                    'lms.belajar',
+                    'cbt.ikut',
+                    'finance.spp.self',
                 ],
             ];
 

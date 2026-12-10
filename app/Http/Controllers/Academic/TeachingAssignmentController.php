@@ -17,6 +17,7 @@ class TeachingAssignmentController extends Controller
 {
     public function index(Request $request): View
     {
+        $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
         $activeSemester = Semester::where('is_active', true)->first();
         $selectedSemesterId = $request->has('semester_id')
             ? $request->input('semester_id')
@@ -52,7 +53,8 @@ class TeachingAssignmentController extends Controller
             ->orderBy('grade_level')
             ->orderBy('major_id')
             ->orderBy('class_number')
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
         $semesters = Semester::with('academic_year')->orderBy('id', 'desc')->get();
         $majors = Major::where('is_active', true)->orderBy('name')->get();

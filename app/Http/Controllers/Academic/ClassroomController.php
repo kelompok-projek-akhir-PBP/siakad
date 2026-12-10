@@ -8,14 +8,23 @@ use App\Http\Requests\Academic\Classroom\ClassroomUpdateRequest;
 use App\Models\AcademicYear;
 use App\Models\ClassEnrollment;
 use App\Models\Classroom;
+use App\Models\GradingPolicy;
 use App\Models\Major;
+use App\Models\PromotionDecision;
+use App\Models\ReportCard;
 use App\Models\Student;
+use App\Models\StudentGrade;
 use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Services\Notification\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ClassroomController extends Controller
 {
+    public function __construct(private NotificationService $notifications) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -91,7 +100,7 @@ class ClassroomController extends Controller
         $studentIds = $validated['student_ids'] ?? [];
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($validated, $studentIds) {
+        $classroom = DB::transaction(function () use ($validated, $studentIds) {
             $classroom = Classroom::create($validated);
 
             foreach ($studentIds as $studentId) {
@@ -101,7 +110,11 @@ class ClassroomController extends Controller
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $classroom;
         });
+
+        $this->notifications->classroomAssigned($classroom, $studentIds);
 
         toastr()->success('Berhasil menambahkan data kelas');
 
@@ -157,7 +170,21 @@ class ClassroomController extends Controller
         $studentIds = $validated['student_ids'] ?? [];
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($classroom, $validated, $studentIds) {
+        $addedStudentIds = DB::transaction(function () use ($classroom, $validated, $studentIds) {
+            $protected = ClassEnrollment::where('classroom_id', $classroom->id)
+                ->where(function ($query): void {
+                    $query->whereIn('id', ReportCard::select('class_enrollment_id'))
+                        ->orWhereIn('id', PromotionDecision::select('class_enrollment_id'))
+                        ->orWhereIn('id', PromotionDecision::whereNotNull('target_enrollment_id')->select('target_enrollment_id'));
+                });
+            $submitted = StudentGrade::whereIn('teaching_assignment_id', TeachingAssignment::where('classroom_id', $classroom->id)->select('id'))->where('status', 'submitted');
+            if ((clone $protected)->whereNotIn('student_id', $studentIds)->exists()
+                || (clone $submitted)->whereNotIn('student_id', $studentIds)->exists()
+                || (((int) $validated['academic_year_id'] !== $classroom->academic_year_id
+                    || (int) $validated['grade_level'] !== $classroom->grade_level || (int) $validated['major_id'] !== $classroom->major_id)
+                    && ($protected->exists() || $submitted->exists()))) {
+                throw ValidationException::withMessages(['student_ids' => 'Keanggotaan kelas yang sudah memiliki rapor atau keputusan kenaikan tidak dapat dihapus atau dipindah tahun.']);
+            }
             $classroom->update($validated);
 
             ClassEnrollment::where('classroom_id', $classroom->id)
@@ -168,14 +195,19 @@ class ClassroomController extends Controller
                 ->pluck('student_id')
                 ->all();
 
-            foreach (array_diff($studentIds, $existingIds) as $studentId) {
+            $addedStudentIds = array_values(array_diff($studentIds, $existingIds));
+            foreach ($addedStudentIds as $studentId) {
                 ClassEnrollment::create([
                     'classroom_id' => $classroom->id,
                     'academic_year_id' => $classroom->academic_year_id,
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $addedStudentIds;
         });
+
+        $this->notifications->classroomAssigned($classroom, $addedStudentIds);
 
         toastr()->success('Berhasil memperbarui data kelas');
 
@@ -187,6 +219,13 @@ class ClassroomController extends Controller
      */
     public function destroy(Request $request, string $id)
     {
+        $classroomIds = $request->filled('ids') ? (array) $request->input('ids') : [$id];
+        $enrollmentIds = ClassEnrollment::whereIn('classroom_id', $classroomIds)->select('id');
+        if (ReportCard::whereIn('class_enrollment_id', clone $enrollmentIds)->exists()
+            || PromotionDecision::whereIn('class_enrollment_id', clone $enrollmentIds)->orWhereIn('target_classroom_id', $classroomIds)->exists()
+            || GradingPolicy::whereIn('teaching_assignment_id', TeachingAssignment::whereIn('classroom_id', $classroomIds)->select('id'))->exists()) {
+            throw ValidationException::withMessages(['classroom' => 'Kelas yang sudah dipakai penilaian, rapor, atau kenaikan tidak dapat dihapus.']);
+        }
         if ($request->filled('ids')) {
             $ids = (array) $request->input('ids');
             Classroom::whereIn('id', $ids)->delete();

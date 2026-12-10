@@ -5,8 +5,10 @@
     'searchPlaceholder' => 'Cari data...',
     'perPageOptions' => [10, 25, 50, 100],
     'paginator' => null,
+    'queryParams' => [],
     'emptyTitle' => 'Belum ada data',
     'emptyDescription' => null,
+    'emptyMessage' => null,
 ])
 
 @php
@@ -20,10 +22,17 @@
     };
     $isEmpty = trim((string) $slot) === '';
     $colspan = max(1, $columns->count() + ($bulkDeleteUrl ? 1 : 0));
+    $resolvedEmptyTitle = $emptyMessage ?? $emptyTitle;
 @endphp
 
 <div id="{{ $tableId }}" class="space-y-4">
     <form action="{{ $searchUrl }}" method="GET" class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        @foreach ($queryParams as $name => $value)
+            @if (is_scalar($value))
+                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+            @endif
+        @endforeach
+
         <div class="flex flex-wrap items-center gap-2">
             {{ $filters ?? '' }}
         </div>
@@ -86,7 +95,7 @@
                                         <x-lucide-inbox class="h-5 w-5" />
                                     </span>
                                     <p class="mt-3 text-sm font-medium text-fg">
-                                        {{ request('search') ? 'Tidak ada hasil yang cocok' : $emptyTitle }}
+                                        {{ request('search') ? 'Tidak ada hasil yang cocok' : $resolvedEmptyTitle }}
                                     </p>
                                     <p class="mt-1 text-xs text-fg-muted">
                                         {{ request('search') ? 'Coba kata kunci atau filter lain.' : $emptyDescription }}
@@ -115,6 +124,27 @@
         </div>
     @endif
 </div>
+
+<script>
+    (function () {
+        const container = document.getElementById('{{ $tableId }}');
+        if (!container) return;
+
+        const perPageSelect = container.querySelector('select[name="per_page"]');
+        if (!perPageSelect) return;
+
+        perPageSelect.addEventListener('change', function () {
+            const form = this.closest('form');
+            if (!form) return;
+
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    })();
+</script>
 
 @if ($bulkDeleteUrl)
     <script>
