@@ -11,11 +11,6 @@ class RoleSeeder extends Seeder
 {
     use SeedsWithRetry;
 
-    /**
-     * Nama role tetap bahasa Inggris untuk guru/siswa karena kode memakai
-     * hasRole('teacher') / hasRole('student'). Label "Guru"/"Siswa" sudah
-     * ditampilkan di sidebar dan dashboard.
-     */
     public const ROLES = ['superadmin', 'admin', 'staff', 'teacher', 'student'];
 
     public function run(): void
