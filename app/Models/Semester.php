@@ -15,4 +15,9 @@ class Semester extends Model
     public function teaching_assignments(){
         return $this->hasMany(TeachingAssignment::class);
     }
+
+    public function getLabelAttribute(): string
+    {
+        return ($this->academic_year?->name ?? '-').' Semester '.ucfirst($this->type);
+    }
 }

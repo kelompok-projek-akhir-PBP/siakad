@@ -2,32 +2,20 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use Database\Seeders\Concerns\SeedsWithRetry;
+use Database\Seeders\Simulation\SimulationData;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use SeedsWithRetry;
+
     public function run(): void
     {
-        $superadmin = User::firstOrCreate(
-            ['email' => 'superadmin@gmail.com'],
-            [
-                'name' => 'Superadmin',
-                'password' => 'password',
-            ]
-        );
-        $superadmin->assignRole('admin');
-
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name' => 'Admin',
-                'password' => 'password',
-            ]
-        );
-        $admin->assignRole('admin');
+        $this->step('Akun superadmin, admin, staff', function () {
+            SimulationData::account('superadmin@gmail.com', 'Super Admin', 'superadmin');
+            SimulationData::account('admin@gmail.com', 'Administrator', 'admin');
+            SimulationData::account('staff@gmail.com', 'Staf Tata Usaha', 'staff');
+        });
     }
 }

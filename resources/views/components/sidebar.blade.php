@@ -3,7 +3,6 @@
     $onLms = request()->routeIs('lms.*');
     $isTeacherUser = $currentUser?->hasRole('teacher') ?? false;
 
-    $showAll = config('siakad.sidebar_show_all');
 
     $menuGroups = [
         [
@@ -44,19 +43,6 @@
             ],
         ],
     ];
-
-    $menuGroups = collect($menuGroups)
-        ->map(function ($group) use ($currentUser, $showAll) {
-            $group['items'] = array_values(array_filter(
-                $group['items'],
-                fn ($item) => $showAll || empty($item['can']) || $currentUser?->can($item['can'])
-            ));
-
-            return $group;
-        })
-        ->filter(fn ($group) => ! empty($group['items']))
-        ->values()
-        ->all();
 
     $roleLabel = match ($currentUser?->getRoleNames()->first()) {
         'superadmin' => 'Super Admin',
