@@ -105,7 +105,7 @@ class RoleController extends Controller
 
         $role = Role::findOrFail($id);
         if (in_array($role->name, $protected, true)) {
-            toastr()->error('Role bawaan tidak bisa dihapus.');
+            toastr()->error('Role Utama tidak bisa dihapus.');
             return back();
         }
         $role->delete();

@@ -23,7 +23,7 @@ class PeriodSlotUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $periodSlotId = $this->route('period_slot');
+        $periodSlotId = $this->route('id');
 
         return [
             'slot_number' => ['required', 'integer', 'min:1', Rule::unique('period_slots', 'slot_number')->ignore($periodSlotId)],

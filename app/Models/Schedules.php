@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Schedules extends Model
 {
@@ -29,5 +30,10 @@ class Schedules extends Model
     public function end_slot(): BelongsTo
     {
         return $this->belongsTo(PeriodSlot::class, 'end_slot_id');
+    }
+
+    public function attendance_sessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class, 'schedule_id');
     }
 }

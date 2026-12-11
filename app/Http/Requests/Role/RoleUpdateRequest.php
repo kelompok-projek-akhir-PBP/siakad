@@ -23,7 +23,8 @@ class RoleUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $roleId = $this->route('role');
+        // Parameter route bernama {id} (lihat $permissionResource di routes/web.php)
+        $roleId = $this->route('id');
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($roleId)],

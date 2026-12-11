@@ -40,7 +40,7 @@ class TeacherImportController extends Controller
     public function import(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:aktif,tidak aktif'],
+            'status' => ['required', 'in:aktif,tidak_aktif'],
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
         ]);
 

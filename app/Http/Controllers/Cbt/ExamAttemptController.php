@@ -130,7 +130,7 @@ class ExamAttemptController extends Controller
         $user = $request->user();
 
         if (! $this->access->isParticipant($user, $exam)) {
-            toastr()->error('Ujian sudah dihentikan oleh admin, jawabanmu tidak dapat dikumpulkan.');
+            toastr()->error('Ujian sudah dihentikan oleh sistem, jawabanmu tidak dapat dikumpulkan :(');
             return redirect()->route('cbt.exams.index');
         }
 
@@ -153,10 +153,10 @@ class ExamAttemptController extends Controller
         if ($inTime) {
             $type = $request->boolean('auto') ? 'otomatis' : 'manual';
             $this->finalizer->finalize($attempt, $type, $request->input('answers', []));
-            toastr()->success('Ujian berhasil dikumpulkan. Nilai akan terlihat setelah diumumkan admin.');
+            toastr()->success('Ujian berhasil dikumpulkan.');
         } else {
             $this->finalizer->finalize($attempt, 'otomatis');
-            toastr()->warning('Waktu ujian sudah habis. Hanya jawaban yang sempat tersimpan yang dinilai.');
+            toastr()->warning('Waktu ujian sudah habis.');
         }
 
         $request->session()->forget($this->sessionKey($exam));

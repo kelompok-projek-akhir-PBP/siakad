@@ -24,7 +24,7 @@ class TeacherUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $teacherId = $this->route('teacher');
+        $teacherId = $this->route('id');
         $teacher = Teacher::find($teacherId);
 
         return [

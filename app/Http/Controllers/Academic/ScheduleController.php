@@ -11,8 +11,10 @@ use App\Models\Semester;
 use App\Models\TeachingAssignment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ScheduleController extends Controller
 {
@@ -250,6 +252,10 @@ class ScheduleController extends Controller
 
     public function destroy(Schedules $schedule): JsonResponse
     {
+        if ($schedule->attendance_sessions()->exists()) {
+            return response()->json(['message' => 'Jadwal ini sudah dipakai untuk absensi sehingga tidak bisa dihapus.'], 422);
+        }
+
         $schedule->delete();
 
         return response()->json([
@@ -269,69 +275,121 @@ class ScheduleController extends Controller
             'items.*.jp_count' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
-        $items = $validated['items'] ?? [];
-        $allSlots = PeriodSlot::orderBy('slot_number')->get();
-        $slotsById = $allSlots->keyBy('id');
+        $slots = PeriodSlot::orderBy('slot_number')->get();
+        $slotsById = $slots->keyBy('id');
+        $lessonSlots = $slots->where('is_break', false)->values();
 
         try {
-            DB::transaction(function () use ($validated, $items, $allSlots, $slotsById) {
-                $assignmentIds = TeachingAssignment::where('classroom_id', $validated['classroom_id'])
+            DB::transaction(function () use ($validated, $slotsById, $lessonSlots) {
+                $assignments = TeachingAssignment::with(['subject', 'teacher'])
+                    ->where('classroom_id', $validated['classroom_id'])
                     ->where('semester_id', $validated['semester_id'])
-                    ->pluck('id');
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
 
-                Schedules::whereIn('teaching_assignment_id', $assignmentIds)->delete();
+                $wanted = [];
+                $usedSlots = [];
 
-                foreach ($items as $item) {
-                    $assignment = TeachingAssignment::with(['subject', 'teacher'])->findOrFail($item['teaching_assignment_id']);
-                    $startSlot = $slotsById[$item['start_slot_id']] ?? null;
-
-                    if (! $startSlot || $startSlot->is_break) {
-                        throw new \RuntimeException('Slot waktu tidak valid atau merupakan jam istirahat.');
+                foreach ($validated['items'] ?? [] as $item) {
+                    $assignment = $assignments->get($item['teaching_assignment_id']);
+                    if (! $assignment) {
+                        throw new RuntimeException('Ada mata pelajaran yang bukan milik kelas atau semester ini.');
                     }
 
-                    $nonBreakSlots = $allSlots
-                        ->where('is_break', false)
+                    $startSlot = $slotsById->get($item['start_slot_id']);
+                    if (! $startSlot || $startSlot->is_break) {
+                        throw new RuntimeException('Slot waktu tidak valid atau merupakan jam istirahat.');
+                    }
+
+                    $block = $lessonSlots
                         ->where('slot_number', '>=', $startSlot->slot_number)
                         ->take($item['jp_count'])
                         ->values();
 
-                    if ($nonBreakSlots->count() < $item['jp_count']) {
-                        throw new \RuntimeException("Slot jam pelajaran untuk {$assignment->subject->name} tidak mencukupi.");
+                    if ($block->count() < $item['jp_count']) {
+                        throw new RuntimeException("Slot jam pelajaran untuk {$assignment->subject->name} tidak mencukupi.");
                     }
 
-                    $endSlot = $nonBreakSlots->last();
-                    $targetSlotNumbers = $nonBreakSlots->pluck('slot_number')->all();
+                    $endSlot = $block->last();
+                    $day = (int) $item['day_of_week'];
 
-                    // Cek bentrok guru di kelas lain pada semester yang sama
-                    $teacherSchedules = Schedules::whereHas('teaching_assignment', function ($q) use ($assignment) {
-                        $q->where('semester_id', $assignment->semester_id)
-                            ->where('teacher_id', $assignment->teacher_id);
-                    })->where('day_of_week', $item['day_of_week'])->get();
-
-                    foreach ($teacherSchedules as $existing) {
-                        $exStart = $slotsById[$existing->start_slot_id]->slot_number ?? 0;
-                        $exEnd = $slotsById[$existing->end_slot_id]->slot_number ?? 0;
-                        foreach ($targetSlotNumbers as $num) {
-                            if ($num >= $exStart && $num <= $exEnd) {
-                                throw new \RuntimeException("Bentrok jadwal: {$assignment->teacher->name} sudah mengajar di kelas lain pada hari/jam tersebut.");
-                            }
+                    foreach (range($startSlot->slot_number, $endSlot->slot_number) as $number) {
+                        if (isset($usedSlots[$day][$number])) {
+                            throw new RuntimeException("{$assignment->subject->name} bertabrakan dengan mapel lain di kelas ini.");
                         }
+                        $usedSlots[$day][$number] = true;
                     }
+
+                    $key = $this->scheduleKey($assignment->id, $day, $startSlot->id, $endSlot->id);
+                    $wanted[$key] = [
+                        'assignment' => $assignment,
+                        'day' => $day,
+                        'start' => $startSlot,
+                        'end' => $endSlot,
+                    ];
+                }
+
+                $existing = Schedules::whereIn('teaching_assignment_id', $assignments->keys())
+                    ->withCount('attendance_sessions')
+                    ->get()
+                    ->keyBy(fn ($s) => $this->scheduleKey($s->teaching_assignment_id, $s->day_of_week, $s->start_slot_id, $s->end_slot_id));
+
+                $removed = $existing->except(array_keys($wanted));
+
+                if ($removed->contains(fn ($s) => $s->attendance_sessions_count > 0)) {
+                    throw new RuntimeException('Ada jadwal yang sudah dipakai untuk absensi, jadi tidak bisa dihapus atau dipindah. Kembalikan jadwal itu ke posisi semula.');
+                }
+
+                Schedules::whereIn('id', $removed->pluck('id'))->delete();
+
+                foreach ($wanted as $key => $block) {
+                    if ($existing->has($key)) {
+                        continue; 
+                    }
+
+                    $this->ensureTeacherFree($block, $slotsById);
 
                     Schedules::create([
-                        'teaching_assignment_id' => $assignment->id,
-                        'day_of_week' => $item['day_of_week'],
-                        'start_slot_id' => $startSlot->id,
-                        'end_slot_id' => $endSlot->id,
+                        'teaching_assignment_id' => $block['assignment']->id,
+                        'day_of_week' => $block['day'],
+                        'start_slot_id' => $block['start']->id,
+                        'end_slot_id' => $block['end']->id,
                     ]);
                 }
             });
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         return response()->json([
             'message' => 'Jadwal pelajaran berhasil disimpan.',
         ]);
+    }
+
+    private function scheduleKey(int|string $assignmentId, int|string $day, int|string $startSlotId, int|string $endSlotId): string
+    {
+        return ((int) $assignmentId).'|'.((int) $day).'|'.((int) $startSlotId).'|'.((int) $endSlotId);
+    }
+
+    private function ensureTeacherFree(array $block, Collection $slotsById): void
+    {
+        $assignment = $block['assignment'];
+
+        $others = Schedules::where('day_of_week', $block['day'])
+            ->whereHas('teaching_assignment', fn ($q) => $q
+                ->where('semester_id', $assignment->semester_id)
+                ->where('teacher_id', $assignment->teacher_id)
+                ->where('classroom_id', '!=', $assignment->classroom_id))
+            ->get();
+
+        foreach ($others as $other) {
+            $otherStart = $slotsById[$other->start_slot_id]->slot_number ?? 0;
+            $otherEnd = $slotsById[$other->end_slot_id]->slot_number ?? 0;
+
+            if ($block['start']->slot_number <= $otherEnd && $block['end']->slot_number >= $otherStart) {
+                throw new RuntimeException("Bentrok jadwal: {$assignment->teacher->name} sudah mengajar di kelas lain pada hari dan jam tersebut.");
+            }
+        }
     }
 }

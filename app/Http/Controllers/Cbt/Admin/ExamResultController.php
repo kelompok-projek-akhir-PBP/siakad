@@ -124,7 +124,7 @@ class ExamResultController extends Controller
     public function extend(Request $request, Exam $exam)
     {
         if ($exam->resultsAnnounced()) {
-            toastr()->error('Hasil sudah diumumkan. Tarik pengumuman terlebih dahulu.');
+            toastr()->error('Hasil sudah diumumkan.');
 
             return back();
         }
@@ -146,9 +146,9 @@ class ExamResultController extends Controller
         abort_unless($attempt->exam_id === $exam->id, 404);
 
         $studentId = $attempt->student_id;
-        $attempt->delete(); // jawaban dan pelanggaran ikut terhapus (cascade di database)
+        $attempt->delete();
 
-        Log::info('CBT: pengerjaan direset oleh admin', [
+        Log::info('CBT: pengerjaan direset oleh sistem', [
             'exam_id' => $exam->id,
             'student_id' => $studentId,
             'admin_user_id' => $request->user()->id,

@@ -44,7 +44,7 @@ class StudentImportController extends Controller
     {
         $validated = $request->validate([
             'major_id' => ['required', 'exists:majors,id'],
-            'status' => ['required', 'in:aktif,lulus,tidak aktif'],
+            'status' => ['required', 'in:aktif,lulus,tidak_aktif'],
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
         ]);
 

@@ -4,8 +4,8 @@ namespace App\Http\Requests\MasterData\Subject;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SubjectUpdateRequest extends FormRequest
 {
@@ -24,10 +24,10 @@ class SubjectUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $subject_id = $this->route('subject');
+        $subjectId = $this->route('id');
 
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')->ignore($subject_id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')->ignore($subjectId)],
             'description' => 'nullable|string|max:1000',
             'kkm' => 'required|integer|between:0,100',
             'weight_activity' => 'required|integer|between:0,100',

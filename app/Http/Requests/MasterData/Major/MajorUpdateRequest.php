@@ -23,11 +23,11 @@ class MajorUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $major_id = $this->route('major');
+        $majorId = $this->route('id');
 
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('majors', 'name')->ignore($major_id)],
-            'abbrevation' => ['required', 'string', 'max:255', Rule::unique('majors', 'abbrevation')->ignore($major_id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('majors', 'name')->ignore($majorId)],
+            'abbrevation' => ['required', 'string', 'max:255', Rule::unique('majors', 'abbrevation')->ignore($majorId)],
             'is_active_checkbox' => 'nullable',
         ];
     }
