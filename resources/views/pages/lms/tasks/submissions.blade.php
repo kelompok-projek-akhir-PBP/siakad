@@ -38,7 +38,6 @@
         </div>
     </header>
 
-    {{-- Angka ringkas --}}
     <div class="mb-4 overflow-hidden rounded-xl border border-line bg-line shadow-xs">
         <dl class="grid grid-cols-2 gap-px lg:grid-cols-5">
             <div class="bg-surface px-5 py-4">

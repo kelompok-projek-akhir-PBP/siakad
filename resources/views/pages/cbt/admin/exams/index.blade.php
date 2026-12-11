@@ -28,11 +28,7 @@
         </div>
     </x-ui.filter-bar>
 
-    <x-ui.table
-        :headers="['No', ['label' => 'Ujian', 'align' => 'left'], ['label' => 'Jadwal', 'align' => 'left'], 'Soal', 'Kelas', 'Status', 'Aksi']"
-        empty-title="Belum ada ujian"
-        empty-description="Buat ujian pertama lewat tombol di kanan atas."
-    >
+    <x-ui.table :headers="['No', ['label' => 'Ujian', 'align' => 'left'], ['label' => 'Jadwal', 'align' => 'left'], 'Soal', 'Kelas', 'Status', 'Aksi']" empty-title="Belum ada ujian" empty-description="Buat ujian pertama lewat tombol di kanan atas." >
         @foreach ($exams as $i => $exam)
             @php [$phaseLabel, $phaseVariant] = $exam->phase(); @endphp
             <tr>

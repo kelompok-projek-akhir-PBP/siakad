@@ -7,8 +7,7 @@
         @if ($paginator->onFirstPage())
             <span class="{{ $base }} cursor-not-allowed border-line text-fg-muted opacity-50"><x-lucide-chevron-left class="h-4 w-4" /></span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya"
-               class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted"><x-lucide-chevron-left class="h-4 w-4" /></a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya" class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted"><x-lucide-chevron-left class="h-4 w-4" /></a>
         @endif
 
         @foreach ($elements as $element)
@@ -21,16 +20,14 @@
                     @if ($page == $paginator->currentPage())
                         <span aria-current="page" class="{{ $base }} border-primary bg-primary text-white">{{ $page }}</span>
                     @else
-                        <a href="{{ $url }}" aria-label="Halaman {{ $page }}"
-                           class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted">{{ $page }}</a>
+                        <a href="{{ $url }}" aria-label="Halaman {{ $page }}" class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted">{{ $page }}</a>
                     @endif
                 @endforeach
             @endif
         @endforeach
 
         @if ($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Berikutnya"
-               class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted"><x-lucide-chevron-right class="h-4 w-4" /></a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Berikutnya" class="{{ $base }} border-line bg-surface text-fg-soft hover:bg-surface-muted"><x-lucide-chevron-right class="h-4 w-4" /></a>
         @else
             <span class="{{ $base }} cursor-not-allowed border-line text-fg-muted opacity-50"><x-lucide-chevron-right class="h-4 w-4" /></span>
         @endif

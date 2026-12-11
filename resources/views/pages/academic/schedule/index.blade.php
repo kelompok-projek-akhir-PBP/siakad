@@ -26,10 +26,7 @@
         </div>
     </x-ui.filter-bar>
 
-    <x-ui.table
-        :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], 'Mapel Terjadwal', ['label' => 'Progres JP', 'width' => '220px'], 'Aksi']"
-        empty-title="Tidak ada kelas yang sesuai filter"
-    >
+    <x-ui.table :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], 'Mapel Terjadwal', ['label' => 'Progres JP', 'width' => '220px'], 'Aksi']" empty-title="Tidak ada kelas yang sesuai filter">
         @foreach ($classrooms as $index => $classroom)
             @php
                 $percent = $classroom->total_jp > 0 ? min(100, (int) round($classroom->scheduled_jp / $classroom->total_jp * 100)) : 0;
@@ -57,8 +54,7 @@
                     </div>
                 </td>
                 <td class="whitespace-nowrap text-center">
-                    <x-ui.button size="sm" :variant="$complete ? 'outline' : 'primary'"
-                                 :href="route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
+                    <x-ui.button size="sm" :variant="$complete ? 'outline' : 'primary'" :href="route('schedules.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
                         {{ $complete ? 'Lihat jadwal' : 'Atur jadwal' }}
                     </x-ui.button>
                 </td>

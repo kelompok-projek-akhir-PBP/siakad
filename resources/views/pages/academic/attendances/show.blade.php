@@ -23,11 +23,7 @@
                 Kembali
             </x-ui.button>
             @if ($isEditing && $enrollments->isNotEmpty())
-                <x-ui.button
-                    type="button"
-                    variant="primary"
-                    id="btn-mark-all-hadir"
-                >
+                <x-ui.button type="button" variant="primary" id="btn-mark-all-hadir">
                     Tandai Semua Hadir
                 </x-ui.button>
             @elseif ($enrollments->isNotEmpty())
@@ -91,11 +87,7 @@
                                     @endif
                                     <div class="flex items-center gap-3">
                                         @if ($avatarPath)
-                                            <img
-                                                src="{{ Storage::url($avatarPath) }}"
-                                                alt="{{ $studentName }}"
-                                                class="h-9 w-9 rounded-full object-cover border border-gray-200 dark:border-gray-700"
-                                            />
+                                            <img src="{{ Storage::url($avatarPath) }}" alt="{{ $studentName }}" class="h-9 w-9 rounded-full object-cover border border-gray-200 dark:border-gray-700"/>
                                         @else
                                             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
                                                 {{ $initials ?: '?' }}
@@ -126,13 +118,7 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($isEditing)
-                                        <x-ui.input
-                                            name="records[{{ $index }}][note]"
-                                            value="{{ $currentNote }}"
-                                            placeholder="Keterangan (opsional)"
-                                            maxlength="255"
-                                            aria-label="Catatan untuk {{ $studentName }}"
-                                        />
+                                        <x-ui.input name="records[{{ $index }}][note]" value="{{ $currentNote }}" placeholder="Keterangan (opsional)" maxlength="255" aria-label="Catatan untuk {{ $studentName }}"/>
                                     @else
                                         <p class="whitespace-pre-wrap break-words text-gray-700 dark:text-gray-300">{{ $record->note ?? '-' }}</p>
                                     @endif

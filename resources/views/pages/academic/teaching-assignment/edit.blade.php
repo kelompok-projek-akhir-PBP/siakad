@@ -1,8 +1,5 @@
 <x-layout.main title="Edit Penugasan Mengajar">
-    <x-ui.page-header title="Edit penugasan"
-                      :subtitle="($assignment->subject->name ?? '').' - '.\App\Support\ClassroomName::of($assignment->classroom)"
-                      :back="route('teaching-assignments.manage', ['classroom' => $assignment->classroom_id, 'semester_id' => $assignment->semester_id])"
-                      back-label="Atur mapel kelas" />
+    <x-ui.page-header title="Edit penugasan" :subtitle="($assignment->subject->name ?? '').' - '.\App\Support\ClassroomName::of($assignment->classroom)" :back="route('teaching-assignments.manage', ['classroom' => $assignment->classroom_id, 'semester_id' => $assignment->semester_id])" back-label="Atur mapel kelas" />
 
     <form action="{{ route('teaching-assignments.update', $assignment->id) }}" method="POST" class="max-w-2xl">
         @csrf
@@ -34,8 +31,7 @@
                     @endforeach
                 </x-ui.select>
 
-                <x-ui.select name="teacher_id" label="Guru pengampu" placeholder="Pilih guru" required
-                             hint="Mengganti guru memindahkan hak kelola ruang LMS ke guru baru. Materi dan tugas lama tetap ada.">
+                <x-ui.select name="teacher_id" label="Guru pengampu" placeholder="Pilih guru" required hint="Mengganti guru memindahkan hak kelola ruang LMS ke guru baru. Materi dan tugas lama tetap ada.">
                     @foreach ($teachers as $teacher)
                         <x-ui.option value="{{ $teacher->id }}" :selected="old('teacher_id', $assignment->teacher_id) == $teacher->id">
                             {{ $teacher->name }} ({{ $teacher->nip }})
@@ -43,8 +39,7 @@
                     @endforeach
                 </x-ui.select>
 
-                <x-ui.input name="weekly_jp_target" type="number" min="1" max="40" label="Target JP per minggu"
-                            value="{{ old('weekly_jp_target', $assignment->weekly_jp_target) }}" required />
+                <x-ui.input name="weekly_jp_target" type="number" min="1" max="40" label="Target JP per minggu" value="{{ old('weekly_jp_target', $assignment->weekly_jp_target) }}" required />
             </div>
         </x-ui.card>
 

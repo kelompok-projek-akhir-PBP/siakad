@@ -13,8 +13,7 @@
     <x-ui.card title="Identitas" class="lg:col-span-2">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-ui.input name="nip" label="NIP" placeholder="Contoh: 198501012010011001" value="{{ $teacher?->nip }}" required />
-            <x-ui.input type="email" name="email" label="Email akun" placeholder="guru@sekolah.sch.id"
-                        value="{{ $teacher?->user?->email }}" required />
+            <x-ui.input type="email" name="email" label="Email akun" placeholder="guru@sekolah.sch.id" value="{{ $teacher?->user?->email }}" required />
             <div class="sm:col-span-2">
                 <x-ui.input name="name" label="Nama lengkap" placeholder="Contoh: Drs. Ahmad Fauzi" value="{{ $teacher?->name }}" required />
             </div>
@@ -33,8 +32,7 @@
     </x-ui.card>
 
     <x-ui.card title="Foto profil">
-        <x-ui.avatar-field :name="$teacher?->name ?? 'Guru baru'" :current="$teacher?->user?->avatar_url"
-                           :hint="$isEdit ? 'Kosongkan jika tidak ingin mengubah foto.' : 'Opsional. JPG, PNG, atau WEBP, maksimal 2 MB.'" />
+        <x-ui.avatar-field :name="$teacher?->name ?? 'Guru baru'" :current="$teacher?->user?->avatar_url" :hint="$isEdit ? 'Kosongkan jika tidak ingin mengubah foto.' : 'Opsional. JPG, PNG, atau WEBP, maksimal 2 MB.'" />
     </x-ui.card>
 
     <div class="flex gap-2 lg:col-span-3">

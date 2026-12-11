@@ -31,7 +31,7 @@
     <x-ui.page-header title="Profil saya" subtitle="Kelola foto dan password akunmu." />
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        {{-- Kiri: foto --}}
+        
         <div class="lg:col-span-4">
             <x-ui.card>
                 <form action="{{ route('profile.avatar.update') }}" method="POST" enctype="multipart/form-data">

@@ -52,22 +52,11 @@
                     Rekap mengikuti periode tagihan.
                 </p>
             @endif
-            <x-ui.datatable
-                :headers="['Siswa', 'Periode', 'Nominal', 'Jatuh Tempo', 'Status', 'Aksi']"
-                :paginator="$bills"
-                :query-params="['tab' => $tab, 'period' => $period, 'classroom_id' => request('classroom_id')]"
-                :empty-message="$hasClassroomFilter ? 'Belum ada tagihan untuk periode ini.' : 'Pilih kelas terlebih dahulu untuk menampilkan laporan.'"
-            >
+            <x-ui.datatable :headers="['Siswa', 'Periode', 'Nominal', 'Jatuh Tempo', 'Status', 'Aksi']" :paginator="$bills" :query-params="['tab' => $tab, 'period' => $period, 'classroom_id' => request('classroom_id')]" :empty-message="$hasClassroomFilter ? 'Belum ada tagihan untuk periode ini.' : 'Pilih kelas terlebih dahulu untuk menampilkan laporan.'" >
                 @include('pages.finance.partials.bill-rows')
             </x-ui.datatable>
         @else
-            <x-ui.datatable
-                :headers="['Siswa / Periode', 'Referensi', 'Nominal', 'Status', 'Waktu', 'Aksi']"
-                :paginator="$attempts"
-                :query-params="['tab' => $tab, 'period' => $period, 'classroom_id' => request('classroom_id'), 'status' => request('status')]"
-                search-placeholder="Cari siswa atau referensi..."
-                :empty-message="$hasClassroomFilter ? 'Belum ada transaksi sesuai filter.' : 'Pilih kelas terlebih dahulu untuk menampilkan laporan.'"
-            >
+            <x-ui.datatable :headers="['Siswa / Periode', 'Referensi', 'Nominal', 'Status', 'Waktu', 'Aksi']" :paginator="$attempts" :query-params="['tab' => $tab, 'period' => $period, 'classroom_id' => request('classroom_id'), 'status' => request('status')]" search-placeholder="Cari siswa atau referensi..." :empty-message="$hasClassroomFilter ? 'Belum ada transaksi sesuai filter.' : 'Pilih kelas terlebih dahulu untuk menampilkan laporan.'" >
                 @foreach ($attempts as $attempt)
                     <tr class="text-center">
                         <td class="px-4 py-3 text-left">

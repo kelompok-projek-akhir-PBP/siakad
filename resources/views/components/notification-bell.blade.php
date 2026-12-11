@@ -21,8 +21,7 @@
         @endif
     </button>
 
-    <div id="notification-menu"
-         class="hidden fixed inset-x-3 top-16 mt-2 sm:inset-auto sm:absolute sm:right-0 sm:top-full w-auto sm:w-96 bg-surface rounded-xl shadow-xl border border-line overflow-hidden z-50">
+    <div id="notification-menu" class="hidden fixed inset-x-3 top-16 mt-2 sm:inset-auto sm:absolute sm:right-0 sm:top-full w-auto sm:w-96 bg-surface rounded-xl shadow-xl border border-line overflow-hidden z-50">
         <div class="px-4 py-3 border-b border-line flex items-center justify-between bg-surface-muted/60">
             <div class="flex items-center gap-2">
                 <h3 class="text-sm font-semibold text-fg">Notifikasi</h3>
@@ -43,8 +42,7 @@
 
         <div class="max-h-80 overflow-y-auto divide-y divide-line">
             @forelse ($items as $notif)
-                <a href="{{ route('notifications.open', $notif->id) }}"
-                   class="p-3.5 hover:bg-surface-muted transition-colors flex items-center gap-3 group {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
+                <a href="{{ route('notifications.open', $notif->id) }}" class="p-3.5 hover:bg-surface-muted transition-colors flex items-center gap-3 group {{ $notif->isRead() ? '' : 'bg-primary/5' }}">
                     <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary dark:text-primary-light shrink-0 flex items-center justify-center">
                         <x-dynamic-component :component="'lucide-'.$notif->icon()" class="w-4 h-4" />
                     </div>

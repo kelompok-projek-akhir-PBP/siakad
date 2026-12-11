@@ -10,13 +10,7 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Tahun Ajaran', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], 'Siswa', 'Aksi']"
-            :search-url="route('classrooms.index')"
-            :bulk-delete-url="route('classrooms.destroy', 'bulk')"
-            search-placeholder="Cari tingkat, rombel, atau jurusan..."
-            :paginator="$classrooms"
-        >
+        <x-ui.datatable :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Tahun Ajaran', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], 'Siswa', 'Aksi']" :search-url="route('classrooms.index')" :bulk-delete-url="route('classrooms.destroy', 'bulk')" search-placeholder="Cari tingkat, rombel, atau jurusan..." :paginator="$classrooms">
             <x-slot:filters>
                 <div class="w-full sm:w-48">
                     <x-ui.select name="academic_year_id" onchange="this.form.submit()">

@@ -21,11 +21,8 @@
     <x-ui.card title="Informasi tugas">
         <div class="space-y-4">
             <x-ui.input name="title" label="Judul tugas" required value="{{ $task?->title }}" />
-            <x-ui.textarea name="description" label="Petunjuk pengerjaan" rows="3"
-                           hint="Tulis hal yang perlu siswa ketahui sebelum mengerjakan." value="{{ $task?->description }}" />
-            <x-ui.input name="due_at" type="datetime-local" label="Tenggat" required
-                        value="{{ $task?->due_at?->format('Y-m-d\TH:i') }}" :min="$minDue"
-                        hint="{{ $isEdit ? 'Tenggat boleh diperpanjang kapan saja, tapi tidak boleh diisi waktu yang sudah lewat.' : 'Setelah tenggat, siswa tidak bisa mengumpulkan lagi.' }}" />
+            <x-ui.textarea name="description" label="Petunjuk pengerjaan" rows="3" hint="Tulis hal yang perlu siswa ketahui sebelum mengerjakan." value="{{ $task?->description }}" />
+            <x-ui.input name="due_at" type="datetime-local" label="Tenggat" required value="{{ $task?->due_at?->format('Y-m-d\TH:i') }}" :min="$minDue" hint="{{ $isEdit ? 'Tenggat boleh diperpanjang kapan saja, tapi tidak boleh diisi waktu yang sudah lewat.' : 'Setelah tenggat, siswa tidak bisa mengumpulkan lagi.' }}" />
         </div>
     </x-ui.card>
 
@@ -65,15 +62,13 @@
                 <button type="button" class="remove-q text-xs font-medium text-red-600 hover:underline dark:text-red-400">Hapus soal</button>
             </div>
 
-            <textarea name="questions[__Q__][text]" rows="2" required placeholder="Tulis soalnya di sini"
-                      class="w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"></textarea>
+            <textarea name="questions[__Q__][text]" rows="2" required placeholder="Tulis soalnya di sini" class="w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"></textarea>
 
             <div class="mt-3 space-y-2">
                 @foreach (['A', 'B', 'C', 'D'] as $i => $letter)
                     <div class="flex items-center gap-2">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-muted text-xs font-semibold text-fg-muted">{{ $letter }}</span>
-                        <input type="text" name="questions[__Q__][options][{{ $i }}]" required placeholder="Pilihan {{ $letter }}"
-                               class="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15">
+                        <input type="text" name="questions[__Q__][options][{{ $i }}]" required placeholder="Pilihan {{ $letter }}" class="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15">
                         <label class="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-fg-soft">
                             <input type="radio" name="questions[__Q__][correct]" value="{{ $i }}" required class="accent-primary">
                             Benar

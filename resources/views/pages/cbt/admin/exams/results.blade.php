@@ -11,9 +11,7 @@
 @endphp
 
 <x-layout.main :title="'Hasil '.$exam->title">
-    <x-ui.page-header title="Peserta dan hasil"
-                      :subtitle="$exam->title.' - '.$exam->subject->name.' - '.$exam->category"
-                      :back="route('cbt.admin.exams.show', $exam)" back-label="Detail ujian">
+    <x-ui.page-header title="Peserta dan hasil" :subtitle="$exam->title.' - '.$exam->subject->name.' - '.$exam->category" :back="route('cbt.admin.exams.show', $exam)" back-label="Detail ujian">
         @if ($exam->resultsAnnounced())
             <x-slot:actions>
                 <x-ui.badge variant="success" dot>Diumumkan</x-ui.badge>
@@ -21,14 +19,12 @@
         @endif
     </x-ui.page-header>
 
-    {{-- Pengumuman hasil --}}
     <x-ui.card title="Pengumuman hasil" :subtitle="$exam->scheduleLabel()" class="mb-4">
         @if ($exam->resultsAnnounced())
             <p class="mb-3 text-sm text-fg-soft">
                 Diumumkan pada {{ $exam->results_announced_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}. Siswa dapat melihat nilai akhirnya.
             </p>
-            <form action="{{ route('cbt.admin.exams.unannounce', $exam) }}" method="POST"
-                  data-confirm="Tarik pengumuman? Siswa tidak akan melihat nilainya lagi sampai diumumkan kembali.">
+            <form action="{{ route('cbt.admin.exams.unannounce', $exam) }}" method="POST" data-confirm="Tarik pengumuman? Siswa tidak akan melihat nilainya lagi sampai diumumkan kembali.">
                 @csrf
                 @method('PATCH')
                 <x-ui.button type="submit" variant="outline-secondary">Tarik pengumuman</x-ui.button>
@@ -37,8 +33,7 @@
             <p class="mb-3 text-sm text-fg-soft">
                 Ujian sudah ditutup. Pengerjaan yang belum dikumpulkan akan diselesaikan otomatis saat diumumkan.
             </p>
-            <form action="{{ route('cbt.admin.exams.announce', $exam) }}" method="POST"
-                  data-confirm="{{ $announceWarning }}" data-confirm-title="Umumkan hasil?">
+            <form action="{{ route('cbt.admin.exams.announce', $exam) }}" method="POST" data-confirm="{{ $announceWarning }}" data-confirm-title="Umumkan hasil?">
                 @csrf
                 @method('PATCH')
                 <x-ui.button type="submit" variant="success">Umumkan hasil</x-ui.button>
@@ -54,7 +49,6 @@
         @endif
     </x-ui.card>
 
-    {{-- Susulan: perpanjang waktu tutup --}}
     @if ($exam->isPublished() && $exam->isLocked() && ! $exam->resultsAnnounced())
         <x-ui.card title="Ujian susulan" subtitle="Buka kembali ujian ini dengan memperpanjang waktu tutup" class="mb-4">
             <form action="{{ route('cbt.admin.exams.extend', $exam) }}" method="POST" class="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -69,7 +63,6 @@
         </x-ui.card>
     @endif
 
-    {{-- Statistik --}}
     <div class="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <x-ui.stat label="Peserta" :value="$stats['participants']" icon="users" />
         <x-ui.stat label="Sudah mengumpulkan" :value="$stats['submitted']" icon="check" tone="success" />
@@ -94,13 +87,7 @@
         </dl>
     </div>
 
-    {{-- Daftar peserta --}}
-    <x-ui.table
-        :striped="true"
-        :headers="['No', 'Kelas', ['label' => 'Peserta', 'align' => 'left'], 'Status', 'Mulai', 'Dikumpulkan', 'Pelanggaran', 'Nilai', 'Aksi']"
-        empty-title="Belum ada peserta"
-        empty-description="Belum ada siswa aktif pada kelas peserta."
-    >
+    <x-ui.table :striped="true" :headers="['No', 'Kelas', ['label' => 'Peserta', 'align' => 'left'], 'Status', 'Mulai', 'Dikumpulkan', 'Pelanggaran', 'Nilai', 'Aksi']" empty-title="Belum ada peserta" empty-description="Belum ada siswa aktif pada kelas peserta." >
         @foreach ($rows as $i => $row)
             @php
                 $attempt = $row['attempt'];
@@ -140,8 +127,7 @@
                 <td class="text-center font-semibold text-fg">{{ $attempt?->isSubmitted() ? (float) $attempt->score : '-' }}</td>
                 <td class="text-center">
                     @if ($attempt)
-                        <form action="{{ route('cbt.admin.exams.attempts.reset', [$exam, $attempt]) }}" method="POST" class="inline"
-                              data-confirm="{{ $resetWarning }}" data-confirm-variant="danger" data-confirm-button="Ya, reset">
+                        <form action="{{ route('cbt.admin.exams.attempts.reset', [$exam, $attempt]) }}" method="POST" class="inline" data-confirm="{{ $resetWarning }}" data-confirm-variant="danger" data-confirm-button="Ya, reset">
                             @csrf
                             @method('DELETE')
                             <x-ui.button type="submit" size="sm" variant="outline">Reset</x-ui.button>

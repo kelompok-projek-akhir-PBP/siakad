@@ -1,6 +1,5 @@
 <x-layout.main title="Import Guru">
-    <x-ui.page-header title="Import guru" subtitle="Tambahkan banyak guru sekaligus dari file CSV."
-                      :back="route('teachers.index')" back-label="Guru" />
+    <x-ui.page-header title="Import guru" subtitle="Tambahkan banyak guru sekaligus dari file CSV." :back="route('teachers.index')" back-label="Guru" />
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:items-start">
         <x-ui.card title="1. Unduh template" class="lg:col-span-2">

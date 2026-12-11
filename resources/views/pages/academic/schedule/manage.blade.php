@@ -15,7 +15,6 @@
     </x-ui.page-header>
 
     <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        {{-- Kiri: mata pelajaran yang bisa diseret --}}
         <div class="lg:sticky lg:top-20 lg:col-span-3">
             <x-ui.card title="Mata pelajaran" subtitle="Seret ke tabel jadwal">
                 @if ($assignments->isEmpty())
@@ -32,7 +31,6 @@
             </x-ui.card>
         </div>
 
-        {{-- Kanan: grid jadwal --}}
         <div class="lg:col-span-9">
             <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
                 <div class="overflow-x-auto">

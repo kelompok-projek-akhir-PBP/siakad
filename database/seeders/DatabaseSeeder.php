@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command?->info('Menyiapkan data simulasi SIAKAD (error koneksi DB dicoba ulang maks 3x)...');
+        $this->command?->info('Menyiapkan data simulasi SIAKAD...');
 
         $this->call([
             RoleSeeder::class,

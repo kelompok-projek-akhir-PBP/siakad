@@ -41,8 +41,7 @@
             @endforeach
         </x-ui.select>
 
-        <x-ui.input name="class_number" type="number" min="1" label="Nomor rombel" placeholder="Contoh: 1"
-                    value="{{ $item?->class_number }}" required />
+        <x-ui.input name="class_number" type="number" min="1" label="Nomor rombel" placeholder="Contoh: 1" value="{{ $item?->class_number }}" required />
 
         <x-ui.select name="teacher_id" label="Wali kelas">
             <x-ui.option value="">Belum ditentukan</x-ui.option>

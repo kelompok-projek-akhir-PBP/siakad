@@ -13,16 +13,13 @@
 @endphp
 
 <x-layout.main :title="$exam->title">
-    <x-ui.page-header :title="$exam->title"
-                      :subtitle="$exam->subject->name.' - '.$exam->category.' - '.$exam->semester->label"
-                      :back="route('cbt.admin.exams.index')" back-label="Daftar ujian">
+    <x-ui.page-header :title="$exam->title" :subtitle="$exam->subject->name.' - '.$exam->category.' - '.$exam->semester->label" :back="route('cbt.admin.exams.index')" back-label="Daftar ujian">
         <x-slot:actions>
             <x-ui.badge :variant="$phaseVariant" dot>{{ $phaseLabel }}</x-ui.badge>
         </x-slot:actions>
     </x-ui.page-header>
 
     <div class="grid grid-cols-12 gap-4">
-        {{-- Kiri --}}
         <div class="col-span-12 space-y-4 lg:col-span-8">
             <x-ui.card title="Jadwal">
                 <dl class="divide-y divide-line text-sm">
@@ -69,21 +66,18 @@
             </x-ui.card>
         </div>
 
-        {{-- Kanan --}}
         <div class="col-span-12 space-y-4 lg:col-span-4">
             <x-ui.card title="Token ujian" subtitle="Bagikan ke siswa di luar sistem">
                 <div class="flex items-center justify-between gap-3 rounded-lg bg-surface-muted/60 px-4 py-3">
                     <p id="token-value" class="font-mono text-2xl font-semibold tracking-widest text-primary dark:text-primary-light">{{ $exam->token }}</p>
-                    <button type="button" id="copy-token"
-                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:bg-surface-muted">
+                    <button type="button" id="copy-token" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:bg-surface-muted">
                         <x-lucide-copy class="h-3.5 w-3.5" />
                         <span id="copy-label">Salin</span>
                     </button>
                 </div>
                 <p class="mt-2 text-xs text-fg-muted">Diperbarui {{ $exam->token_updated_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</p>
 
-                <form action="{{ route('cbt.admin.exams.token', $exam) }}" method="POST" class="mt-3"
-                      data-confirm="Ganti token? Token lama langsung tidak berlaku untuk semua peserta.">
+                <form action="{{ route('cbt.admin.exams.token', $exam) }}" method="POST" class="mt-3" data-confirm="Ganti token? Token lama langsung tidak berlaku untuk semua peserta.">
                     @csrf
                     @method('PATCH')
                     <x-ui.button type="submit" variant="outline" class="w-full">Ganti token</x-ui.button>
@@ -127,8 +121,7 @@
                     <x-ui.button variant="outline" :href="route('cbt.admin.exams.edit', $exam)" class="w-full">Edit</x-ui.button>
 
                     @if ($exam->attempts_count === 0)
-                        <form action="{{ route('cbt.admin.exams.destroy', $exam) }}" method="POST" class="delete-form"
-                              data-title="Hapus ujian ini?" data-text="Seluruh soal dan pengaturan peserta ikut terhapus.">
+                        <form action="{{ route('cbt.admin.exams.destroy', $exam) }}" method="POST" class="delete-form" data-title="Hapus ujian ini?" data-text="Seluruh soal dan pengaturan peserta ikut terhapus.">
                             @csrf
                             @method('DELETE')
                             <x-ui.button type="submit" variant="danger" class="w-full">Hapus</x-ui.button>

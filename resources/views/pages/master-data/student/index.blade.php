@@ -11,13 +11,7 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', ['label' => 'Siswa', 'align' => 'left'], 'L/P', 'Jurusan', ['label' => 'Telepon', 'align' => 'left'], 'Status', 'Aksi']"
-            :search-url="route('students.index')"
-            :bulk-delete-url="route('students.destroy', 'bulk')"
-            search-placeholder="Cari nama, NIS, atau telepon..."
-            :paginator="$students"
-        >
+        <x-ui.datatable :headers="['No', ['label' => 'Siswa', 'align' => 'left'], 'L/P', 'Jurusan', ['label' => 'Telepon', 'align' => 'left'], 'Status', 'Aksi']" :search-url="route('students.index')" :bulk-delete-url="route('students.destroy', 'bulk')" search-placeholder="Cari nama, NIS, atau telepon..." :paginator="$students" >
             <x-slot:filters>
                 <div class="w-full sm:w-56">
                     <x-ui.select name="major_id" onchange="this.form.submit()">

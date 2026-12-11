@@ -12,8 +12,7 @@
 @endphp
 
 <x-layout.main :title="$exam->title">
-    <x-ui.page-header :title="$exam->title" :subtitle="$exam->subject->name.' - '.$exam->category"
-                      :back="route('cbt.exams.index')" back-label="Ujian Saya">
+    <x-ui.page-header :title="$exam->title" :subtitle="$exam->subject->name.' - '.$exam->category" :back="route('cbt.exams.index')" back-label="Ujian Saya">
         <x-slot:actions>
             <x-ui.badge :variant="$stateVariant" dot>{{ $stateLabel }}</x-ui.badge>
         </x-slot:actions>
@@ -55,9 +54,7 @@
 
                     <form action="{{ route('cbt.exams.start', $exam) }}" method="POST" class="mt-5 space-y-4">
                         @csrf
-                        <x-ui.input name="token" label="Token ujian" icon="key-round" required autocomplete="off"
-                                    placeholder="Masukkan token dari pengawas"
-                                    class="font-mono uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" />
+                        <x-ui.input name="token" label="Token ujian" icon="key-round" required autocomplete="off" placeholder="Masukkan token dari pengawas" class="font-mono uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" />
                         <x-ui.button type="submit" size="lg" class="w-full">
                             {{ $state === 'in_progress' ? 'Lanjutkan ujian' : 'Mulai ujian' }}
                         </x-ui.button>

@@ -11,22 +11,8 @@
                 <form method="POST" action="{{ route('spp.rates.store') }}" class="space-y-4">
                     @csrf
                     <div class="space-y-4">
-                        <x-ui.input
-                            name="name"
-                            label="Nama Tarif"
-                            :value="old('name')"
-                            maxlength="100"
-                            required
-                        />
-                        <x-ui.input
-                            type="number"
-                            name="amount"
-                            label="Nominal Bulanan (Rp)"
-                            :value="old('amount')"
-                            min="1"
-                            max="100000000"
-                            required
-                        />
+                        <x-ui.input name="name" label="Nama Tarif" :value="old('name')" maxlength="100" required />
+                        <x-ui.input type="number" name="amount" label="Nominal Bulanan (Rp)" :value="old('amount')" min="1" max="100000000" required />
                         <x-ui.select name="is_active" label="Status" :searchable="false">
                             <x-ui.option value="1" :selected="(string) old('is_active', 1) === '1'">Aktif</x-ui.option>
                             <x-ui.option value="0" :selected="(string) old('is_active', 1) === '0'">Nonaktif</x-ui.option>
@@ -43,14 +29,7 @@
         @endif
         <div class="col-span-12 {{ $canManage ? 'md:col-span-8' : '' }}">
             <x-ui.card title="Data Tarif SPP">
-                <x-ui.datatable
-                    :headers="['No', 'Nama Tarif', 'Nominal Bulanan', 'Status', 'Aksi']"
-                    :search-url="route('spp.rates')"
-                    :bulk-delete-url="$canManage ? route('spp.rates.destroy', 'bulk') : null"
-                    :paginator="$rates"
-                    search-placeholder="Cari nama tarif..."
-                    empty-message="Belum ada tarif SPP."
-                >
+                <x-ui.datatable :headers="['No', 'Nama Tarif', 'Nominal Bulanan', 'Status', 'Aksi']" :search-url="route('spp.rates')" :bulk-delete-url="$canManage ? route('spp.rates.destroy', 'bulk') : null" :paginator="$rates" search-placeholder="Cari nama tarif..." empty-message="Belum ada tarif SPP." >
                     @foreach ($rates as $index => $rate)
                         <tr class="text-center">
                             @if ($canManage)

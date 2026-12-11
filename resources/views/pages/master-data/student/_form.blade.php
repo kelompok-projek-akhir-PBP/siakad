@@ -3,8 +3,7 @@
     $sel = fn ($field) => old($field, $student?->{$field});
 @endphp
 
-<form action="{{ $action }}" method="POST" enctype="multipart/form-data"
-      class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start">
+<form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -14,8 +13,7 @@
         <x-ui.card title="Identitas">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <x-ui.input type="text" name="nis" label="NIS" placeholder="Contoh: 20260001" value="{{ $student?->nis }}" required />
-                <x-ui.input type="email" name="email" label="Email akun" placeholder="siswa@sekolah.sch.id"
-                            value="{{ $student?->user?->email }}" required />
+                <x-ui.input type="email" name="email" label="Email akun" placeholder="siswa@sekolah.sch.id" value="{{ $student?->user?->email }}" required />
                 <div class="sm:col-span-2">
                     <x-ui.input name="name" label="Nama lengkap" placeholder="Contoh: Budi Santoso" value="{{ $student?->name }}" required />
                 </div>
@@ -48,8 +46,7 @@
     </div>
 
     <x-ui.card title="Foto profil">
-        <x-ui.avatar-field :name="$student?->name ?? 'Siswa baru'" :current="$student?->user?->avatar_url"
-                           :hint="$isEdit ? 'Kosongkan jika tidak ingin mengubah foto.' : 'Opsional. JPG, PNG, atau WEBP, maksimal 2 MB.'" />
+        <x-ui.avatar-field :name="$student?->name ?? 'Siswa baru'" :current="$student?->user?->avatar_url" :hint="$isEdit ? 'Kosongkan jika tidak ingin mengubah foto.' : 'Opsional. JPG, PNG, atau WEBP, maksimal 2 MB.'" />
     </x-ui.card>
 
     <div class="flex gap-2 lg:col-span-3">

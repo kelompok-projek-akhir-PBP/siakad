@@ -11,13 +11,7 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', ['label' => 'Guru', 'align' => 'left'], 'L/P', ['label' => 'Telepon', 'align' => 'left'], 'Status', 'Aksi']"
-            :search-url="route('teachers.index')"
-            :bulk-delete-url="route('teachers.destroy', 'bulk')"
-            search-placeholder="Cari nama, NIP, atau telepon..."
-            :paginator="$teachers"
-        >
+        <x-ui.datatable :headers="['No', ['label' => 'Guru', 'align' => 'left'], 'L/P', ['label' => 'Telepon', 'align' => 'left'], 'Status', 'Aksi']" :search-url="route('teachers.index')" :bulk-delete-url="route('teachers.destroy', 'bulk')" search-placeholder="Cari nama, NIP, atau telepon..." :paginator="$teachers" >
             @foreach ($teachers as $index => $item)
                 <tr class="text-center">
                     <td class="px-4 py-3">
@@ -33,8 +27,7 @@
                     <td>
                         <div class="flex items-center justify-center gap-0.5">
                             <x-ui.icon-button icon="pencil" title="Edit" :href="route('teachers.edit', $item->id)" />
-                            <form action="{{ route('teachers.destroy', $item->id) }}" method="POST" class="delete-form"
-                                  data-text="Guru yang punya riwayat akademik tidak bisa dihapus permanen.">
+                            <form action="{{ route('teachers.destroy', $item->id) }}" method="POST" class="delete-form" data-text="Guru yang punya riwayat akademik tidak bisa dihapus permanen.">
                                 @csrf
                                 @method('DELETE')
                                 <x-ui.icon-button icon="trash-2" title="Hapus" tone="danger" type="submit" />

@@ -12,12 +12,7 @@
     </div>
     <x-ui.card title="Tagihan & Riwayat SPP">
         <p class="mb-4 text-sm text-fg-muted">Pilih detail tagihan untuk membayar atau mencetak kuitansi pembayaran.</p>
-        <x-ui.datatable
-            :headers="['Siswa', 'Periode', 'Nominal', 'Jatuh Tempo', 'Status', 'Aksi']"
-            :paginator="$bills"
-            search-placeholder="Cari periode, contoh 2026-12..."
-            empty-message="Belum ada tagihan SPP."
-        >
+        <x-ui.datatable :headers="['Siswa', 'Periode', 'Nominal', 'Jatuh Tempo', 'Status', 'Aksi']" :paginator="$bills" search-placeholder="Cari periode, contoh 2026-12..." empty-message="Belum ada tagihan SPP." >
             @include('pages.finance.partials.bill-rows')
         </x-ui.datatable>
     </x-ui.card>

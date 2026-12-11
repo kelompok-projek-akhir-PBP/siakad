@@ -1,6 +1,5 @@
 <x-layout.main title="Edit Tahun Ajaran">
-    <x-ui.page-header title="Edit tahun ajaran" :subtitle="$academicYear->name"
-                      :back="route('academic-years.index')" back-label="Tahun Ajaran" />
+    <x-ui.page-header title="Edit tahun ajaran" :subtitle="$academicYear->name" :back="route('academic-years.index')" back-label="Tahun Ajaran" />
 
     <form action="{{ route('academic-years.update', $academicYear->id) }}" method="POST" class="max-w-2xl">
         @csrf

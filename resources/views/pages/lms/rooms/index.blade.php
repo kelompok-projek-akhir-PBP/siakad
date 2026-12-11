@@ -20,10 +20,8 @@
                     $dueLabel = $due?->locale('id')->isoFormat('D MMM, HH.mm');
                 @endphp
 
-                <a href="{{ route('lms.rooms.show', $room) }}"
-                   class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
+                <a href="{{ route('lms.rooms.show', $room) }}" class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
 
-                    {{-- Kiri: foto guru (siswa) atau nama kelas (guru) --}}
                     @if ($mode === 'learning')
                         <x-ui.avatar :name="$room->teacher->name" size="lg" />
                     @else

@@ -28,16 +28,7 @@
 
     <div class="relative">
         {{-- Native select kept hidden for form submission & compatibility with <x-ui.option> --}}
-        <select
-            @if ($name) name="{{ $name }}" @endif
-            id="{{ $selectId }}"
-            @if ($required) required @endif
-            @if ($disabled) disabled @endif
-            data-native-select
-            class="sr-only"
-            tabindex="-1"
-            aria-hidden="true"
-        >
+        <select @if ($name) name="{{ $name }}" @endif id="{{ $selectId }}" @if ($required) required @endif @if ($disabled) disabled @endif data-native-select class="sr-only" tabindex="-1" aria-hidden="true">
             @if ($placeholder)
                 <option value="" disabled selected>{{ $placeholder }}</option>
             @endif
@@ -45,14 +36,7 @@
         </select>
 
         {{-- Custom Trigger Button --}}
-        <button
-            type="button"
-            data-select-trigger
-            @if ($disabled) disabled @endif
-            {{ $attributes->merge([
-                'class' => "w-full text-left text-sm text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800/60 border rounded-lg px-3.5 py-2.5 pr-10 transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed cursor-pointer flex items-center justify-between {$borderClasses}"
-            ]) }}
-        >
+        <button type="button" data-select-trigger @if ($disabled) disabled @endif {{ $attributes->merge(['class' => "w-full text-left text-sm text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800/60 border rounded-lg px-3.5 py-2.5 pr-10 transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed cursor-pointer flex items-center justify-between {$borderClasses}"]) }}>
             <span data-select-label class="truncate text-gray-400 dark:text-gray-500">
                 {{ $placeholder ?? 'Pilih...' }}
             </span>
@@ -64,28 +48,19 @@
         </button>
 
         {{-- Dropdown Panel --}}
-        <div
-            data-select-dropdown
-            class="hidden absolute z-50 mt-1.5 w-full rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden"
-        >
+        <div data-select-dropdown class="hidden absolute z-50 mt-1.5 w-full rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
             @if ($searchable)
                 <div class="p-2 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
                     <div class="relative">
                         <svg class="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
-                        <input
-                            type="text"
-                            data-select-search
-                            placeholder="Cari opsi..."
-                            class="w-full pl-8 pr-3 py-1.5 text-xs text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-gray-400 dark:placeholder:text-gray-500"
-                        >
+                        <input type="text" data-select-search placeholder="Cari opsi..." class="w-full pl-8 pr-3 py-1.5 text-xs text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-gray-400 dark:placeholder:text-gray-500">
                     </div>
                 </div>
             @endif
 
             <ul data-select-options class="max-h-56 overflow-y-auto py-1 divide-y divide-gray-50 dark:divide-gray-800/60"></ul>
-
             <div data-select-empty class="hidden px-3.5 py-3 text-xs text-center text-gray-500 dark:text-gray-400">
                 Opsi tidak ditemukan.
             </div>

@@ -1,6 +1,5 @@
 <x-layout.main :title="'Soal '.$exam->title">
-    <x-ui.page-header title="Bank soal" :subtitle="$exam->title.' - '.$exam->subject->name.' - '.$questions->count().' soal'"
-                      :back="route('cbt.admin.exams.show', $exam)" back-label="Detail ujian">
+    <x-ui.page-header title="Bank soal" :subtitle="$exam->title.' - '.$exam->subject->name.' - '.$questions->count().' soal'" :back="route('cbt.admin.exams.show', $exam)" back-label="Detail ujian">
         @unless ($locked)
             <x-slot:actions>
                 <x-ui.button :href="route('cbt.admin.exams.questions.edit', $exam)">

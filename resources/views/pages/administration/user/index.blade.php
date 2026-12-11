@@ -8,19 +8,12 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', ['label' => 'Pengguna', 'align' => 'left'], 'Role', 'Aksi']"
-            :search-url="route('users.index')"
-            :bulk-delete-url="route('users.destroy', 'bulk')"
-            search-placeholder="Cari nama atau email..."
-            :paginator="$users"
-        >
+        <x-ui.datatable :headers="['No', ['label' => 'Pengguna', 'align' => 'left'], 'Role', 'Aksi']" :search-url="route('users.index')" :bulk-delete-url="route('users.destroy', 'bulk')" search-placeholder="Cari nama atau email..." :paginator="$users" >
             @foreach ($users as $index => $item)
                 @php $isMe = $item->id === auth()->id(); @endphp
                 <tr class="text-center">
                     <td class="px-4 py-3">
-                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox @disabled($isMe)
-                               class="cursor-pointer rounded border-line-strong accent-primary disabled:cursor-not-allowed disabled:opacity-40">
+                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox @disabled($isMe) class="cursor-pointer rounded border-line-strong accent-primary disabled:cursor-not-allowed disabled:opacity-40">
                     </td>
                     <td>{{ $users->firstItem() + $index }}</td>
                     <td class="text-left">

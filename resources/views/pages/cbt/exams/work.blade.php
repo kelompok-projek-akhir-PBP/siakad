@@ -12,7 +12,6 @@
 <x-layout.app :title="$exam->title">
     <div class="min-h-screen bg-canvas font-sans">
 
-        {{-- Bilah atas: judul, sisa waktu, peringatan --}}
         <header class="sticky top-0 z-30 border-b border-line bg-surface shadow-xs">
             <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <div class="flex min-w-0 items-center gap-3">
@@ -40,7 +39,6 @@
                 </x-ui.alert>
             </div>
 
-            {{-- Daftar soal --}}
             <x-ui.card class="mb-4">
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <h2 class="text-[15px] font-semibold tracking-tight text-fg">Daftar soal</h2>
@@ -52,8 +50,7 @@
                 <p id="save-status" class="mt-3 min-h-4 text-xs text-fg-muted"></p>
 
                 <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-line pt-4">
-                    <button type="button" id="btn-prev"
-                            class="inline-flex items-center gap-1.5 justify-self-start rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg shadow-xs transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4">
+                    <button type="button" id="btn-prev" class="inline-flex items-center gap-1.5 justify-self-start rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg shadow-xs transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4">
                         <x-lucide-chevron-left class="h-4 w-4" />
                         <span class="hidden sm:inline">Sebelumnya</span>
                         <span class="sm:hidden">Kembali</span>
@@ -64,8 +61,7 @@
                         <span>Ragu-ragu</span>
                     </button>
 
-                    <button type="button" id="btn-next"
-                            class="inline-flex items-center gap-1.5 justify-self-end rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#117ec2] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:px-4">
+                    <button type="button" id="btn-next" class="inline-flex items-center gap-1.5 justify-self-end rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#117ec2] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:px-4">
                         <span id="next-long" class="hidden sm:inline">Selanjutnya</span>
                         <span id="next-short" class="sm:hidden">Lanjut</span>
                         <x-lucide-chevron-right class="h-4 w-4" />
@@ -73,7 +69,6 @@
                 </div>
             </x-ui.card>
 
-            {{-- Soal --}}
             <x-ui.card>
                 <p class="text-sm text-fg-muted">
                     Soal <span id="q-number" class="font-semibold text-fg"></span> dari <span id="q-total" class="font-semibold text-fg"></span>
@@ -89,7 +84,6 @@
             </x-ui.card>
         </main>
 
-        {{-- Penutup layar: awal ujian dan setiap kali ada pelanggaran --}}
         <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
             <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
                 <span id="overlay-icon" class="mx-auto flex h-12 w-12 items-center justify-center rounded-full">
@@ -109,13 +103,11 @@
 
                 <p id="overlay-hint" class="mt-3 hidden text-xs text-red-600 dark:text-red-400"></p>
 
-                <button type="button" id="overlay-btn"
-                        class="mt-5 w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#117ec2]">
+                <button type="button" id="overlay-btn" class="mt-5 w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#117ec2]">
                 </button>
             </div>
         </div>
 
-        {{-- Ringkasan sebelum mengumpulkan --}}
         <dialog id="review" class="m-auto w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-slate-950/50">
             <div class="flex h-[85dvh] max-h-[46rem] flex-col overflow-hidden rounded-2xl">
                 <div class="border-b border-line px-4 py-4 sm:px-6">

@@ -52,8 +52,7 @@
 
     {{-- Bar hapus massal (muncul saat ada baris terpilih) --}}
     @if ($bulkDeleteUrl)
-        <form action="{{ $bulkDeleteUrl }}" method="POST" data-bulk-form
-              class="hidden items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5">
+        <form action="{{ $bulkDeleteUrl }}" method="POST" data-bulk-form class="hidden items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5">
             @csrf
             @method('DELETE')
             <div data-bulk-inputs></div>
@@ -76,9 +75,7 @@
                                 </th>
                             @endif
                             @foreach ($columns as $col)
-                                <th scope="col"
-                                    @if (! empty($col['width'])) style="width: {{ $col['width'] }}" @endif
-                                    class="whitespace-nowrap px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-fg-muted {{ $alignClass($col['align'] ?? 'left') }}">
+                                <th scope="col" @if (! empty($col['width'])) style="width: {{ $col['width'] }}" @endif class="whitespace-nowrap px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-fg-muted {{ $alignClass($col['align'] ?? 'left') }}">
                                     {{ $col['label'] }}
                                 </th>
                             @endforeach

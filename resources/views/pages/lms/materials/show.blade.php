@@ -80,9 +80,7 @@
                             $sizeLabel = $size >= 1048576 ? number_format($size / 1048576, 1).' MB' : number_format($size / 1024, 0).' KB';
                         @endphp
 
-                        <a href="{{ $isFile ? asset($attachment->file_path) : $attachment->url }}"
-                           @if ($isFile) download="{{ $attachment->original_name }}" @else target="_blank" rel="noopener noreferrer" @endif
-                           class="flex items-center gap-3 rounded-lg border border-line p-3 transition-colors hover:border-primary/40 hover:bg-surface-muted/60">
+                        <a href="{{ $isFile ? asset($attachment->file_path) : $attachment->url }}" @if ($isFile) download="{{ $attachment->original_name }}" @else target="_blank" rel="noopener noreferrer" @endif class="flex items-center gap-3 rounded-lg border border-line p-3 transition-colors hover:border-primary/40 hover:bg-surface-muted/60">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-fg-soft">
                                 <x-dynamic-component :component="'lucide-'.$icon" class="h-5 w-5" />
                             </span>

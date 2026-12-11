@@ -1,6 +1,5 @@
 <x-layout.main title="Tambah Kelas">
-    <x-ui.page-header title="Tambah kelas" subtitle="Siswa bisa ditempatkan sekarang atau nanti lewat Edit kelas."
-                      :back="route('classrooms.index')" back-label="Kelas" />
+    <x-ui.page-header title="Tambah kelas" subtitle="Siswa bisa ditempatkan sekarang atau nanti lewat Edit kelas." :back="route('classrooms.index')" back-label="Kelas" />
 
     <form action="{{ route('classrooms.store') }}" method="POST" class="space-y-4">
         @csrf

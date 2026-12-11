@@ -1,8 +1,7 @@
 @use('App\Support\ClassroomName')
 
 <x-layout.main title="Edit Kelas">
-    <x-ui.page-header title="Edit kelas" :subtitle="ClassroomName::of($classroom)"
-                      :back="route('classrooms.index')" back-label="Kelas" />
+    <x-ui.page-header title="Edit kelas" :subtitle="ClassroomName::of($classroom)" :back="route('classrooms.index')" back-label="Kelas" />
 
     <form action="{{ route('classrooms.update', $classroom->id) }}" method="POST" class="space-y-4">
         @csrf

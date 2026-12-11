@@ -2,11 +2,7 @@
     <div class="spp-screen">
         <header class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h1 class="font-semibold text-gray-800 dark:text-gray-200">Detail Tagihan SPP</h1>
-            <x-ui.button
-                :href="$canViewFinance ? route('spp.index', ['academic_year_id' => $bill->academic_year_id, 'classroom_id' => $bill->classroom_id, 'period' => $bill->period->format('Y-m')]) : route('spp.mine')"
-                variant="outline"
-                size="sm"
-            >
+            <x-ui.button :href="$canViewFinance ? route('spp.index', ['academic_year_id' => $bill->academic_year_id, 'classroom_id' => $bill->classroom_id, 'period' => $bill->period->format('Y-m')]) : route('spp.mine')" variant="outline" size="sm" >
                 Kembali
             </x-ui.button>
         </header>
@@ -114,13 +110,7 @@
         </x-ui.card>
         @if ($canManage && $bill->status === 'unpaid')
             <x-ui.card title="Koreksi Tagihan">
-                <form
-                    method="POST"
-                    action="{{ route('spp.cancel', $bill) }}"
-                    class="max-w-xl space-y-3"
-                    data-confirm="Batalkan tagihan ini? Pastikan seluruh transaksi sudah diperiksa."
-                    data-confirm-button="Ya, batalkan tagihan"
-                >
+                <form method="POST" action="{{ route('spp.cancel', $bill) }}" class="max-w-xl space-y-3" data-confirm="Batalkan tagihan ini? Pastikan seluruh transaksi sudah diperiksa." data-confirm-button="Ya, batalkan tagihan" >
                     @csrf
                     <x-ui.input name="reason" label="Alasan Pembatalan" required minlength="5" maxlength="1000" />
                     <p class="text-xs text-fg-muted">Pembatalan hanya tersedia jika tidak ada transaksi aktif atau yang perlu pemeriksaan. Riwayat tetap disimpan.</p>

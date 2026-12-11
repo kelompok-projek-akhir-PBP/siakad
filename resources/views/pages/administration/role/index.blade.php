@@ -10,13 +10,7 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', ['label' => 'Nama Role', 'align' => 'left'], 'Hak Akses', 'Aksi']"
-            :search-url="route('roles.index')"
-            :bulk-delete-url="route('roles.destroy', 'bulk')"
-            search-placeholder="Cari role..."
-            :paginator="$roles"
-        >
+        <x-ui.datatable :headers="['No', ['label' => 'Nama Role', 'align' => 'left'], 'Hak Akses', 'Aksi']" :search-url="route('roles.index')" :bulk-delete-url="route('roles.destroy', 'bulk')" search-placeholder="Cari role..." :paginator="$roles">
             @foreach ($roles as $index => $item)
                 @php $isProtected = in_array($item->name, $protected, true); @endphp
                 <tr class="text-center">

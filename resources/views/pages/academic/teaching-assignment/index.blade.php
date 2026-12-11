@@ -33,10 +33,7 @@
         </div>
     </x-ui.filter-bar>
 
-    <x-ui.table
-        :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], ['label' => 'Mata Pelajaran', 'align' => 'left'], 'Status', 'Aksi']"
-        empty-title="Tidak ada kelas yang sesuai filter"
-    >
+    <x-ui.table :headers="['No', ['label' => 'Kelas', 'align' => 'left'], ['label' => 'Wali Kelas', 'align' => 'left'], ['label' => 'Mata Pelajaran', 'align' => 'left'], 'Status', 'Aksi']" empty-title="Tidak ada kelas yang sesuai filter">
         @foreach ($classrooms as $index => $classroom)
             @php
                 $assignments = $classroom->teaching_assignments;
@@ -69,8 +66,7 @@
                     @endif
                 </td>
                 <td class="whitespace-nowrap text-center">
-                    <x-ui.button size="sm" :variant="$count > 0 ? 'outline' : 'primary'"
-                                 :href="route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
+                    <x-ui.button size="sm" :variant="$count > 0 ? 'outline' : 'primary'" :href="route('teaching-assignments.manage', ['classroom' => $classroom->id, 'semester_id' => $selectedSemesterId])">
                         Atur mapel
                     </x-ui.button>
                 </td>

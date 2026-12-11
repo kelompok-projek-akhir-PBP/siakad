@@ -1,6 +1,5 @@
 <x-layout.main title="Edit Jam Pelajaran">
-    <x-ui.page-header title="Edit slot jam pelajaran" :subtitle="$periodSlot->label"
-                      :back="route('period-slots.index')" back-label="Jam Pelajaran" />
+    <x-ui.page-header title="Edit slot jam pelajaran" :subtitle="$periodSlot->label" :back="route('period-slots.index')" back-label="Jam Pelajaran" />
 
     <form action="{{ route('period-slots.update', $periodSlot->id) }}" method="POST" class="max-w-2xl">
         @csrf

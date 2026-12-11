@@ -15,12 +15,7 @@
                 <input type="hidden" name="per_page" value="{{ request('per_page') }}">
             @endif
             <div class="w-full sm:w-48">
-                <x-ui.input
-                    type="date"
-                    name="date"
-                    value="{{ $date }}"
-                    aria-label="Tanggal absensi"
-                />
+                <x-ui.input type="date" name="date" value="{{ $date }}" aria-label="Tanggal absensi"/>
             </div>
             <div class="w-full sm:w-52">
                 <x-ui.select name="classroom_id" id="filter_classroom_id" placeholder="Semua Kelas">
@@ -40,14 +35,7 @@
             </div>
         </form>
 
-        <x-ui.datatable
-            :headers="['No', 'Jam', 'Mata Pelajaran', 'Kelas', 'Guru', 'Status', 'Aksi']"
-            :search-url="route('attendances.index')"
-            :query-params="['date' => $date, 'classroom_id' => $classroomId]"
-            search-placeholder="Cari mata pelajaran, kelas, atau guru..."
-            :paginator="$schedules"
-            empty-message="Belum ada data jadwal untuk absensi."
-        >
+        <x-ui.datatable :headers="['No', 'Jam', 'Mata Pelajaran', 'Kelas', 'Guru', 'Status', 'Aksi']" :search-url="route('attendances.index')" :query-params="['date' => $date, 'classroom_id' => $classroomId]" search-placeholder="Cari mata pelajaran, kelas, atau guru..." :paginator="$schedules" empty-message="Belum ada data jadwal untuk absensi.">
             @forelse ($schedules as $index => $schedule)
                 @php
                     $session = $sessions->get($schedule->id);

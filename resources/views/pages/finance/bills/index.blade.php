@@ -55,13 +55,7 @@
                 </div>
             </div>
         @endif
-        <x-ui.datatable
-            :headers="['Pilih', 'NIS', 'Nama Siswa', 'Tarif Berlaku', 'Tagihan Periode Ini', 'Aksi']"
-            :paginator="$students"
-            :query-params="array_merge($filters, ['period' => $period])"
-            search-placeholder="Cari nama atau NIS..."
-            :empty-message="$hasStudentFilters ? 'Tidak ada siswa aktif sesuai filter.' : 'Pilih kelas terlebih dahulu untuk menampilkan siswa.'"
-        >
+        <x-ui.datatable :headers="['Pilih', 'NIS', 'Nama Siswa', 'Tarif Berlaku', 'Tagihan Periode Ini', 'Aksi']" :paginator="$students" :query-params="array_merge($filters, ['period' => $period])" search-placeholder="Cari nama atau NIS..." :empty-message="$hasStudentFilters ? 'Tidak ada siswa aktif sesuai filter.' : 'Pilih kelas terlebih dahulu untuk menampilkan siswa.'" >
             @foreach ($students as $student)
                 @php
                     $assignment = $assignments->get($student->id);

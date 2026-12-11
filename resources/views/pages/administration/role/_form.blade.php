@@ -42,9 +42,7 @@
                         @foreach ($permissions as $permission)
                             @php $action = \Illuminate\Support\Str::afterLast($permission->name, '.'); @endphp
                             <label class="flex cursor-pointer select-none items-center gap-2.5 text-sm text-fg-soft">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}"
-                                       @checked(in_array($permission->name, $selected, true))
-                                       class="h-4 w-4 rounded accent-primary">
+                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" @checked(in_array($permission->name, $selected, true)) class="h-4 w-4 rounded accent-primary">
                                 {{ $actionLabels[$action] ?? ucfirst($action) }}
                             </label>
                         @endforeach

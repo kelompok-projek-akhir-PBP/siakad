@@ -15,8 +15,7 @@
         @endif
     </div>
 
-    <input id="{{ $uid }}" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" @required($required)
-           class="mt-4 block w-full text-sm text-fg-soft">
+    <input id="{{ $uid }}" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" @required($required) class="mt-4 block w-full text-sm text-fg-soft">
     <p class="mt-2 text-xs text-fg-muted">{{ $hint }}</p>
     @error('avatar')
         <p class="mt-1 text-xs font-medium text-red-600 dark:text-red-400">{{ $message }}</p>

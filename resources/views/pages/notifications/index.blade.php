@@ -1,6 +1,5 @@
 <x-layout.main title="Notifikasi">
-    <x-ui.page-header title="Notifikasi"
-                      :subtitle="$unreadCount > 0 ? $unreadCount.' belum dibaca' : 'Semua notifikasi sudah dibaca'">
+    <x-ui.page-header title="Notifikasi" :subtitle="$unreadCount > 0 ? $unreadCount.' belum dibaca' : 'Semua notifikasi sudah dibaca'">
         @if ($unreadCount > 0)
             <x-slot:actions>
                 <form action="{{ route('notifications.read-all') }}" method="POST">
@@ -13,12 +12,9 @@
         @endif
     </x-ui.page-header>
 
-    {{-- Filter --}}
     <div class="mb-4 inline-flex gap-1 rounded-lg border border-line bg-surface p-0.5 text-xs">
-        <a href="{{ route('notifications.index') }}"
-           class="rounded-md px-3 py-1.5 font-medium transition-colors {{ $onlyUnread ? 'text-fg-soft hover:bg-surface-muted' : 'bg-primary text-white' }}">Semua</a>
-        <a href="{{ route('notifications.index', ['filter' => 'unread']) }}"
-           class="rounded-md px-3 py-1.5 font-medium transition-colors {{ $onlyUnread ? 'bg-primary text-white' : 'text-fg-soft hover:bg-surface-muted' }}">Belum dibaca</a>
+        <a href="{{ route('notifications.index') }}" class="rounded-md px-3 py-1.5 font-medium transition-colors {{ $onlyUnread ? 'text-fg-soft hover:bg-surface-muted' : 'bg-primary text-white' }}">Semua</a>
+        <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" class="rounded-md px-3 py-1.5 font-medium transition-colors {{ $onlyUnread ? 'bg-primary text-white' : 'text-fg-soft hover:bg-surface-muted' }}">Belum dibaca</a>
     </div>
 
     <x-ui.card flush>
@@ -31,8 +27,7 @@
                 };
             @endphp
 
-            <a href="{{ route('notifications.open', $notification->id) }}"
-               class="flex items-center gap-4 border-b border-line px-5 py-4 transition-colors last:border-b-0 hover:bg-surface-muted/60 {{ $notification->isRead() ? '' : 'bg-primary/5' }}">
+            <a href="{{ route('notifications.open', $notification->id) }}" class="flex items-center gap-4 border-b border-line px-5 py-4 transition-colors last:border-b-0 hover:bg-surface-muted/60 {{ $notification->isRead() ? '' : 'bg-primary/5' }}">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $tone }}">
                     <x-dynamic-component :component="'lucide-'.$notification->icon()" class="h-5 w-5" />
                 </span>

@@ -99,13 +99,8 @@
     $userInitials = strtoupper(mb_substr($userName, 0, 2));
 @endphp
 
-<div id="sidebar-backdrop"
-     onclick="window.closeMobileSidebar()"
-     class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden"></div>
-
-<aside id="main-sidebar"
-       {{ $attributes->merge(['class' => 'w-64 bg-surface border-r border-line flex flex-col h-screen shrink-0 font-sans select-none transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
-
+<div id="sidebar-backdrop" onclick="window.closeMobileSidebar()" class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden"></div>
+<aside id="main-sidebar" {{ $attributes->merge(['class' => 'w-64 bg-surface border-r border-line flex flex-col h-screen shrink-0 font-sans select-none transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
     <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 border-b border-line">
         <a href="{{ route('dashboard.index') }}" class="flex items-center gap-3 min-w-0" title="SIAKAD SMK">
             <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
@@ -117,10 +112,7 @@
             </div>
         </a>
 
-        <button type="button"
-                onclick="window.closeMobileSidebar()"
-                title="Tutup menu"
-                class="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted md:hidden flex items-center justify-center">
+        <button type="button" onclick="window.closeMobileSidebar()" title="Tutup menu" class="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted md:hidden flex items-center justify-center">
             <x-lucide-chevron-left class="w-5 h-5" />
         </button>
     </div>

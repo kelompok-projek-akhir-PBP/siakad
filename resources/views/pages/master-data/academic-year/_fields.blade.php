@@ -8,7 +8,5 @@
         <x-ui.input name="end_date" type="date" label="Tanggal selesai" value="{{ $item?->end_date }}" required />
     </div>
 
-    <x-ui.checkbox name="is_active_checkbox" label="Jadikan tahun ajaran aktif"
-                   hint="Tahun ajaran aktif sebelumnya otomatis dinonaktifkan."
-                   :checked="(bool) $item?->is_active" />
+    <x-ui.checkbox name="is_active_checkbox" label="Jadikan tahun ajaran aktif" hint="Tahun ajaran aktif sebelumnya otomatis dinonaktifkan." :checked="(bool) $item?->is_active" />
 </div>

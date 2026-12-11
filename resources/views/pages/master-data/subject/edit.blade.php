@@ -1,6 +1,5 @@
 <x-layout.main title="Edit Mata Pelajaran">
-    <x-ui.page-header title="Edit mata pelajaran" :subtitle="$subject->name"
-                      :back="route('subjects.index')" back-label="Mata Pelajaran" />
+    <x-ui.page-header title="Edit mata pelajaran" :subtitle="$subject->name" :back="route('subjects.index')" back-label="Mata Pelajaran" />
 
     <form action="{{ route('subjects.update', $subject->id) }}" method="POST" class="max-w-2xl">
         @csrf

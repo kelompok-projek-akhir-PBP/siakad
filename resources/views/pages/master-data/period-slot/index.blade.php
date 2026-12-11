@@ -12,13 +12,7 @@
     </x-ui.alert>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['Slot', ['label' => 'Label', 'align' => 'left'], 'Waktu', 'Durasi', 'Tipe', 'Aksi']"
-            :search-url="route('period-slots.index')"
-            :bulk-delete-url="route('period-slots.destroy', 'bulk')"
-            search-placeholder="Cari label atau urutan slot..."
-            :paginator="$periodSlots"
-        >
+        <x-ui.datatable :headers="['Slot', ['label' => 'Label', 'align' => 'left'], 'Waktu', 'Durasi', 'Tipe', 'Aksi']" :search-url="route('period-slots.index')" :bulk-delete-url="route('period-slots.destroy', 'bulk')" search-placeholder="Cari label atau urutan slot..." :paginator="$periodSlots">
             @foreach ($periodSlots as $item)
                 @php
                     $start = \Carbon\Carbon::parse($item->start_time);

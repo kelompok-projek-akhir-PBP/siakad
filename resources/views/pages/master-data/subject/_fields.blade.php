@@ -3,12 +3,9 @@
 <div class="space-y-4">
     <x-ui.input name="name" label="Nama mata pelajaran" placeholder="Contoh: Matematika" value="{{ $item?->name }}" required />
 
-    <x-ui.textarea name="description" label="Deskripsi" rows="3"
-                   hint="Tampil di kartu ruang pembelajaran (LMS). Boleh dikosongkan."
-                   value="{{ $item?->description }}" />
+    <x-ui.textarea name="description" label="Deskripsi" rows="3" hint="Tampil di kartu ruang pembelajaran (LMS). Boleh dikosongkan." value="{{ $item?->description }}" />
 
-    <x-ui.input name="kkm" type="number" min="0" max="100" label="KKM" placeholder="Contoh: 75"
-                value="{{ $item?->kkm ?? 75 }}" required />
+    <x-ui.input name="kkm" type="number" min="0" max="100" label="KKM" placeholder="Contoh: 75" value="{{ $item?->kkm ?? 75 }}" required />
 
     <div>
         <x-ui.label value="Bobot nilai akhir (%)" />
@@ -20,9 +17,7 @@
         <p id="weight-total" class="mt-2 text-xs"></p>
     </div>
 
-    <x-ui.checkbox name="is_active_checkbox" label="Mata pelajaran aktif"
-                   hint="Yang nonaktif tidak bisa dipakai pada penugasan baru, tetapi tetap tampil di riwayat."
-                   :checked="$item ? (bool) $item->is_active : true" />
+    <x-ui.checkbox name="is_active_checkbox" label="Mata pelajaran aktif" hint="Yang nonaktif tidak bisa dipakai pada penugasan baru, tetapi tetap tampil di riwayat." :checked="$item ? (bool) $item->is_active : true" />
 </div>
 
 <script>

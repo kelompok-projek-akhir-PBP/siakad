@@ -35,8 +35,7 @@
 
     <x-ui.card title="Informasi ujian" class="overflow-visible">
         <div class="space-y-4">
-            <x-ui.input name="title" label="Judul ujian" required placeholder="Contoh: UTS Ganjil Matematika"
-                        value="{{ $exam?->title }}" />
+            <x-ui.input name="title" label="Judul ujian" required placeholder="Contoh: UTS Ganjil Matematika" value="{{ $exam?->title }}" />
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="sm:col-span-2">
@@ -48,8 +47,7 @@
                         @endforeach
                     </x-ui.select>
                 </div>
-                <x-ui.select name="category" label="Kategori" required :disabled="$contentLocked" placeholder="Pilih kategori"
-                             hint="Hanya UTS dan UAS yang masuk nilai CBT di rapor.">
+                <x-ui.select name="category" label="Kategori" required :disabled="$contentLocked" placeholder="Pilih kategori" hint="Hanya UTS dan UAS yang masuk nilai CBT di rapor.">
                     @foreach (['UTS' => 'UTS', 'UAS' => 'UAS', 'LAINNYA' => 'Lainnya'] as $value => $label)
                         <x-ui.option :value="$value" :selected="old('category', $exam?->category) === $value">{{ $label }}</x-ui.option>
                     @endforeach
@@ -60,10 +58,8 @@
 
     <x-ui.card title="Jadwal" subtitle="Siswa bisa mulai kapan saja selama ujian dibuka. Yang terlambat hanya mendapat sisa waktu sampai ditutup.">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <x-ui.input name="open_at" type="datetime-local" label="Waktu buka" required :disabled="$scheduleLocked"
-                        value="{{ $exam?->open_at?->format('Y-m-d\TH:i') }}" />
-            <x-ui.input name="close_at" type="datetime-local" label="Waktu tutup" required :disabled="$scheduleLocked"
-                        value="{{ $exam?->close_at?->format('Y-m-d\TH:i') }}" />
+            <x-ui.input name="open_at" type="datetime-local" label="Waktu buka" required :disabled="$scheduleLocked" value="{{ $exam?->open_at?->format('Y-m-d\TH:i') }}" />
+            <x-ui.input name="close_at" type="datetime-local" label="Waktu tutup" required :disabled="$scheduleLocked" value="{{ $exam?->close_at?->format('Y-m-d\TH:i') }}" />
         </div>
 
         <div class="mt-4 flex items-center gap-2 rounded-lg bg-surface-muted/60 px-3.5 py-2.5 text-sm">
@@ -97,10 +93,7 @@
             <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($classrooms as $classroom)
                     <label class="flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fg-soft transition-colors hover:bg-surface-muted/60 has-[:checked]:border-primary/50 has-[:checked]:bg-primary/5 has-[:checked]:text-fg">
-                        <input type="checkbox" name="classroom_ids[]" value="{{ $classroom->id }}"
-                               class="class-checkbox h-4 w-4 rounded accent-primary"
-                               @checked(in_array($classroom->id, $selected, true))
-                               @disabled($contentLocked)>
+                        <input type="checkbox" name="classroom_ids[]" value="{{ $classroom->id }}" class="class-checkbox h-4 w-4 rounded accent-primary" @checked(in_array($classroom->id, $selected, true)) @disabled($contentLocked)>
                         {{ ClassroomName::of($classroom) }}
                     </label>
                 @endforeach
@@ -111,9 +104,7 @@
     @unless ($isEdit)
         <x-ui.card title="Token" subtitle="Dibagikan ke siswa di luar sistem, misalnya lewat WhatsApp.">
             <div class="max-w-sm">
-                <x-ui.input name="token" label="Token (opsional)" icon="key-round" placeholder="Kosongkan untuk dibuat otomatis"
-                            hint="4-10 karakter huruf besar atau angka. Token bisa diganti kapan saja setelah ujian dibuat."
-                            class="font-mono uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" />
+                <x-ui.input name="token" label="Token (opsional)" icon="key-round" placeholder="Kosongkan untuk dibuat otomatis" hint="4-10 karakter huruf besar atau angka. Token bisa diganti kapan saja setelah ujian dibuat." class="font-mono uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" />
             </div>
         </x-ui.card>
     @endunless

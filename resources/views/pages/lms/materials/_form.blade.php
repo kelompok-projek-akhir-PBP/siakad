@@ -21,8 +21,7 @@
     <x-ui.card title="Isi materi">
         <div class="space-y-4">
             <x-ui.input name="title" label="Judul materi" required value="{{ $material?->title }}" />
-            <x-ui.textarea name="body" label="Catatan" rows="8"
-                           hint="Tulis penjelasan singkat atau ringkasan. Baris baru ikut tampil apa adanya." value="{{ $material?->body }}" />
+            <x-ui.textarea name="body" label="Catatan" rows="8" hint="Tulis penjelasan singkat atau ringkasan. Baris baru ikut tampil apa adanya." value="{{ $material?->body }}" />
         </div>
     </x-ui.card>
 
@@ -51,8 +50,7 @@
             @if (config('siakad.materials.allow_file_upload'))
                 <div>
                     <x-ui.label for="files" :value="$isEdit ? 'Tambah file' : 'File'" />
-                    <input id="files" type="file" name="files[]" multiple
-                           class="block w-full text-sm text-fg-soft file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary/10 file:px-3.5 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/15 dark:file:text-primary-light">
+                    <input id="files" type="file" name="files[]" multiple class="block w-full text-sm text-fg-soft file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary/10 file:px-3.5 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/15 dark:file:text-primary-light">
                     <p class="mt-1.5 text-xs text-fg-muted">{{ $fileHint }}</p>
                     @foreach ($errors->get('files*') as $messages)
                         @foreach ($messages as $message)

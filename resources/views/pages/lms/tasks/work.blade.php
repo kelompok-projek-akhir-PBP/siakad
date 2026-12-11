@@ -14,7 +14,6 @@
             </x-ui.alert>
         </div>
 
-        {{-- Daftar soal --}}
         <x-ui.card class="mb-4">
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <h2 class="text-[15px] font-semibold tracking-tight text-fg">Daftar soal</h2>
@@ -50,7 +49,6 @@
             </div>
         </x-ui.card>
 
-        {{-- Soal --}}
         <x-ui.card>
             <p class="text-sm text-fg-muted">
                 Soal <span id="q-number" class="font-semibold text-fg"></span> dari <span id="q-total" class="font-semibold text-fg"></span>
@@ -66,7 +64,6 @@
         </x-ui.card>
     </div>
 
-    {{-- Ringkasan sebelum mengumpulkan --}}
     <dialog id="review" class="m-auto w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-slate-950/50">
         <div class="flex h-[85dvh] max-h-[46rem] flex-col overflow-hidden rounded-2xl">
             <div class="border-b border-line px-4 py-4 sm:px-6">

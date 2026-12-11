@@ -21,7 +21,5 @@
         <x-ui.input name="end_date" type="date" label="Tanggal selesai" value="{{ $item?->end_date }}" required />
     </div>
 
-    <x-ui.checkbox name="is_active_checkbox" label="Jadikan semester aktif"
-                   hint="Semester aktif menjadi acuan LMS, CBT, presensi, dan nilai."
-                   :checked="(bool) $item?->is_active" />
+    <x-ui.checkbox name="is_active_checkbox" label="Jadikan semester aktif" hint="Semester aktif menjadi acuan LMS, CBT, presensi, dan nilai." :checked="(bool) $item?->is_active" />
 </div>

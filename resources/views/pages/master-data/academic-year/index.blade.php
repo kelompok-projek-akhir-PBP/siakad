@@ -8,13 +8,7 @@
     </x-ui.page-header>
 
     <x-ui.card>
-        <x-ui.datatable
-            :headers="['No', 'Nama', 'Mulai', 'Selesai', 'Status', 'Aksi']"
-            :search-url="route('academic-years.index')"
-            :bulk-delete-url="route('academic-years.destroy', 'bulk')"
-            search-placeholder="Cari tahun ajaran..."
-            :paginator="$academicYears"
-        >
+        <x-ui.datatable :headers="['No', 'Nama', 'Mulai', 'Selesai', 'Status', 'Aksi']" :search-url="route('academic-years.index')" :bulk-delete-url="route('academic-years.destroy', 'bulk')" search-placeholder="Cari tahun ajaran..." :paginator="$academicYears" >
             @foreach ($academicYears as $index => $item)
                 <tr class="text-center">
                     <td class="px-4 py-3">
