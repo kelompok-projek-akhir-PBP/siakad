@@ -74,7 +74,7 @@
 
 
 #toast-container { z-index: 99999; }
-#toast-container.toast-top-right { top: 4.75rem; right: 1rem; }
+#toast-container.toast-top-right { top: 4.75rem; right: 1rem; } /* di bawah navbar h-16 */
 
 #toast-container > .toast {
     --toast-accent: var(--primary);
@@ -87,7 +87,6 @@
     background-color: var(--surface) !important;
     color: var(--fg) !important;
     border: 1px solid var(--line);
-    border-left: 4px solid var(--toast-accent);
     border-radius: .75rem;
     box-shadow: 0 12px 32px -12px rgb(15 23 42 / .35) !important;
     opacity: 1 !important;
@@ -101,17 +100,16 @@
 
 #toast-container > .toast::before {
     content: 'i';
-    position: absolute; left: .875rem; top: 50%;
+    position: absolute; left: 1rem; top: calc(50% - 1.5px);
     transform: translateY(-50%);
     display: flex; align-items: center; justify-content: center;
-    width: 1.75rem; height: 1.75rem; border-radius: 9999px;
-    font-size: .9rem; font-weight: 700; line-height: 1;
+    width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+    font-size: .8rem; font-weight: 700; line-height: 1;
     color: var(--toast-accent);
-    background: color-mix(in srgb, var(--toast-accent) 16%, transparent);
+    background: color-mix(in srgb, var(--toast-accent) 15%, transparent);
 }
-
-#toast-container > .toast-success::before { content: '\2713'; }
-#toast-container > .toast-error::before   { content: '\2715'; }
+#toast-container > .toast-success::before { content: '✓'; }
+#toast-container > .toast-error::before   { content: '✕'; }
 #toast-container > .toast-warning::before { content: '!'; }
 
 #toast-container .toast-title   { font-size: .875rem; font-weight: 600; color: var(--fg); }
@@ -126,11 +124,6 @@
 
 #toast-container > .toast:is(.toast-success, .toast-error, .toast-warning, .toast-info) {
     background-image: none !important;
-}
-
-@media (max-width: 640px) {
-    #toast-container.toast-top-right { top: 4.25rem; right: .75rem; left: .75rem; }
-    #toast-container > .toast { width: auto; max-width: none; margin-left: 0; margin-right: 0; }
 }
 
 body .swal2-popup .swal2-icon { margin: .25rem auto 1rem; }
