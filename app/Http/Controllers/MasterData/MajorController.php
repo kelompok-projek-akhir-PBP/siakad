@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Major\MajorStoreRequest;
 use App\Http\Requests\MasterData\Major\MajorUpdateRequest;
@@ -10,9 +11,8 @@ use Illuminate\Http\Request;
 
 class MajorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -26,17 +26,11 @@ class MajorController extends Controller
         return view('pages.master-data.major.index', compact('majors'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(MajorStoreRequest $request)
     {
         $requestData = $request->validated();
@@ -47,17 +41,11 @@ class MajorController extends Controller
         return back();
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $major = Major::findOrFail($id);
@@ -65,9 +53,6 @@ class MajorController extends Controller
         return view('pages.master-data.major.edit', compact('major'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(MajorUpdateRequest $request, string $id)
     {
         $requestData = $request->validated();
@@ -79,22 +64,12 @@ class MajorController extends Controller
         return redirect()->route('majors.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            Major::whereIn('id', $ids)->delete();
-            toastr()->success('Berhasil menghapus '.count($ids).' data jurusan');
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
 
-            return back();
-        }
-
-        $major = Major::findOrFail($id);
-        $major->delete();
-        toastr()->success('Berhasil menghapus data jurusan');
+        [$deleted, $blocked] = $this->deleteEach(Major::whereIn('id', $ids)->get());
+        $this->flashDeleteResult($deleted, $blocked, 'jurusan', 'Nonaktifkan jurusan ini saja lewat menu Edit.');
 
         return back();
     }

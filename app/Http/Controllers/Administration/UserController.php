@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Administration;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Administration\User\UserStoreRequest;
 use App\Http\Requests\Administration\User\UserUpdateRequest;
@@ -12,9 +13,8 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -33,9 +33,6 @@ class UserController extends Controller
         return view('pages.administration.user.index', compact('users'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $roles = Role::whereNotIn('name', ['student', 'teacher'])->orderBy('name')->get();
@@ -43,9 +40,6 @@ class UserController extends Controller
         return view('pages.administration.user.create', compact('roles'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(UserStoreRequest $request)
     {
         $validated = $request->validated();
@@ -71,17 +65,11 @@ class UserController extends Controller
         return redirect()->route('users.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $user = User::with(['roles', 'student', 'teacher'])->findOrFail($id);
@@ -90,9 +78,6 @@ class UserController extends Controller
         return view('pages.administration.user.edit', compact('user', 'roles'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UserUpdateRequest $request, string $id)
     {
         $validated = $request->validated();
@@ -128,31 +113,29 @@ class UserController extends Controller
         return redirect()->route('users.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            $users = User::whereIn('id', $ids)->get();
-            foreach ($users as $user) {
-                if ($user->avatar && File::exists(public_path($user->avatar))) {
-                    File::delete(public_path($user->avatar));
-                }
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
+
+        // Akun sendiri tidak boleh dihapus (tombolnya memang disembunyikan, ini pengaman bila request dikirim manual)
+        if (in_array((string) auth()->id(), array_map('strval', $ids), true)) {
+            toastr()->error('Kamu tidak bisa menghapus akunmu sendiri.');
+            $ids = array_values(array_filter($ids, fn ($value) => (string) $value !== (string) auth()->id()));
+        }
+
+        [$deleted, $blocked] = $this->deleteEach(
+            User::whereIn('id', $ids)->get(),
+            function (User $user) {
+                $avatar = $user->avatar;
                 $user->delete();
+
+                if ($avatar && File::exists(public_path($avatar))) {
+                    File::delete(public_path($avatar));
+                }
             }
-            toastr()->success('Berhasil menghapus '.count($ids).' data pengguna');
+        );
 
-            return back();
-        }
-
-        $user = User::findOrFail($id);
-        if ($user->avatar && File::exists(public_path($user->avatar))) {
-            File::delete(public_path($user->avatar));
-        }
-        $user->delete();
-        toastr()->success('Berhasil menghapus data pengguna');
+        $this->flashDeleteResult($deleted, $blocked, 'pengguna', 'Akun siswa atau guru dihapus lewat menu Siswa/Guru, dan akun yang sudah punya riwayat tidak bisa dihapus.');
 
         return back();
     }

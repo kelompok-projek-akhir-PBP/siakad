@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Student\StudentStoreRequest;
 use App\Http\Requests\MasterData\Student\StudentUpdateRequest;
@@ -14,9 +15,8 @@ use Illuminate\Support\Facades\File;
 
 class StudentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -41,9 +41,6 @@ class StudentController extends Controller
         return view('pages.master-data.student.index', compact('students', 'majors'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $majors = Major::where('is_active', true)->orderBy('name')->get();
@@ -51,9 +48,6 @@ class StudentController extends Controller
         return view('pages.master-data.student.create', compact('majors'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StudentStoreRequest $request)
     {
         $validated = $request->validated();
@@ -93,17 +87,11 @@ class StudentController extends Controller
         return redirect()->route('students.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $student = Student::with('user')->findOrFail($id);
@@ -112,9 +100,6 @@ class StudentController extends Controller
         return view('pages.master-data.student.edit', compact('student', 'majors'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(StudentUpdateRequest $request, string $id)
     {
         $validated = $request->validated();
@@ -158,31 +143,27 @@ class StudentController extends Controller
         return redirect()->route('students.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            $students = Student::with('user')->whereIn('id', $ids)->get();
-            foreach ($students as $student) {
-                if ($student->user?->avatar && File::exists(public_path($student->user->avatar))) {
-                    File::delete(public_path($student->user->avatar));
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
+
+        [$deleted, $blocked] = $this->deleteEach(
+            Student::with('user')->whereIn('id', $ids)->get(),
+            function (Student $student) {
+                $user = $student->user;
+                $avatar = $user?->avatar;
+
+                // Hapus data siswa dulu. Jika sudah punya kelas/nilai/absensi, database menolak di baris ini.
+                $student->delete();
+                $user?->delete();
+
+                if ($avatar && File::exists(public_path($avatar))) {
+                    File::delete(public_path($avatar));
                 }
-                $student->user?->delete();
             }
-            toastr()->success('Berhasil menghapus '.count($ids).' data siswa');
+        );
 
-            return back();
-        }
-
-        $student = Student::with('user')->findOrFail($id);
-        if ($student->user?->avatar && File::exists(public_path($student->user->avatar))) {
-            File::delete(public_path($student->user->avatar));
-        }
-        $student->user?->delete();
-        toastr()->success('Berhasil menghapus data siswa');
+        $this->flashDeleteResult($deleted, $blocked, 'siswa', 'Siswa yang sudah punya data akademik cukup diubah statusnya menjadi Tidak aktif.');
 
         return back();
     }

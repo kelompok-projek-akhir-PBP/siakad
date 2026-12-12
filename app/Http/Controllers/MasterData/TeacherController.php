@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Teacher\TeacherStoreRequest;
 use App\Http\Requests\MasterData\Teacher\TeacherUpdateRequest;
@@ -13,9 +14,8 @@ use Illuminate\Support\Facades\File;
 
 class TeacherController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -35,17 +35,11 @@ class TeacherController extends Controller
         return view('pages.master-data.teacher.index', compact('teachers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('pages.master-data.teacher.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(TeacherStoreRequest $request)
     {
         $validated = $request->validated();
@@ -84,17 +78,11 @@ class TeacherController extends Controller
         return redirect()->route('teachers.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $teacher = Teacher::with('user')->findOrFail($id);
@@ -102,9 +90,6 @@ class TeacherController extends Controller
         return view('pages.master-data.teacher.edit', compact('teacher'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(TeacherUpdateRequest $request, string $id)
     {
         $validated = $request->validated();
@@ -147,31 +132,27 @@ class TeacherController extends Controller
         return redirect()->route('teachers.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            $teachers = Teacher::with('user')->whereIn('id', $ids)->get();
-            foreach ($teachers as $teacher) {
-                if ($teacher->user?->avatar && File::exists(public_path($teacher->user->avatar))) {
-                    File::delete(public_path($teacher->user->avatar));
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
+
+        [$deleted, $blocked] = $this->deleteEach(
+            Teacher::with('user')->whereIn('id', $ids)->get(),
+            function (Teacher $teacher) {
+                $user = $teacher->user;
+                $avatar = $user?->avatar;
+
+                // Hapus data guru dulu. Jika sudah punya penugasan/materi/absensi, database menolak di baris ini.
+                $teacher->delete();
+                $user?->delete();
+
+                if ($avatar && File::exists(public_path($avatar))) {
+                    File::delete(public_path($avatar));
                 }
-                $teacher->user?->delete();
             }
-            toastr()->success('Berhasil menghapus '.count($ids).' data guru');
+        );
 
-            return back();
-        }
-
-        $teacher = Teacher::with('user')->findOrFail($id);
-        if ($teacher->user?->avatar && File::exists(public_path($teacher->user->avatar))) {
-            File::delete(public_path($teacher->user->avatar));
-        }
-        $teacher->user?->delete();
-        toastr()->success('Berhasil menghapus data guru');
+        $this->flashDeleteResult($deleted, $blocked, 'guru', 'Guru yang sudah punya riwayat mengajar cukup diubah statusnya menjadi Tidak aktif.');
 
         return back();
     }

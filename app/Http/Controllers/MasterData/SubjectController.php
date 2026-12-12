@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Subject\SubjectStoreRequest;
 use App\Http\Requests\MasterData\Subject\SubjectUpdateRequest;
@@ -10,9 +11,8 @@ use Illuminate\Http\Request;
 
 class SubjectController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -26,14 +26,8 @@ class SubjectController extends Controller
         return view('pages.master-data.subject.index', compact('subjects'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create() {}
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(SubjectStoreRequest $request)
     {
         $requestData = $request->validated();
@@ -44,17 +38,11 @@ class SubjectController extends Controller
         return back();
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $subject = Subject::findOrFail($id);
@@ -62,9 +50,6 @@ class SubjectController extends Controller
         return view('pages.master-data.subject.edit', compact('subject'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(SubjectUpdateRequest $request, string $id)
     {
         $requestData = $request->validated();
@@ -76,22 +61,12 @@ class SubjectController extends Controller
         return redirect()->route('subjects.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            Subject::whereIn('id', $ids)->delete();
-            toastr()->success('Berhasil menghapus '.count($ids).' data mata pelajaran');
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
 
-            return back();
-        }
-
-        $subject = Subject::findOrFail($id);
-        $subject->delete();
-        toastr()->success('Berhasil mengapus data mata pelajara');
+        [$deleted, $blocked] = $this->deleteEach(Subject::whereIn('id', $ids)->get());
+        $this->flashDeleteResult($deleted, $blocked, 'mata pelajaran', 'Nonaktifkan mata pelajaran ini saja lewat menu Edit.');
 
         return back();
     }
