@@ -31,8 +31,8 @@
 
         @case('admin')
             @include('pages.dashboard._admin', ['data' => $data])
-            @include('pages.dashboard._system', ['system' => $data['system']])
             @include('pages.dashboard.overview')
+            @include('pages.dashboard._system', ['system' => $data['system']])
             @break
 
         @case('teacher')

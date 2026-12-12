@@ -14,8 +14,8 @@ use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use App\Services\Dashboard\AdminDashboard;
 use App\Services\Dashboard\StudentDashboard;
-use App\Services\Dashboard\TeacherDashboard;
 use App\Services\Dashboard\SuperadminDashboard;
+use App\Services\Dashboard\TeacherDashboard;
 use App\Support\ClassroomName;
 use App\Support\IdentityCardPdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,8 +27,8 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     public function __construct(
-        private SuperadminDashboard $superadmin,
         private AdminDashboard $admin,
+        private SuperadminDashboard $superadmin,
         private TeacherDashboard $teacher,
         private StudentDashboard $student,
     ) {}
@@ -61,19 +61,24 @@ class DashboardController extends Controller
 
         if ($user->hasRole('teacher')) {
             $teacher = $user->teacher;
-            $assignments = TeachingAssignment::with(['subject', 'classroom.major'])
-                ->where('semester_id', $semester?->id ?? 0)->where('teacher_id', $teacher?->id ?? 0)->get();
-            $homerooms = Classroom::with('major')->withCount('class_enrollments')->where('academic_year_id', $semester?->academic_year_id ?? 0)
-                ->where('teacher_id', $teacher?->id ?? 0)->get();
             $schedules = $this->schedules($semester?->id, $day)
                 ->whereHas('teaching_assignment', fn ($query) => $query->where('teacher_id', $teacher?->id ?? 0))->get();
 
-            return view('pages.dashboard', $common + compact('teacher', 'assignments', 'homerooms', 'schedules') + [
+            return view('pages.dashboard', $common + compact('teacher', 'schedules') + [
                 'role' => 'teacher',
                 'data' => $this->teacher->build($user),
             ]);
         }
 
+        // Superadmin punya dashboard sendiri (kesehatan sistem, akun, aktivitas).
+        if ($user->hasRole('superadmin')) {
+            return view('pages.dashboard', $common + [
+                'role' => 'superadmin',
+                'data' => $this->superadmin->build(),
+            ]);
+        }
+
+        $isAdmin = $user->hasRole('admin');
         $counts = [
             'Siswa Aktif' => Student::where('status', 'aktif')->count(),
             'Guru Aktif' => Teacher::where('status', 'aktif')->count(),
@@ -83,22 +88,16 @@ class DashboardController extends Controller
         $classrooms = Classroom::with(['major', 'teacher'])->withCount('class_enrollments')
             ->where('academic_year_id', $semester?->academic_year_id ?? 0)->orderBy('grade_level')->orderBy('class_number')->limit(8)->get();
         $publishedReports = ReportCard::where('semester_id', $semester?->id ?? 0)->where('status', 'published')->count();
-        $canViewFinance = $user->hasAnyRole(['superadmin', 'admin']) || $user->can('finance.spp.view') || $user->can('finance.spp.manage');
+        $canViewFinance = $isAdmin || $user->can('finance.spp.view') || $user->can('finance.spp.manage');
         $finance = $canViewFinance ? [
             'Tagihan Belum Lunas' => SppBill::where('status', 'unpaid')->sum('amount'),
             'Tunggakan' => SppBill::where('status', 'unpaid')->whereDate('due_date', '<', today())->sum('amount'),
             'Pembayaran Bulan Ini' => SppBill::where('status', 'paid')->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('amount'),
         ] : [];
 
-        $data = match (true) {
-            $user->hasRole('superadmin') => $this->superadmin->build(),
-            $user->hasRole('admin') => $this->admin->build() + ['system' => $this->admin->system()],
-            default => [],
-        };
-
         return view('pages.dashboard', $common + compact('counts', 'classrooms', 'publishedReports', 'finance') + [
             'role' => $user->getRoleNames()->first(),
-            'data' => $data,
+            'data' => $isAdmin ? $this->admin->build() + ['system' => $this->admin->system()] : [],
         ]);
     }
 
@@ -120,7 +119,7 @@ class DashboardController extends Controller
             'Status' => ucfirst(str_replace('_', ' ', $person->status)),
         ];
         if ($isStudent) {
-            $details['Jurusan'] = $person->major?->name ?? '—';
+            $details['Jurusan'] = $person->major?->name ?? '-';
             $details['Kelas'] = $enrollment ? ClassroomName::of($enrollment->classroom) : 'Belum ditempatkan';
         }
 

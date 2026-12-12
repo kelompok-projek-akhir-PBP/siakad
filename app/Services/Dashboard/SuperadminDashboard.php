@@ -50,6 +50,7 @@ class SuperadminDashboard
         ];
     }
 
+    /** Daftar hal yang perlu dibereskan. count = 0 berarti aman. */
     private function health(array $system, int $failedJobs): array
     {
         return [
@@ -80,6 +81,7 @@ class SuperadminDashboard
         return $warnings;
     }
 
+    /** ok: true = baik, false = perlu dicek, null = hanya informasi. */
     private function runtime(): array
     {
         $production = app()->environment('production');
@@ -98,6 +100,7 @@ class SuperadminDashboard
         ];
     }
 
+    /** Jejak perubahan akademik dan keuangan terbaru, digabung. */
     private function activity(): Collection
     {
         $rows = AcademicAuditLog::latest('id')->limit(8)->get()
