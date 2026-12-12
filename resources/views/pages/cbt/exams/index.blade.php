@@ -21,7 +21,7 @@
                     <x-lucide-clipboard-list class="h-6 w-6" />
                 </span>
                 <p class="mt-4 text-sm font-medium text-fg">Belum ada ujian untuk kelasmu.</p>
-                <p class="mt-1 text-xs text-fg-muted">Ujian akan muncul di sini setelah diterbitkan admin.</p>
+                <p class="mt-1 text-xs text-fg-muted">Ujian akan muncul di sini setelah diterbitkan.</p>
             </div>
         </x-ui.card>
     @else
@@ -33,8 +33,7 @@
                     [$label, $variant, $icon, $tone] = $stateMap[$row['state']];
                 @endphp
 
-                <a href="{{ route('cbt.exams.show', $exam) }}"
-                   class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
+                <a href="{{ route('cbt.exams.show', $exam) }}" class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $tone }}">
                         <x-dynamic-component :component="'lucide-'.$icon" class="h-6 w-6" />
                     </span>

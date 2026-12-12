@@ -1,7 +1,7 @@
 @php $protected = ['superadmin', 'admin', 'teacher', 'student']; @endphp
 
 <x-layout.main title="Role">
-    <x-ui.page-header title="Role" subtitle="Kelompok hak akses pengguna. Role bawaan tidak bisa dihapus.">
+    <x-ui.page-header title="Role" subtitle="Kelompok hak akses pengguna. Role Utama tidak bisa dihapus.">
         <x-slot:actions>
             <x-ui.button :href="route('roles.create')">
                 <x-lucide-plus class="h-4 w-4" /> Tambah role
@@ -15,15 +15,13 @@
                 @php $isProtected = in_array($item->name, $protected, true); @endphp
                 <tr class="text-center">
                     <td class="px-4 py-3">
-                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox
-                               @disabled($isProtected)
-                               class="cursor-pointer rounded border-line-strong accent-primary disabled:cursor-not-allowed disabled:opacity-40">
+                        <input type="checkbox" value="{{ $item->id }}" data-row-checkbox @disabled($isProtected) class="cursor-pointer rounded border-line-strong accent-primary disabled:cursor-not-allowed disabled:opacity-40">
                     </td>
                     <td>{{ $roles->firstItem() + $index }}</td>
                     <td class="text-left">
                         <span class="font-medium capitalize text-fg">{{ $item->name }}</span>
                         @if ($isProtected)
-                            <x-ui.badge variant="neutral" size="sm" class="ml-2">Bawaan</x-ui.badge>
+                            <x-ui.badge variant="neutral" size="sm" class="ml-2">Utama</x-ui.badge>
                         @endif
                     </td>
                     <td><x-ui.badge variant="light" size="sm">{{ $item->permissions_count }} izin</x-ui.badge></td>

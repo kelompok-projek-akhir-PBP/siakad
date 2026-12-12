@@ -55,7 +55,7 @@
                 </x-ui.select>
                 <x-ui.textarea name="reason" label="Alasan keputusan" :value="old('reason', $decision?->reason)" rows="3" required />
                 <x-ui.alert type="info" title="Dua tahap">
-                    Menyimpan form ini menetapkan keputusan. Setelah itu admin menerapkan penempatan dari daftar evaluasi untuk membuat keanggotaan kelas berikutnya atau menandai siswa lulus.
+                    Menyimpan form ini menetapkan keputusan.
                 </x-ui.alert>
                 <div class="flex flex-wrap justify-end gap-2">
                     <x-ui.button :href="route('promotions.index', ['semester_id' => $semester->id, 'classroom_id' => $enrollment->classroom_id])" variant="outline">Batal</x-ui.button>

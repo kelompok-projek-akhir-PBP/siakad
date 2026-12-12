@@ -12,10 +12,10 @@
 @endphp
 
 <x-layout.main title="Dashboard">
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
+    <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
             <p class="text-sm text-fg-muted">{{ now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
-            <h1 class="mt-1 text-xl font-semibold tracking-tight text-fg">{{ $greeting }}, {{ $name }}</h1>
+            <h1 class="mt-1 truncate text-xl font-semibold tracking-tight text-fg">{{ $greeting }}, {{ $name }}</h1>
         </div>
         @if ($semester)
             <x-ui.badge variant="light" dot>
@@ -25,6 +25,10 @@
     </header>
 
     @switch($role)
+        @case('superadmin')
+            @include('pages.dashboard._superadmin', ['data' => $data])
+            @break
+
         @case('admin')
             @include('pages.dashboard._admin', ['data' => $data])
             @include('pages.dashboard._system', ['system' => $data['system']])
@@ -42,12 +46,10 @@
             @can('dashboard.identity')
                 @include('pages.dashboard.identity', ['person' => $student, 'isStudent' => true])
             @endcan
-            @can('finance.spp.self')
-                @include('pages.dashboard.student')
-            @endcan
             @include('pages.dashboard._student', ['data' => $data])
             @break
 
+        @case('staff')
         @case('staff-akademik')
         @case('staff-keuangan')
             @include('pages.dashboard.overview')

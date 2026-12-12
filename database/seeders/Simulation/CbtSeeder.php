@@ -13,15 +13,6 @@ use Database\Seeders\Concerns\SeedsWithRetry;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
-/**
- * Skenario ujian (index siswa 0 = siswa .01):
- * - finished : .10 tidak ikut (nilai 0 di rapor), .09 dikumpulkan otomatis + 3 pelanggaran,
- *              .06 1 pelanggaran, .07 2 pelanggaran, sisanya kumpul manual.
- * - pending  : seperti finished, tapi .08 belum dikumpulkan walau ujian sudah tutup
- *              (uji penyelesaian otomatis saat admin buka hasil / umumkan).
- * - running  : hanya kelas pertama: .02 sedang mengerjakan, .03 dikeluarkan (5 pelanggaran),
- *              .04 sudah kumpul. Siswa lain (termasuk .01) belum mulai.
- */
 class CbtSeeder extends Seeder
 {
     use SeedsWithRetry;
@@ -193,14 +184,8 @@ class CbtSeeder extends Seeder
     private function running(Exam $exam, Collection $questions, string $code): void
     {
         $students = SimulationData::studentsOf($code);
-
-        // siswa .02: sedang mengerjakan, 4 jawaban sudah tersimpan
         $this->attempt($exam, $questions, $students[1]->id, now()->subMinutes(20), 70, answerCount: 4);
-
-        // siswa .03: dikeluarkan dari sesi (5 pelanggaran), harus input token lagi
         $this->attempt($exam, $questions, $students[2]->id, now()->subMinutes(25), 60, answerCount: 3, violations: 5, locked: true);
-
-        // siswa .04: sudah mengumpulkan
         $this->attempt($exam, $questions, $students[3]->id, now()->subMinutes(28), 80,
             submitType: 'manual', submittedAt: now()->subMinutes(5));
     }

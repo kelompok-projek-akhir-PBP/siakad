@@ -67,7 +67,7 @@
                         </span>
                         <div>
                             <p class="text-sm font-medium text-fg">Jawabanmu sudah dikumpulkan</p>
-                            <p class="mt-1 text-sm text-fg-soft">Nilai akan terlihat setelah admin mengumumkan hasil ujian.</p>
+                            <p class="mt-1 text-sm text-fg-soft">Nilai akan terlihat setelah sistem mengumumkan hasil ujian.</p>
                             @if ($attempt?->submitted_at)
                                 <p class="mt-2 text-xs text-fg-muted">
                                     Dikumpulkan {{ $attempt->submitted_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}

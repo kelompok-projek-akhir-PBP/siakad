@@ -4,12 +4,12 @@ const BTN_DANGER  = BTN + ' bg-red-600 text-white hover:bg-red-700 focus-visible
 const BTN_CANCEL  = BTN + ' border border-line-strong bg-surface text-fg hover:bg-surface-muted focus-visible:ring-primary/40';
 
 const classes = (danger = false) => ({
-    popup: 'rounded-2xl! bg-surface! text-fg! border! border-line! shadow-2xl! p-6! w-[26rem]! max-w-[calc(100vw-2rem)]!',
-    title: 'text-base! font-semibold! text-fg! p-0! text-left!',
-    htmlContainer: 'text-sm! text-fg-soft! m-0! mt-2! p-0! text-left! leading-relaxed!',
-    actions: 'w-full! mt-6! gap-2! justify-end!',
-    confirmButton: danger ? BTN_DANGER : BTN_PRIMARY,
-    cancelButton: BTN_CANCEL,
+    popup: 'rounded-2xl! bg-surface! text-fg! border! border-line! shadow-2xl! p-6! w-[24rem]! max-w-[calc(100vw-2rem)]!',
+    title: 'text-base! font-semibold! text-fg! p-0! text-center!',
+    htmlContainer: 'text-sm! text-fg-soft! m-0! mt-2! p-0! text-center! leading-relaxed!',
+    actions: 'w-full! mt-6! gap-2! justify-center! flex-col-reverse! sm:flex-row!',
+    confirmButton: (danger ? BTN_DANGER : BTN_PRIMARY) + ' w-full sm:w-auto',
+    cancelButton: BTN_CANCEL + ' w-full sm:w-auto',
 });
 
 if (window.Swal) {
@@ -23,6 +23,7 @@ if (window.Swal) {
     window.Swal = themed;
 
     window.appConfirm = (opts = {}) => themed.fire({
+        icon: opts.danger ? 'warning' : 'question',
         title: opts.title ?? 'Apakah Anda yakin?',
         text: opts.text ?? '',
         showCancelButton: true,

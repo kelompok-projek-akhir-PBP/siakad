@@ -15,15 +15,6 @@ use Database\Seeders\Concerns\SeedsWithRetry;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
-/**
- * Skenario per kelas (index siswa 0 = siswa .01):
- * - Semua ruang: 1 materi terbit "Pengantar {mapel}" + 1 tautan.
- * - Matematika & Informatika:
- *     Latihan 1 (DITUTUP 3 hari lalu): siswa .03, .09, .10 tidak mengumpulkan.
- *     Latihan 2 (DIBUKA 7 hari lagi): .05-.07 sudah kumpul, .08-.09 sedang mengerjakan (draf),
- *                                     .01-.04 dan .10 belum mulai.
- * - Mapel kejuruan utama: 1 materi draf + 1 tugas draf.
- */
 class LmsSeeder extends Seeder
 {
     use SeedsWithRetry;

@@ -588,10 +588,10 @@
                     case 'ok':
                         return true;
                     case 'reset':
-                        halt('Pengerjaan direset', 'Pengerjaanmu direset oleh admin. Masukkan token untuk memulai ulang dari awal.', CFG.showUrl);
+                        halt('Pengerjaan direset', 'Pengerjaanmu direset oleh sistem. Masukkan token untuk memulai ulang dari awal.', CFG.showUrl);
                         break;
                     case 'stopped':
-                        halt('Ujian dihentikan', 'Ujian ini dihentikan oleh admin. Jawaban yang sudah tersimpan tetap aman.', CFG.indexUrl);
+                        halt('Ujian dihentikan', 'Ujian ini dihentikan oleh sistem. Jawaban yang sudah tersimpan tetap aman.', CFG.indexUrl);
                         break;
                     case 'closed':
                         halt('Waktu ujian telah berakhir', 'Jawabanmu dikumpulkan otomatis.', CFG.showUrl);

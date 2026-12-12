@@ -15,6 +15,7 @@ use App\Models\TeachingAssignment;
 use App\Services\Dashboard\AdminDashboard;
 use App\Services\Dashboard\StudentDashboard;
 use App\Services\Dashboard\TeacherDashboard;
+use App\Services\Dashboard\SuperadminDashboard;
 use App\Support\ClassroomName;
 use App\Support\IdentityCardPdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,6 +27,7 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     public function __construct(
+        private SuperadminDashboard $superadmin,
         private AdminDashboard $admin,
         private TeacherDashboard $teacher,
         private StudentDashboard $student,
@@ -81,16 +83,22 @@ class DashboardController extends Controller
         $classrooms = Classroom::with(['major', 'teacher'])->withCount('class_enrollments')
             ->where('academic_year_id', $semester?->academic_year_id ?? 0)->orderBy('grade_level')->orderBy('class_number')->limit(8)->get();
         $publishedReports = ReportCard::where('semester_id', $semester?->id ?? 0)->where('status', 'published')->count();
-        $canViewFinance = $user->hasRole('admin') || $user->can('finance.spp.view') || $user->can('finance.spp.manage');
+        $canViewFinance = $user->hasAnyRole(['superadmin', 'admin']) || $user->can('finance.spp.view') || $user->can('finance.spp.manage');
         $finance = $canViewFinance ? [
             'Tagihan Belum Lunas' => SppBill::where('status', 'unpaid')->sum('amount'),
             'Tunggakan' => SppBill::where('status', 'unpaid')->whereDate('due_date', '<', today())->sum('amount'),
             'Pembayaran Bulan Ini' => SppBill::where('status', 'paid')->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('amount'),
         ] : [];
 
+        $data = match (true) {
+            $user->hasRole('superadmin') => $this->superadmin->build(),
+            $user->hasRole('admin') => $this->admin->build() + ['system' => $this->admin->system()],
+            default => [],
+        };
+
         return view('pages.dashboard', $common + compact('counts', 'classrooms', 'publishedReports', 'finance') + [
             'role' => $user->getRoleNames()->first(),
-            'data' => $user->hasRole('admin') ? $this->admin->build() + ['system' => $this->admin->system()] : [],
+            'data' => $data,
         ]);
     }
 

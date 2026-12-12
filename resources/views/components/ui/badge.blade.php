@@ -5,7 +5,7 @@
 ])
 
 @php
-    $baseClasses = 'inline-flex items-center font-medium rounded-md ring-1 ring-inset whitespace-nowrap';
+    $baseClasses = 'inline-flex items-center font-medium rounded-md whitespace-nowrap';
 
     $sizeClasses = match ($size) {
         'sm' => 'text-[11px] px-2 py-0.5 gap-1',
@@ -22,6 +22,7 @@
         default => 'bg-primary-subtle dark:bg-primary/20 text-primary dark:text-primary-light border border-primary-light/60 dark:border-primary/30',
     };
 
+    /*
     $dotColor = match ($variant) {
         'secondary' => 'bg-secondary dark:bg-primary-light',
         'light' => 'bg-secondary dark:bg-primary-light',
@@ -31,11 +32,15 @@
         'neutral' => 'bg-slate-400',
         default => 'bg-primary',
     };
+    */
 @endphp
 
 <span {{ $attributes->merge(['class' => "{$baseClasses} {$sizeClasses} {$variantClasses}"]) }}>
+    {{--
     @if ($dot)
         <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $dotColor }}"></span>
     @endif
+    --}}
+
     {{ $slot }}
 </span>
