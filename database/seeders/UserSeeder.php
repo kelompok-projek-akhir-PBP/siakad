@@ -16,6 +16,8 @@ class UserSeeder extends Seeder
             SimulationData::account('superadmin@gmail.com', 'Super Admin', 'superadmin');
             SimulationData::account('admin@gmail.com', 'Administrator', 'admin');
             SimulationData::account('staff@gmail.com', 'Staf Tata Usaha', 'staff');
+            SimulationData::account('azharfauzan472@gmail.com', 'Azhar', 'superadmin');
+            SimulationData::account('dhevasm2019@gmail.com@gmail.com', 'Ardiansyah', 'admin');
         });
     }
 }

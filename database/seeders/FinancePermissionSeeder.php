@@ -9,9 +9,6 @@ use Spatie\Permission\PermissionRegistrar;
 
 class FinancePermissionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();

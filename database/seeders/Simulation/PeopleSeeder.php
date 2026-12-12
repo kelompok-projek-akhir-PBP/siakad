@@ -31,7 +31,6 @@ class PeopleSeeder extends Seeder
             $year = 1980 + ($i % 10);
             $month = ($i % 12) + 1;
             $day = ($i % 28) + 1;
-            // 18 digit: tgl lahir (8) + TMT (6) + kode (1) + urut (3)
             $nip = sprintf('%04d%02d%02d2010%02d1%03d', $year, $month, $day, ($i % 12) + 1, $i);
 
             $user = SimulationData::account(SimulationData::teacherEmail($key), $nip, 'teacher');
@@ -54,7 +53,7 @@ class PeopleSeeder extends Seeder
         $entryYear = $class['grade'] === 10 ? 2026 : 2025;
 
         for ($n = 1; $n <= SimulationData::STUDENTS_PER_CLASS; $n++) {
-            $nis = sprintf('%d%02d%02d', $entryYear, $order, $n);   // contoh 20260101
+            $nis = sprintf('%d%02d%02d', $entryYear, $order, $n);
             $gender = $n % 2 === 1 ? 'L' : 'P';
 
             $user = SimulationData::account(SimulationData::studentEmail($class['code'], $n), $nis, 'student');

@@ -16,10 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Sumber data tunggal untuk seluruh seeder simulasi.
- * Ubah angka/nama di sini kalau mau skenario lain.
- */
 final class SimulationData
 {
     public const PASSWORD = 'password';
@@ -30,7 +26,6 @@ final class SimulationData
 
     public const STUDENTS_PER_CLASS = 10;
 
-    /** nama => [mulai, selesai, [tipe => [mulai, selesai]]] */
     public const YEARS = [
         '2025/2026' => ['2025-07-14', '2026-06-27', [
             'ganjil' => ['2025-07-14', '2025-12-20'],
@@ -42,7 +37,6 @@ final class SimulationData
         ]],
     ];
 
-    /** key => [nilai, deskripsi] */
     public const SETTINGS = [
         'school_name' => ['SMK Negeri Simulasi', 'Identitas sekolah pada rapor'],
         'default_weight_activity' => ['20', 'Bobot default nilai keaktifan (%)'],
@@ -52,15 +46,13 @@ final class SimulationData
         'cbt_long_exam_hours' => ['4', 'Batas jam yang memicu konfirmasi durasi panjang'],
     ];
 
-    /** singkatan => [nama, aktif] */
     public const MAJORS = [
         'RPL' => ['Rekayasa Perangkat Lunak', true],
         'TKJ' => ['Teknik Komputer dan Jaringan', true],
-        'AKL' => ['Akuntansi dan Keuangan Lembaga', true],   // aktif, belum punya kelas
-        'MM' => ['Multimedia', false],                       // nonaktif, uji filter
+        'AKL' => ['Akuntansi dan Keuangan Lembaga', true],
+        'MM' => ['Multimedia', false],
     ];
 
-    /** key => [nama, deskripsi, kkm, [keaktifan, pelajaran, ujian], aktif] */
     public const SUBJECTS = [
         'agama' => ['Pendidikan Agama dan Budi Pekerti', 'Pembentukan akhlak, ibadah, dan nilai keagamaan dalam kehidupan sehari-hari.', 75, [20, 40, 40], true],
         'pancasila' => ['Pendidikan Pancasila', 'Nilai Pancasila, UUD 1945, Bhinneka Tunggal Ika, dan NKRI.', 75, [20, 40, 40], true],
@@ -82,13 +74,11 @@ final class SimulationData
         'prakarya' => ['Prakarya dan Kewirausahaan', 'Mapel nonaktif untuk uji filter dropdown.', 75, [20, 40, 40], false],
     ];
 
-    /** Mapel umum semua kelas: key => JP per minggu */
     public const COMMON_CURRICULUM = [
         'agama' => 3, 'pancasila' => 2, 'bindo' => 3, 'mtk' => 4,
         'bing' => 3, 'pjok' => 2, 'info' => 2, 'sejarah' => 2,
     ];
 
-    /** Mapel kejuruan per "tingkat-jurusan" */
     public const MAJOR_CURRICULUM = [
         '10-RPL' => ['dppl' => 6, 'basdat' => 4],
         '11-RPL' => ['pweb' => 6, 'pbo' => 4],
@@ -96,10 +86,8 @@ final class SimulationData
         '11-TKJ' => ['asj' => 6, 'wan' => 4],
     ];
 
-    /** Mapel kejuruan utama: dapat materi & tugas draf di LMS */
     public const MAIN_PRODUCTIVE = ['dppl', 'pweb', 'dtjk', 'asj'];
 
-    /** key guru => [nama, L/P, status]. Email: guru.{key}@gmail.com */
     public const TEACHERS = [
         'agama' => ['Ahmad Fauzi, S.Pd.I.', 'L', 'aktif'],
         'pancasila' => ['Dewi Lestari, S.Pd.', 'P', 'aktif'],
@@ -118,8 +106,8 @@ final class SimulationData
         'siskom' => ['Wulan Sari, S.T.', 'P', 'aktif'],
         'asj' => ['Dimas Saputra, S.Kom.', 'L', 'aktif'],
         'wan' => ['Yusuf Hidayat, S.T.', 'L', 'aktif'],
-        'cadangan' => ['Indah Permatasari, S.Pd.', 'P', 'aktif'],      // tanpa penugasan
-        'nonaktif' => ['Bambang Haryanto, S.Pd.', 'L', 'tidak_aktif'], // uji login nonaktif
+        'cadangan' => ['Indah Permatasari, S.Pd.', 'P', 'aktif'],
+        'nonaktif' => ['Bambang Haryanto, S.Pd.', 'L', 'tidak_aktif'],
     ];
 
     public const CLASSES = [
@@ -130,16 +118,13 @@ final class SimulationData
         ['code' => '11tkj1', 'label' => '11 TKJ 1', 'grade' => 11, 'major' => 'TKJ', 'number' => 1, 'homeroom' => 'asj'],
     ];
 
-    /** Kelas tahun lalu (riwayat) untuk siswa kelas 11 sekarang */
     public const PREVIOUS_CLASSES = [
         ['label' => '10 RPL 1', 'grade' => 10, 'major' => 'RPL', 'number' => 1, 'homeroom' => 'pbo', 'students_of' => '11rpl1'],
         ['label' => '10 TKJ 1', 'grade' => 10, 'major' => 'TKJ', 'number' => 1, 'homeroom' => 'wan', 'students_of' => '11tkj1'],
     ];
 
-    /** Sengaja tidak dijadwalkan, untuk uji indikator "JP kurang" */
     public const UNSCHEDULED = ['11tkj1' => 'sejarah'];
 
-    /** slot_number => [mulai, selesai, istirahat, label] */
     public const PERIOD_SLOTS = [
         1 => ['07:00', '07:45', false, 'Jam ke-1'],
         2 => ['07:45', '08:30', false, 'Jam ke-2'],
@@ -154,13 +139,10 @@ final class SimulationData
         11 => ['13:45', '14:30', false, 'Jam ke-9'],
     ];
 
-    /** Rangkaian slot pelajaran yang tidak terpotong istirahat */
     public const LESSON_SEGMENTS = [[1, 2, 3, 4], [6, 7, 8], [10, 11]];
 
-    /** Senin sampai Jumat */
     public const SCHOOL_DAYS = [1, 2, 3, 4, 5];
 
-    /** email => [nis, nama, L/P, jurusan, status] */
     public const EXTRA_STUDENTS = [
         'siswa.baru.01@gmail.com' => ['20269901', 'Raditya Pamungkas', 'L', 'RPL', 'aktif'],
         'siswa.baru.02@gmail.com' => ['20269902', 'Salsabila Putri', 'P', 'TKJ', 'aktif'],
@@ -173,7 +155,6 @@ final class SimulationData
     public const LAST_NAMES = ['Pratama', 'Saputra', 'Wijaya', 'Ramadhani', 'Kusuma', 'Hidayat', 'Nugroho', 'Permana', 'Lestari', 'Maharani', 'Setiawan', 'Utami', 'Firmansyah', 'Anggraini', 'Purnamasari'];
     public const BIRTH_PLACES = ['Surabaya', 'Sidoarjo', 'Gresik', 'Malang', 'Mojokerto', 'Pasuruan'];
 
-    /** [teks, [A, B, C, D], index kunci] */
     public const QUESTION_BANKS = [
         'mtk' => [
             ['Hasil dari 12 x 8 adalah ...', ['86', '96', '104', '108'], 1],
@@ -227,9 +208,6 @@ final class SimulationData
         ],
     ];
 
-    // ---------------------------------------------------------------------
-    // Helper
-    // ---------------------------------------------------------------------
 
     public static function curriculumFor(array $class): array
     {
@@ -252,7 +230,6 @@ final class SimulationData
         return null;
     }
 
-    /** Pecah JP mingguan menjadi blok, misal 6 => [2,2,2], 3 => [2,1] */
     public static function blocksFor(int $jp): array
     {
         $blocks = array_fill(0, intdiv($jp, 2), 2);
@@ -265,11 +242,17 @@ final class SimulationData
 
     public static function teacherEmail(string $key): string
     {
+        if ($key === 'dppl') {
+            return 'nurjavier8789mc@gmail.com';
+        }
         return "guru.{$key}@gmail.com";
     }
 
     public static function studentEmail(string $classCode, int $n): string
     {
+        if ($classCode === '10rpl1' && $n === 1) {
+            return 'ernestawardanto@gmail.com';
+        }
         return sprintf('siswa.%s.%02d@gmail.com', $classCode, $n);
     }
 
@@ -287,7 +270,6 @@ final class SimulationData
         return $hash ??= Hash::make(self::PASSWORD);
     }
 
-    /** Buat/perbarui akun dengan password "password" dan satu role */
     public static function account(string $email, string $name, string $role): User
     {
         $user = User::updateOrCreate(
@@ -341,17 +323,17 @@ final class SimulationData
             ->firstOrFail();
     }
 
-    /** Siswa sebuah kelas aktif, urut NIS (index 0 = siswa .01) */
     public static function studentsOf(string $code): Collection
     {
         return Student::query()
-            ->whereIn('user_id', User::where('email', 'like', "siswa.{$code}.%")->select('id'))
+            ->whereIn('user_id', User::where('email', 'like', "siswa.{$code}.%")
+                ->orWhere('email', self::studentEmail($code, 1))
+                ->select('id'))
             ->orderBy('nis')
             ->get(['id', 'user_id', 'nis', 'name', 'status'])
             ->values();
     }
 
-    /** Simpan model dengan created_at/updated_at tertentu */
     public static function stamp(Model $model, CarbonInterface $at): Model
     {
         $model->created_at = $at;
@@ -361,7 +343,6 @@ final class SimulationData
         return $model;
     }
 
-    /** Pilih jawaban: benar sesuai peluang $skill (%), 5% dikosongkan */
     public static function pickOption(Collection $options, int $skill): ?Model
     {
         $roll = mt_rand(1, 100);
@@ -379,7 +360,6 @@ final class SimulationData
         return $wrong->get(mt_rand(0, $wrong->count() - 1));
     }
 
-    /** Insert notifikasi massal. $readRatio = porsi yang sudah dibaca (0..1) */
     public static function notify(iterable $userIds, string $type, string $title, string $message, string $refType, int $refId, CarbonInterface $at, float $readRatio = 0.0): void
     {
         $rows = [];
