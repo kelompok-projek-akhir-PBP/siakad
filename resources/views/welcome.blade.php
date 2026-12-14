@@ -46,22 +46,18 @@
     @endphp
 
     <body class="relative min-h-screen flex flex-col bg-cover bg-center bg-no-repeat bg-fixed text-[#1b1b18] dark:text-white" style="background-image: url('{{ $selectedBg['image'] }}');">
-        <div class="fixed inset-0 bg-white/75 dark:bg-[#0a0a0a]/80 backdrop-blur-[2px] -z-10"></div>
+        <div class="fixed inset-0 bg-white/75 dark:bg-[#0a0a0a]/80 -z-10"></div>
 
         <div class="w-full flex-1 flex flex-col p-6 lg:p-8">
             <header class="w-full text-sm not-has-[nav]:hidden">
                 <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 w-full rounded-2xl border border-b border-gray-200 dark:border-gray-800 bg-slate-100/90 dark:bg-gray-900 shadow-xs transition-colors">
                     <a href="{{ url('/') }}" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 shrink-0" title="SIAKAD Portal Akademik">
-                        <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xs group-hover:bg-primary/90 transition-colors duration-200 shrink-0">
-                            <x-lucide-graduation-cap class="w-6 h-6" />
+                        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
+                            <x-lucide-graduation-cap class="w-5 h-5" />
                         </div>
-                        <div class="flex flex-col sidebar-text transition-opacity duration-200">
-                            <span class="text-base font-bold text-gray-900 dark:text-white tracking-tight leading-none group-hover:text-primary transition-colors">
-                                SIAKAD
-                            </span>
-                            <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500 leading-tight mt-1">
-                                Portal Akademik
-                            </span>
+                        <div class="flex flex-col sidebar-text">
+                            <span class="text-[15px] font-semibold tracking-tight text-fg leading-none">SIAKAD</span>
+                            <span class="text-[11px] text-fg-muted leading-tight mt-1">Sistem Informasi Akademik</span>
                         </div>
                     </a>
 
@@ -94,14 +90,44 @@
             </header>
 
             <main class="flex-1 flex items-center justify-center py-12">
-                <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8 text-center sm:text-left">
-                    <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
-                        <x-lucide-graduation-cap class="w-16 h-16 sm:w-20 sm:h-20" />
+                <div class="flex flex-col items-center gap-8 max-w-lg px-4">
+                    {{-- Blok Atas: Logo & Judul Utama --}}
+                    <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8 text-center sm:text-left">
+                        <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
+                            <x-lucide-graduation-cap class="w-16 h-16 sm:w-20 sm:h-20" />
+                        </div>
+
+                        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight leading-tight">
+                            Selamat datang <br> di SIAKAD
+                        </h1>
                     </div>
-    
-                    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight leading-tight">
-                        Selamat datang <br> di SIAKAD
-                    </h1>
+
+                    {{-- Blok Bawah: Keterangan Akun & Tombol Login --}}
+                    <div class="flex flex-col items-center text-center gap-4">
+                        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300">
+                            Tempat siswa dan guru membuka materi, mengerjakan tugas dan ujian, serta melihat nilai.
+                        </p>
+
+                        @if (Route::has('login'))
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                @auth
+                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Sudah masuk ke akun?
+                                    </span>
+                                    <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary/90 text-[#EDEDEC] font-medium border border-[#19140035] dark:border-[#3E3E3A] rounded-lg text-sm shadow-sm transition-colors">
+                                        Dashboard
+                                    </a>
+                                @else
+                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Sudah ada akun?
+                                    </span>
+                                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary/90 text-[#EDEDEC] font-medium border border-[#19140021] dark:hover:border-[#3E3E3A] rounded-lg text-sm shadow-sm transition-colors">
+                                        Log in
+                                    </a>
+                                @endauth
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </main>
 

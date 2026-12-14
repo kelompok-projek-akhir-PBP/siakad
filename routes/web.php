@@ -48,7 +48,13 @@ $permissionResource = function (string $uri, string $name, string $controller, s
 
 Route::post('/payments/xendit/webhook', XenditWebhookController::class)->name('spp.webhook');
 
-Route::redirect('/', '/dashboard');
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard.index');
+    }
+
+    return view('welcome');
+})->name('welcome');
 
 // Route UI Showcase
 Route::get('/ui-showcase', function () {
