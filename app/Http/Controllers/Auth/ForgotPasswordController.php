@@ -15,20 +15,11 @@ class ForgotPasswordController extends Controller
 
     public function post(ForgotPasswordRequest $request)
     {
-        $request->validated();
+        Password::sendResetLink($request->only('email'));
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        // Pesan selalu sama, apa pun hasilnya, supaya email yang terdaftar tidak bisa ditebak orang luar
+        toastr()->success('Jika email terdaftar, tautan untuk membuat password baru sudah dikirim.');
 
-        if ($status === Password::RESET_LINK_SENT) {
-            toastr()->success($status);
-
-            return redirect()->route('login');
-        } else {
-            toastr()->error($status);
-
-            return back();
-        }
+        return redirect()->route('login');
     }
 }

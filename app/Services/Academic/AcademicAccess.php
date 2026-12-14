@@ -8,9 +8,10 @@ use App\Models\User;
 
 class AcademicAccess
 {
+    /** Admin dan superadmin punya akses penuh pada modul akademik. */
     public function isAdmin(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasAnyRole(['admin', 'superadmin']);
     }
 
     public function assignment(User $user, TeachingAssignment $assignment): void
