@@ -7,7 +7,7 @@
         @method('PUT')
     @endif
 
-    <x-ui.card title="Data akun" class="lg:col-span-2">
+    <x-ui.card title="Data akun" class="lg:col-span-2" overflow="visible">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-ui.input name="name" label="Nama lengkap" placeholder="Contoh: Budi Santoso" value="{{ $user?->name }}" required />
             <x-ui.input type="email" name="email" label="Email" placeholder="staff@sekolah.sch.id" value="{{ $user?->email }}" required />

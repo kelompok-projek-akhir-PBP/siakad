@@ -10,7 +10,7 @@
     @endif
 
     <div class="space-y-4 lg:col-span-2">
-        <x-ui.card title="Identitas">
+        <x-ui.card title="Identitas" overflow="visible">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <x-ui.input type="text" name="nis" label="NIS" placeholder="Contoh: 20260001" value="{{ $student?->nis }}" required />
                 <x-ui.input type="email" name="email" label="Email akun" placeholder="siswa@sekolah.sch.id" value="{{ $student?->user?->email }}" required />
@@ -27,7 +27,7 @@
             </div>
         </x-ui.card>
 
-        <x-ui.card title="Data akademik" subtitle="Kelas diatur terpisah lewat menu Kelas.">
+        <x-ui.card title="Data akademik" subtitle="Kelas diatur terpisah lewat menu Kelas." overflow="visible">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <x-ui.select name="major_id" label="Jurusan" placeholder="Pilih jurusan" required>
                     @foreach ($majors as $major)

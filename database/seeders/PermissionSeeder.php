@@ -53,6 +53,16 @@ class PermissionSeeder extends Seeder
         'finance.spp.self',
     ];
 
+    /**
+     * Menu yang tidak diberikan ke staff karena halamannya hanya untuk admin/guru
+     * (kalau diberikan, menunya muncul tetapi saat diklik hasilnya 403).
+     */
+    private const STAFF_EXCLUDED = [
+        'academic.gradebook.view',
+        'academic.report-card.view',
+        'academic.promotion.view',
+    ];
+
     public function run(): void
     {
         $this->step('Permission & hak akses tiap role', function () {
@@ -77,7 +87,9 @@ class PermissionSeeder extends Seeder
 
             $viewOnly = array_filter(
                 $names,
-                fn ($p) => str_ends_with($p, '.view') && ! str_starts_with($p, 'administration.')
+                fn ($p) => str_ends_with($p, '.view')
+                    && ! str_starts_with($p, 'administration.')
+                    && ! in_array($p, self::STAFF_EXCLUDED, true)
             );
 
             $map = [
@@ -89,16 +101,14 @@ class PermissionSeeder extends Seeder
                     'profile.edit',
                     'finance.spp.manage',
                 ])),
+                // Guru: tidak punya akses kelola CBT, daftar siswa/kelas/penugasan.
+                // Jadwal dan kelas yang diampu tampil lewat dashboard, Penilaian, Rapor, dan Absensi.
                 'teacher' => [
                     'dashboard.view',
                     'dashboard.identity',
                     'notifications.view',
                     'profile.view',
                     'profile.edit',
-                    'master-data.student.view',
-                    'master-data.subject.view',
-                    'academic.classroom.view',
-                    'academic.teaching-assignment.view',
                     'academic.schedule.view',
                     'academic.attendance.view',
                     'academic.attendance.manage',
@@ -109,15 +119,14 @@ class PermissionSeeder extends Seeder
                     'academic.promotion.view',
                     'academic.promotion.decide',
                     'lms.mengajar',
-                    'cbt.kelola',
                 ],
+                // Siswa: hanya jadwal kelasnya sendiri (schedule.self), bukan jadwal semua kelas.
                 'student' => [
                     'dashboard.view',
                     'dashboard.identity',
                     'notifications.view',
                     'profile.view',
                     'profile.edit',
-                    'academic.schedule.view',
                     'academic.schedule.self',
                     'academic.report-card.self',
                     'lms.belajar',

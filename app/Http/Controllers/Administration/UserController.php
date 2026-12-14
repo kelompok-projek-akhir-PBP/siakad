@@ -8,6 +8,7 @@ use App\Http\Requests\Administration\User\UserStoreRequest;
 use App\Http\Requests\Administration\User\UserUpdateRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Role;
 
@@ -26,6 +27,8 @@ class UserController extends Controller
                         ->orWhere('email', 'LIKE', "%{$search}%");
                 });
             })
+            // Akun superadmin disembunyikan dari admin biasa
+            ->when(! $this->isSuperadmin(), fn ($q) => $q->whereDoesntHave('roles', fn ($r) => $r->where('name', 'superadmin')))
             ->latest()
             ->paginate($perPage)
             ->withQueryString();
@@ -35,7 +38,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $roles = Role::whereNotIn('name', ['student', 'teacher'])->orderBy('name')->get();
+        $roles = $this->assignableRoles();
 
         return view('pages.administration.user.create', compact('roles'));
     }
@@ -73,7 +76,13 @@ class UserController extends Controller
     public function edit(string $id)
     {
         $user = User::with(['roles', 'student', 'teacher'])->findOrFail($id);
-        $roles = Role::whereNotIn('name', ['student', 'teacher'])->orderBy('name')->get();
+        $this->authorizeTarget($user);
+
+        if ($redirect = $this->redirectIfPerson($user)) {
+            return $redirect;
+        }
+
+        $roles = $this->assignableRoles();
 
         return view('pages.administration.user.edit', compact('user', 'roles'));
     }
@@ -82,6 +91,11 @@ class UserController extends Controller
     {
         $validated = $request->validated();
         $user = User::findOrFail($id);
+        $this->authorizeTarget($user);
+
+        if ($redirect = $this->redirectIfPerson($user)) {
+            return $redirect;
+        }
 
         $avatarPath = $user->avatar;
         if ($request->hasFile('avatar')) {
@@ -117,26 +131,69 @@ class UserController extends Controller
     {
         $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
 
-        // Akun sendiri tidak boleh dihapus (tombolnya memang disembunyikan, ini pengaman bila request dikirim manual)
-        if (in_array((string) auth()->id(), array_map('strval', $ids), true)) {
+        $users = User::with('roles')->whereIn('id', $ids)->get();
+
+        // Pengaman: akun sendiri dan akun superadmin (bagi admin biasa) tidak boleh dihapus
+        $own = $users->filter(fn (User $user) => $user->id === auth()->id());
+        $protected = $users->filter(fn (User $user) => $user->id !== auth()->id()
+            && $user->hasRole('superadmin') && ! $this->isSuperadmin());
+
+        if ($own->isNotEmpty()) {
             toastr()->error('Kamu tidak bisa menghapus akunmu sendiri.');
-            $ids = array_values(array_filter($ids, fn ($value) => (string) $value !== (string) auth()->id()));
+        }
+        if ($protected->isNotEmpty()) {
+            toastr()->error('Akun superadmin hanya bisa dihapus oleh superadmin.');
         }
 
-        [$deleted, $blocked] = $this->deleteEach(
-            User::whereIn('id', $ids)->get(),
-            function (User $user) {
-                $avatar = $user->avatar;
-                $user->delete();
+        $users = $users->reject(fn (User $user) => $own->contains($user) || $protected->contains($user));
 
-                if ($avatar && File::exists(public_path($avatar))) {
-                    File::delete(public_path($avatar));
-                }
+        [$deleted, $blocked] = $this->deleteEach($users, function (User $user) {
+            $avatar = $user->avatar;
+            $user->delete();
+
+            if ($avatar && File::exists(public_path($avatar))) {
+                File::delete(public_path($avatar));
             }
-        );
+        });
 
         $this->flashDeleteResult($deleted, $blocked, 'pengguna', 'Akun siswa atau guru dihapus lewat menu Siswa/Guru, dan akun yang sudah punya riwayat tidak bisa dihapus.');
 
         return back();
+    }
+
+    private function isSuperadmin(): bool
+    {
+        return (bool) auth()->user()?->hasRole('superadmin');
+    }
+
+    /** Role yang boleh dipilih di form: tanpa siswa/guru, dan tanpa superadmin bagi admin biasa. */
+    private function assignableRoles(): Collection
+    {
+        return Role::whereNotIn('name', ['student', 'teacher'])
+            ->when(! $this->isSuperadmin(), fn ($q) => $q->where('name', '!=', 'superadmin'))
+            ->orderBy('name')
+            ->get();
+    }
+
+    /** Admin biasa tidak boleh menyentuh akun superadmin. */
+    private function authorizeTarget(User $target): void
+    {
+        abort_if(
+            $target->hasRole('superadmin') && ! $this->isSuperadmin(),
+            403,
+            'Hanya superadmin yang boleh mengelola akun superadmin.'
+        );
+    }
+
+    /** Akun siswa/guru diedit lewat menu masing-masing agar data profilnya ikut konsisten. */
+    private function redirectIfPerson(User $user)
+    {
+        if ($user->hasAnyRole(['student', 'teacher'])) {
+            toastr()->info('Akun siswa atau guru diubah lewat menu Siswa atau Guru.');
+
+            return redirect()->route('users.index');
+        }
+
+        return null;
     }
 }
