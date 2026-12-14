@@ -100,7 +100,7 @@
 @endphp
 
 <div id="sidebar-backdrop" onclick="window.closeMobileSidebar()" class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden"></div>
-<aside id="main-sidebar" {{ $attributes->merge(['class' => 'w-64 bg-surface border-r border-line flex flex-col h-screen shrink-0 font-sans select-none transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
+<aside id="main-sidebar" {{ $attributes->merge(['class' => 'w-64 bg-surface border-r border-line flex flex-col h-dvh shrink-0 font-sans select-none transition-all duration-300 ease-in-out fixed md:sticky md:top-0 inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0']) }}>
     <div id="sidebar-header" class="h-16 flex items-center justify-between px-4 border-b border-line">
         <a href="{{ route('dashboard.index') }}" class="flex items-center gap-3 min-w-0" title="SIAKAD SMK">
             <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
@@ -117,7 +117,7 @@
         </button>
     </div>
 
-    <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+    <nav class="flex-1 min-h-0 overflow-y-auto px-3 py-5 space-y-6">
         @foreach ($menuGroups as $group)
             <div>
                 <p class="sidebar-text px-3 mb-2 text-[11px] font-semibold tracking-wider uppercase text-fg-muted">
@@ -148,7 +148,7 @@
         @endforeach
     </nav>
 
-    <div class="p-3 border-t border-line">
+    <div class="shrink-0 p-3 border-t border-line pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div id="sidebar-profile-card" class="flex items-center justify-between p-2 rounded-lg border border-line bg-surface-muted/50">
             <a href="{{ route('profile.index') }}" class="flex min-w-0 flex-1 items-center gap-2.5" title="{{ $userName }} ({{ $roleLabel }})">
                 @if ($currentUser?->avatar_url)
