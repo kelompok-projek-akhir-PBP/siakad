@@ -48,13 +48,7 @@ $permissionResource = function (string $uri, string $name, string $controller, s
 
 Route::post('/payments/xendit/webhook', XenditWebhookController::class)->name('spp.webhook');
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('dashboard.index');
-    }
-
-    return view('welcome');
-})->name('welcome');
+Route::redirect('/', '/dashboard');
 
 // Halaman contoh komponen UI: hanya untuk superadmin (sebelumnya terbuka untuk siapa saja)
 Route::get('/ui-showcase', function () {

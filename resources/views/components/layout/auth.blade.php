@@ -52,22 +52,7 @@
 
             <div class="flex items-center justify-between gap-3">
                 <p class="relative text-xs text-white/60">&copy; {{ date('Y') }} SIAKAD SMK</p>
-    
-                <div class="relative z-10 flex justify-end">
-                @if (!empty($selectedBg['credit']))
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800/70 backdrop-blur-md shadow-2xs">
-                        <x-lucide-camera class="w-3.5 h-3.5 text-primary shrink-0" />
-                        @if (!empty($selectedBg['url']))
-                            <a href="{{ $selectedBg['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-primary hover:underline transition-colors">
-                                {{ $selectedBg['credit'] }}
-                            </a>
-                        @else
-                            <span>{{ $selectedBg['credit'] }}</span>
-                        @endif
-                    </div>
-                @endif
             </div>
-        </div>
         </aside>
 
         <main class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-secondary p-5 sm:p-10 lg:col-span-3 lg:min-h-0 lg:bg-canvas">
@@ -93,21 +78,6 @@
                     <div class="mt-6 lg:mt-8">
                         {{ $slot }}
                     </div>
-                </div>
-
-                <div class="relative z-10 mt-6 flex justify-center lg:hidden">
-                    @if (!empty($selectedBg['credit']))
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800/70 backdrop-blur-md shadow-2xs">
-                            <x-lucide-camera class="w-3.5 h-3.5 text-primary shrink-0" />
-                            @if (!empty($selectedBg['url']))
-                                <a href="{{ $selectedBg['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-primary hover:underline transition-colors">
-                                    {{ $selectedBg['credit'] }}
-                                </a>
-                            @else
-                                <span>{{ $selectedBg['credit'] }}</span>
-                            @endif
-                        </div>
-                    @endif
                 </div>
             </div>
         </main>

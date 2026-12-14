@@ -107,44 +107,9 @@
                         <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300">
                             Tempat siswa dan guru membuka materi, mengerjakan tugas dan ujian, serta melihat nilai.
                         </p>
-
-                        @if (Route::has('login'))
-                            <div class="flex flex-wrap items-center justify-center gap-3">
-                                @auth
-                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
-                                        Sudah masuk ke akun?
-                                    </span>
-                                    <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary/90 text-[#EDEDEC] font-medium border border-[#19140035] dark:border-[#3E3E3A] rounded-lg text-sm shadow-sm transition-colors">
-                                        Dashboard
-                                    </a>
-                                @else
-                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
-                                        Sudah ada akun?
-                                    </span>
-                                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary/90 text-[#EDEDEC] font-medium border border-[#19140021] dark:hover:border-[#3E3E3A] rounded-lg text-sm shadow-sm transition-colors">
-                                        Log in
-                                    </a>
-                                @endauth
-                            </div>
-                        @endif
                     </div>
                 </div>
             </main>
-
-            @if (!empty($selectedBg['credit']))
-                <div class="flex justify-end">
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800/70 backdrop-blur-md shadow-2xs">
-                        <x-lucide-camera class="w-3.5 h-3.5 text-primary shrink-0" />
-                        @if (!empty($selectedBg['url']))
-                            <a href="{{ $selectedBg['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-primary hover:underline transition-colors">
-                                {{ $selectedBg['credit'] }}
-                            </a>
-                        @else
-                            <span>{{ $selectedBg['credit'] }}</span>
-                        @endif
-                    </div>
-                </div>
-            @endif
         </div>
         <x-footer class="w-full mt-auto" />
 
