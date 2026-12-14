@@ -56,20 +56,21 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
-// Route UI Showcase
+// Halaman contoh komponen UI: hanya untuk superadmin (sebelumnya terbuka untuk siapa saja)
 Route::get('/ui-showcase', function () {
     return view('pages.ui-showcase');
-})->name('ui.showcase');
+})->middleware(['auth', 'role:superadmin'])->name('ui.showcase');
 
 Route::middleware(['guest'])->group(function () {
+    // Pembatasan percobaan login dilakukan di LoginController (per email + IP)
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'post'])->name('login.post');
     Route::get('/auth/google', [LoginController::class, 'redirectToGoogle'])->name('login.google');
     Route::get('/auth/google/callback', [LoginController::class, 'handleGoogleCallback'])->name('login.google.callback');
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'post'])->name('password.email');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'post'])->middleware('throttle:20,1')->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'index'])->name('password.reset');
-    Route::post('/reset-password', [ResetPasswordController::class, 'post'])->name('password.update');
+    Route::post('/reset-password', [ResetPasswordController::class, 'post'])->middleware('throttle:20,1')->name('password.update');
 });
 
 Route::middleware(['auth'])->group(function () use ($permissionResource) {
