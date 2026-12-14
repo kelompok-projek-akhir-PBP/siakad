@@ -32,4 +32,9 @@ class Classroom extends Model
     {
         return $this->hasMany(TeachingAssignment::class);
     }
+
+    public function exams()
+    {
+        return $this->belongsToMany(Exam::class, 'exam_classes');
+    }
 }

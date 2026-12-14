@@ -1,0 +1,1 @@
+<x-layout.error code="401" icon="lock" tone="warning" title="Perlu masuk dulu" message="Demi keamanan, sesimu otomatis berakhir. Silakan masuk kembali untuk melanjutkan aktivitasmu." />

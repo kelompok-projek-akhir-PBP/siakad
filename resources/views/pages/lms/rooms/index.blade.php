@@ -1,22 +1,77 @@
 @use('App\Support\ClassroomName')
 
-<x-layout.main title="Ruang Pembelajaran">
-    <header class="mb-3">
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Ruang Pembelajaran</h1>
-        <hr class="text-gray-200 dark:text-gray-800 my-5">
+<x-layout.main :title="$heading">
+    <header class="mb-6">
+        <h1 class="text-xl font-semibold text-fg">{{ $heading }}</h1>
+        <p class="mt-1 text-sm text-fg-muted">{{ $subheading }}</p>
     </header>
 
     @if ($rooms->isEmpty())
         <x-ui.card>
-            <p class="text-sm text-gray-500">Belum ada ruang pembelajaran pada semester aktif.</p>
+            <p class="text-sm text-fg-muted">{{ $emptyText }}</p>
         </x-ui.card>
     @else
-        <div class="grid grid-cols-12 gap-4">
+        <div class="space-y-3">
             @foreach ($rooms as $room)
-                <a href="{{ route('lms.rooms.show', $room) }}" class="col-span-12 md:col-span-6 xl:col-span-4">
-                    <x-ui.card :hover="true" :title="$room->subject->name" :subtitle="ClassroomName::of($room->classroom)">
-                        <p class="text-sm text-gray-600">Pengampu: {{ $room->teacher->name }}</p>
-                    </x-ui.card>
+                @php
+                    $stat = $summary[$room->id];
+                    $className = ClassroomName::of($room->classroom);
+                    $due = $stat['next_due'];
+                    $dueLabel = $due?->locale('id')->isoFormat('D MMM, HH.mm');
+                @endphp
+
+                <a href="{{ route('lms.rooms.show', $room) }}" class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-primary/40 sm:p-5">
+
+                    @if ($mode === 'learning')
+                        <x-ui.avatar :name="$room->teacher->name" size="lg" />
+                    @else
+                        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 px-1 text-center text-xs font-semibold leading-tight text-primary dark:text-primary-light">
+                            {{ $className }}
+                        </span>
+                    @endif
+
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-base font-semibold text-fg group-hover:text-primary dark:group-hover:text-primary-light">
+                            {{ $room->subject->name }}
+                        </h2>
+
+                        @if ($room->subject->description)
+                            <p class="mt-1 line-clamp-2 text-sm text-fg-soft">{{ $room->subject->description }}</p>
+                        @else
+                            <p class="mt-1 text-sm text-fg-muted">Belum ada deskripsi untuk mata pelajaran ini.</p>
+                        @endif
+
+                        <p class="mt-2 text-xs text-fg-muted">
+                            @if ($mode === 'learning')
+                                Pengampu: {{ $room->teacher->name }} -
+                            @endif
+                            {{ $stat['materials'] }} materi - {{ $stat['tasks'] }} tugas
+                        </p>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                            @if ($mode === 'learning')
+                                @if ($stat['pending'] > 0)
+                                    <x-ui.badge variant="warning" size="sm" dot>{{ $stat['pending'] }} tugas belum dikerjakan</x-ui.badge>
+                                    <span class="text-xs text-fg-muted">Tenggat terdekat {{ $dueLabel }}</span>
+                                @else
+                                    <span class="text-xs text-fg-muted">Tidak ada tugas yang menunggu</span>
+                                @endif
+                            @else
+                                @if ($stat['open'] > 0)
+                                    <x-ui.badge variant="primary" size="sm" dot>{{ $stat['open'] }} tugas aktif</x-ui.badge>
+                                    <span class="text-xs text-fg-muted">Tenggat terdekat {{ $dueLabel }}</span>
+                                @else
+                                    <span class="text-xs text-fg-muted">Tidak ada tugas aktif</span>
+                                @endif
+
+                                @if ($stat['drafts'] > 0)
+                                    <x-ui.badge variant="neutral" size="sm">{{ $stat['drafts'] }} draf</x-ui.badge>
+                                @endif
+                            @endif
+                        </div>
+                    </div>
+
+                    <x-lucide-chevron-right class="h-5 w-5 shrink-0 text-fg-muted group-hover:text-primary" />
                 </a>
             @endforeach
         </div>

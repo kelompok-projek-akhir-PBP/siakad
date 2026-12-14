@@ -1,0 +1,1 @@
+<x-layout.error code="419" icon="clock" tone="warning" title="Sesi halaman berakhir" message="Halaman ini dibiarkan terbuka terlalu lama sehingga sesi keamanan Anda berakhir. Silakan kembali ke halaman sebelumnya, muat ulang, lalu coba lagi."/>

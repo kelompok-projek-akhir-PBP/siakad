@@ -1,0 +1,1 @@
+<x-layout.error code="500" icon="bug" tone="danger" title="Terjadi gangguan pada server" message="Maaf, saat ini terjadi kendala teknis di sistem kami. Jawaban atau data yang sudah tersimpan tetap aman. Silakan coba kembali beberapa saat lagi, atau hubungi admin jika kendala terus berlanjut."/>

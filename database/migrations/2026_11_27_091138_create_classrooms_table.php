@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('academic_year_id')->constrained()->onDelete('cascade');
             $table->foreignId('major_id')->constrained()->onDelete('cascade');
+            $table->foreignId('teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
             $table->integer('grade_level');
             $table->integer('class_number');
             $table->timestamps();

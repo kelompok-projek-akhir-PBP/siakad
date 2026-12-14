@@ -2,20 +2,25 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\SeedsWithRetry;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RoleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use SeedsWithRetry;
+
+    public const ROLES = ['superadmin', 'admin', 'staff', 'teacher', 'student'];
+
     public function run(): void
     {
-        $roles = ['admin', 'student', 'teacher', 'staff'];
+        $this->step('Role (superadmin, admin, staff, guru, siswa)', function () {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach ($roles as $role) {
-            Role::firstOrCreate(['name' => $role]);
-        }
+            foreach (self::ROLES as $role) {
+                Role::findOrCreate($role, 'web');
+            }
+        });
     }
 }

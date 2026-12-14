@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Lms;
 
+use App\Services\Notification\NotificationService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lms\StoreMaterialRequest;
 use App\Http\Requests\Lms\UpdateMaterialRequest;
@@ -16,8 +17,9 @@ use Illuminate\Support\Str;
 
 class MaterialController extends Controller
 {
-    public function __construct(private RoomAccess $access)
+    public function __construct(private RoomAccess $access, private NotificationService $notifier,) 
     {
+        //
     }
 
     public function create(Request $request, TeachingAssignment $teachingAssignment)
@@ -43,6 +45,10 @@ class MaterialController extends Controller
 
             return $material;
         });
+
+        if ($material->published_at !== null) {
+            $this->notifier->materialPublished($material);
+        }
 
         toastr()->success('Materi berhasil disimpan');
         return redirect()->route('lms.materials.show', $material);
@@ -129,7 +135,7 @@ class MaterialController extends Controller
         $this->manageRoom($request, $learningMaterial);
         if ($learningMaterial->published_at === null) {
             $learningMaterial->update(['published_at' => now()]);
-            // TODO notifikasi: materi baru (branch notifikasi)
+            $this->notifier->materialPublished($learningMaterial);
             toastr()->success('Materi berhasil diterbitkan');
         }
 

@@ -1,0 +1,1 @@
+<x-layout.error :code="$exception->getStatusCode()" icon="bug" tone="danger" title="Server sedang bermasalah" message="Terjadi gangguan di server. Coba lagi beberapa saat lagi."/>

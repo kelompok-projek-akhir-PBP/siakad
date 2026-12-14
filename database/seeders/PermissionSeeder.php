@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\SeedsWithRetry;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -9,70 +10,128 @@ use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use SeedsWithRetry;
+
+    private const RESOURCES = [
+        'master-data' => ['academic-year', 'semester', 'major', 'subject', 'period-slot', 'student', 'teacher'],
+        'academic' => ['classroom', 'teaching-assignment', 'schedule'],
+        'administration' => ['user', 'role'],
+    ];
+
+    private const ACTIONS = ['view', 'create', 'edit', 'delete'];
+
+    private const EXTRA = [
+        'dashboard.view',
+        'dashboard.identity',
+        'notifications.view',
+        'profile.view',
+        'profile.edit',
+
+        'master-data.student.import',
+        'master-data.teacher.import',
+
+        'academic.schedule.self',
+        'academic.attendance.view',
+        'academic.attendance.manage',
+        'academic.gradebook.view',
+        'academic.gradebook.manage',
+        'academic.report-card.view',
+        'academic.report-card.manage',
+        'academic.report-card.self',
+        'academic.promotion.view',
+        'academic.promotion.decide',
+        'academic.promotion.apply',
+        'academic.promotion.settings',
+
+        'lms.mengajar',
+        'lms.belajar',
+        'cbt.kelola',
+        'cbt.ikut',
+
+        'finance.spp.view',
+        'finance.spp.manage',
+        'finance.spp.self',
+    ];
+
     public function run(): void
     {
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        $this->step('Permission & hak akses tiap role', function () {
+            $registrar = app(PermissionRegistrar::class);
+            $registrar->forgetCachedPermissions();
 
-        $permissions = [
-            // Master Data - Academic Year
-            'master-data.academic-year.view',
-            'master-data.academic-year.create',
-            'master-data.academic-year.edit',
-            'master-data.academic-year.delete',
+            $names = [];
+            foreach (self::RESOURCES as $module => $resources) {
+                foreach ($resources as $resource) {
+                    foreach (self::ACTIONS as $action) {
+                        $names[] = "{$module}.{$resource}.{$action}";
+                    }
+                }
+            }
+            $names = array_values(array_unique(array_merge($names, self::EXTRA)));
 
-            // Master Data - Semester
-            'master-data.semester.view',
-            'master-data.semester.create',
-            'master-data.semester.edit',
-            'master-data.semester.delete',
+            $permissions = collect($names)->mapWithKeys(fn (string $name) => [
+                $name => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
+            ]);
 
-            // Master Data - Major
-            'master-data.major.view',
-            'master-data.major.create',
-            'master-data.major.edit',
-            'master-data.major.delete',
+            $registrar->forgetCachedPermissions();
 
-            // Master Data - Subject
-            'master-data.subject.view',
-            'master-data.subject.create',
-            'master-data.subject.edit',
-            'master-data.subject.delete',
+            $viewOnly = array_filter(
+                $names,
+                fn ($p) => str_ends_with($p, '.view') && ! str_starts_with($p, 'administration.')
+            );
 
-            // Master Data - Student
-            'master-data.student.view',
-            'master-data.student.create',
-            'master-data.student.edit',
-            'master-data.student.delete',
+            $map = [
+                'superadmin' => $names,
+                'admin' => $names,
+                'staff' => array_values(array_unique([
+                    ...$viewOnly,
+                    'profile.view',
+                    'profile.edit',
+                    'finance.spp.manage',
+                ])),
+                'teacher' => [
+                    'dashboard.view',
+                    'dashboard.identity',
+                    'notifications.view',
+                    'profile.view',
+                    'profile.edit',
+                    'master-data.student.view',
+                    'master-data.subject.view',
+                    'academic.classroom.view',
+                    'academic.teaching-assignment.view',
+                    'academic.schedule.view',
+                    'academic.attendance.view',
+                    'academic.attendance.manage',
+                    'academic.gradebook.view',
+                    'academic.gradebook.manage',
+                    'academic.report-card.view',
+                    'academic.report-card.manage',
+                    'academic.promotion.view',
+                    'academic.promotion.decide',
+                    'lms.mengajar',
+                    'cbt.kelola',
+                ],
+                'student' => [
+                    'dashboard.view',
+                    'dashboard.identity',
+                    'notifications.view',
+                    'profile.view',
+                    'profile.edit',
+                    'academic.schedule.view',
+                    'academic.schedule.self',
+                    'academic.report-card.self',
+                    'lms.belajar',
+                    'cbt.ikut',
+                    'finance.spp.self',
+                ],
+            ];
 
-            // Master Data - Teacher
-            'master-data.teacher.view',
-            'master-data.teacher.create',
-            'master-data.teacher.edit',
-            'master-data.teacher.delete',
+            foreach ($map as $roleName => $rolePermissions) {
+                $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+                $role->syncPermissions($permissions->only($rolePermissions)->values()->all());
+            }
 
-            // Administration - User
-            'administration.user.view',
-            'administration.user.create',
-            'administration.user.edit',
-            'administration.user.delete',
-
-            // Administration - Role
-            'administration.role.view',
-            'administration.role.create',
-            'administration.role.edit',
-            'administration.role.delete',
-        ];
-
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
-        }
-
-        $adminRole = Role::where('name', 'admin')->first();
-        if ($adminRole) {
-            $adminRole->syncPermissions($permissions);
-        }
+            $registrar->forgetCachedPermissions();
+        });
     }
 }

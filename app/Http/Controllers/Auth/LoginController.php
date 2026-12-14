@@ -26,8 +26,9 @@ class LoginController extends Controller
 
             return back();
         }
+        $request->session()->regenerate();
 
-        return redirect()->route('dashboard.index');
+        return redirect()->intended(route('dashboard.index'));
     }
 
     public function redirectToGoogle(): RedirectResponse

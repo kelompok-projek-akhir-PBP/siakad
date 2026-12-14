@@ -5,21 +5,53 @@ namespace App\Http\Controllers\Lms;
 use App\Http\Controllers\Controller;
 use App\Models\TeachingAssignment;
 use App\Services\Lms\RoomAccess;
-use App\Models\LearningMaterial;
+use App\Services\Lms\RoomFeed;
+use App\Services\Lms\RoomSummary;
 use Illuminate\Http\Request;
-use App\Models\LmsTask;
 
 class RoomController extends Controller
 {
-    public function __construct(private RoomAccess $access)
-    {
-
+    public function __construct(
+        private RoomAccess $access,
+        private RoomSummary $summary,
+        private RoomFeed $feed,
+    ) {
     }
 
-    public function index(Request $request)
+    public function teaching(Request $request)
     {
-        $rooms = $this->access->query($request->user())->get();
-        return view('pages.lms.rooms.index', compact('rooms'));
+        $rooms = $this->access->teachingQuery($request->user())
+            ->with(['subject', 'classroom.major', 'teacher'])
+            ->orderBy('classroom_id')
+            ->orderBy('subject_id')
+            ->get();
+
+        return view('pages.lms.rooms.index', [
+            'rooms' => $rooms,
+            'summary' => $this->summary->forRooms($rooms, false),
+            'mode' => 'teaching',
+            'heading' => 'Ruang Mengajar',
+            'subheading' => 'Kelas dan mata pelajaran yang kamu ampu pada semester aktif.',
+            'emptyText' => 'Kamu belum memiliki penugasan mengajar pada semester aktif.',
+        ]);
+    }
+
+    public function learning(Request $request)
+    {
+        $user = $request->user();
+        $rooms = $this->access->learningQuery($user)
+            ->with(['subject', 'classroom.major', 'teacher'])
+            ->orderBy('subject_id')
+            ->get();
+
+        return view('pages.lms.rooms.index', [
+            'rooms' => $rooms,
+            'summary' => $this->summary->forRooms($rooms, true, $this->access->studentId($user)),
+            'mode' => 'learning',
+            'heading' => 'Ruang Belajar',
+            'subheading' => 'Mata pelajaran di kelasmu pada semester aktif.',
+            'emptyText' => 'Belum ada ruang pembelajaran untuk kelasmu pada semester aktif.',
+        ]);
     }
 
     public function show(Request $request, TeachingAssignment $teachingAssignment)
@@ -30,23 +62,12 @@ class RoomController extends Controller
 
         $isStudent = $this->access->isStudent($user);
 
-        $materials = LearningMaterial::where('teaching_assignment_id', $teachingAssignment->id)
-            ->when($isStudent, fn ($q) => $q->whereNotNull('published_at'))
-            ->withCount('attachments')
-            ->latest()
-            ->get();
-
-        $tasks = LmsTask::where('teaching_assignment_id', $teachingAssignment->id)
-            ->when($isStudent, fn ($q) => $q->whereNotNull('published_at'))
-            ->withCount('questions')
-            ->latest()
-            ->get();
-
         return view('pages.lms.rooms.show', [
             'room' => $teachingAssignment,
-            'materials' => $materials,
-            'tasks' => $tasks,
+            'feed' => $this->feed->build($teachingAssignment, $isStudent, $this->access->studentId($user)),
+            'isStudent' => $isStudent,
             'canManage' => $this->access->canManage($user, $teachingAssignment),
+            'backUrl' => $isStudent ? route('lms.learning.index') : route('lms.teaching.index'),
         ]);
     }
 }

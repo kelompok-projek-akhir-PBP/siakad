@@ -2,7 +2,6 @@
     <div class="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8 font-sans">
         <div class="max-w-6xl mx-auto space-y-10">
 
-            <!-- Header & Palette Section -->
             <div class="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-8 shadow-xs">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
                     <div>
@@ -14,7 +13,6 @@
                     </div>
                 </div>
 
-                <!-- Palette Preview -->
                 <div class="mt-6">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Color Palette Variables</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -53,7 +51,6 @@
                 </div>
             </div>
 
-            <!-- 1. Buttons Section -->
             <x-ui.card title="1. Button Components (`<x-ui.button>`)" subtitle="Berbagai varian ukuran dan tipe tombol">
                 <div class="space-y-6">
                     <div>
@@ -97,7 +94,6 @@
                 </div>
             </x-ui.card>
 
-            <!-- 2. Badges Section -->
             <x-ui.card title="2. Badge / Tag Components (`<x-ui.badge>`)" subtitle="Label status untuk mahasiswa, nilai, atau registrasi">
                 <div class="space-y-4">
                     <div>
@@ -123,7 +119,6 @@
                 </div>
             </x-ui.card>
 
-            <!-- 3. Alerts Section -->
             <x-ui.card title="3. Alert Components (`<x-ui.alert>`)" subtitle="Pesan informasi, peringatan, atau notifikasi sistem">
                 <div class="space-y-3">
                     <x-ui.alert type="info" title="Informasi Jadwal KRS" dismissible>
@@ -144,24 +139,12 @@
                 </div>
             </x-ui.card>
 
-            <!-- 4. Form Components Section -->
             <x-ui.card title="4. Form Inputs (`<x-ui.input>`, `<x-ui.select>`, `<x-ui.textarea>`)" subtitle="Elemen form dengan label terintegrasi, validasi error, dan hint text">
                 <form onsubmit="event.preventDefault()" class="space-y-5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <x-ui.input
-                            name="nim"
-                            label="Nomor Induk Mahasiswa (NIM)"
-                            placeholder="Contoh: 210101001"
-                            required
-                            hint="Masukkan 9 digit NIM terdaftar"
-                        />
+                        <x-ui.input name="nim" label="Nomor Induk Mahasiswa (NIM)" placeholder="Contoh: 210101001" required hint="Masukkan 9 digit NIM terdaftar" />
 
-                        <x-ui.input
-                            name="nama"
-                            label="Nama Lengkap"
-                            placeholder="Masukkan nama sesuai KTP"
-                            required
-                        />
+                        <x-ui.input name="nama" label="Nama Lengkap" placeholder="Masukkan nama sesuai KTP" required />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -171,21 +154,10 @@
                             <x-ui.option value="te">Teknik Elektro</x-ui.option>
                         </x-ui.select>
 
-                        <x-ui.input
-                            name="email"
-                            label="Email Mahasiswa (Dengan State Error)"
-                            value="email-salah@format"
-                            error="Format email tidak valid atau sudah digunakan"
-                        />
+                        <x-ui.input name="email" label="Email Mahasiswa (Dengan State Error)" value="email-salah@format" error="Format email tidak valid atau sudah digunakan" />
                     </div>
 
-                    <x-ui.textarea
-                        name="alamat"
-                        label="Alamat Domisili"
-                        placeholder="Alamat lengkap tempat tinggal saat ini..."
-                        rows="3"
-                        hint="Maksimal 255 karakter"
-                    />
+                    <x-ui.textarea name="alamat" label="Alamat Domisili" placeholder="Alamat lengkap tempat tinggal saat ini..." rows="3" hint="Maksimal 255 karakter" />
 
                     <div class="flex items-center justify-end gap-3 pt-2">
                         <x-ui.button variant="ghost" type="reset">Reset</x-ui.button>
@@ -194,21 +166,11 @@
                 </form>
             </x-ui.card>
 
-            <!-- 5. Table Section -->
             <x-ui.card title="5. Data Table (`<x-ui.table>`)" subtitle="Tabel responsif dengan hover otomatis, striping, header alignment, empty state, dan slot pagination">
                 <div class="space-y-6">
                     <div>
                         <h4 class="text-sm font-semibold text-gray-700 mb-2">Contoh 1: Tabel Data dengan Striped & Hover Otomatis</h4>
-                        <x-ui.table
-                            :headers="[
-                                ['label' => 'NIM', 'width' => '130px'],
-                                ['label' => 'Nama Mahasiswa'],
-                                ['label' => 'Program Studi'],
-                                ['label' => 'Status', 'align' => 'center'],
-                                ['label' => 'Aksi', 'align' => 'right'],
-                            ]"
-                            striped
-                        >
+                        <x-ui.table :headers="[['label' => 'NIM', 'width' => '130px'], ['label' => 'Nama Mahasiswa'], ['label' => 'Program Studi'], ['label' => 'Status', 'align' => 'center'], ['label' => 'Aksi', 'align' => 'right'], ]" striped >
                             <tr>
                                 <td class="font-mono text-xs font-semibold text-gray-700">220101001</td>
                                 <td class="font-medium text-gray-900">Ahmad Fauzi</td>
@@ -253,16 +215,11 @@
 
                     <div>
                         <h4 class="text-sm font-semibold text-gray-700 mb-2">Contoh 2: Tampilan Empty State Otomatis</h4>
-                        <x-ui.table
-                            :headers="['Kode MK', 'Nama Mata Kuliah', 'SKS', 'Dosen Pengampu', 'Aksi']"
-                            emptyTitle="Tidak Ada Jadwal Kuliah Ditemukan"
-                            emptyDescription="Belum ada mata kuliah yang terjadwal untuk semester ini."
-                        />
+                        <x-ui.table :headers="['Kode MK', 'Nama Mata Kuliah', 'SKS', 'Dosen Pengampu', 'Aksi']" emptyTitle="Tidak Ada Jadwal Kuliah Ditemukan" emptyDescription="Belum ada mata kuliah yang terjadwal untuk semester ini."/>
                     </div>
                 </div>
             </x-ui.card>
 
-            <!-- 6. Modal Dialog Section -->
             <x-ui.card title="6. Modal Dialog (`<x-ui.modal>`)" subtitle="Modal dialog native HTML5 dengan backdrop blur yang ringan dan elegan">
                 <div class="flex items-center gap-3">
                     <x-ui.button variant="primary" onclick="document.getElementById('demo-modal').showModal()">

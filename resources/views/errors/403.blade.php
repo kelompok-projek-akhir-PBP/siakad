@@ -1,0 +1,1 @@
+<x-layout.error code="403" icon="ban" tone="warning" title="Akses ditolak" message="Akunmu tidak punya izin ke halaman ini. Hubungi admin sekolah jika terjadi kesalahan." />

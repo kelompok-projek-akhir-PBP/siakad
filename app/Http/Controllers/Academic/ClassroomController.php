@@ -2,23 +2,32 @@
 
 namespace App\Http\Controllers\Academic;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Academic\Classroom\ClassroomStoreRequest;
 use App\Http\Requests\Academic\Classroom\ClassroomUpdateRequest;
 use App\Models\AcademicYear;
 use App\Models\ClassEnrollment;
 use App\Models\Classroom;
+use App\Models\GradingPolicy;
 use App\Models\Major;
+use App\Models\PromotionDecision;
+use App\Models\ReportCard;
 use App\Models\Student;
+use App\Models\StudentGrade;
 use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Services\Notification\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ClassroomController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
+    public function __construct(private NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -64,9 +73,6 @@ class ClassroomController extends Controller
         ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $academicYears = AcademicYear::orderBy('name', 'desc')->get();
@@ -82,16 +88,15 @@ class ClassroomController extends Controller
         return view('pages.academic.classroom.create', compact('academicYears', 'majors', 'teachers', 'students', 'enrolledByYear'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(ClassroomStoreRequest $request)
     {
         $validated = $request->validated();
-        $studentIds = $validated['student_ids'] ?? [];
+        $studentIds = array_values(array_unique($validated['student_ids'] ?? []));
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($validated, $studentIds) {
+        $this->ensureStudentsAvailable($studentIds, (int) $validated['academic_year_id']);
+
+        $classroom = DB::transaction(function () use ($validated, $studentIds) {
             $classroom = Classroom::create($validated);
 
             foreach ($studentIds as $studentId) {
@@ -101,24 +106,22 @@ class ClassroomController extends Controller
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $classroom;
         });
+
+        $this->notifications->classroomAssigned($classroom, $studentIds);
 
         toastr()->success('Berhasil menambahkan data kelas');
 
         return redirect()->route('classrooms.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $classroom = Classroom::findOrFail($id);
@@ -147,18 +150,35 @@ class ClassroomController extends Controller
         ));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(ClassroomUpdateRequest $request, string $id)
     {
         $classroom = Classroom::findOrFail($id);
         $validated = $request->validated();
-        $studentIds = $validated['student_ids'] ?? [];
+        $studentIds = array_values(array_unique($validated['student_ids'] ?? []));
         unset($validated['student_ids']);
 
-        DB::transaction(function () use ($classroom, $validated, $studentIds) {
+        $this->ensureStudentsAvailable($studentIds, (int) $validated['academic_year_id'], $classroom->id);
+
+        $addedStudentIds = DB::transaction(function () use ($classroom, $validated, $studentIds) {
+            $protected = ClassEnrollment::where('classroom_id', $classroom->id)
+                ->where(function ($query): void {
+                    $query->whereIn('id', ReportCard::select('class_enrollment_id'))
+                        ->orWhereIn('id', PromotionDecision::select('class_enrollment_id'))
+                        ->orWhereIn('id', PromotionDecision::whereNotNull('target_enrollment_id')->select('target_enrollment_id'));
+                });
+            $submitted = StudentGrade::whereIn('teaching_assignment_id', TeachingAssignment::where('classroom_id', $classroom->id)->select('id'))->where('status', 'submitted');
+            if ((clone $protected)->whereNotIn('student_id', $studentIds)->exists()
+                || (clone $submitted)->whereNotIn('student_id', $studentIds)->exists()
+                || (((int) $validated['academic_year_id'] !== $classroom->academic_year_id
+                    || (int) $validated['grade_level'] !== $classroom->grade_level || (int) $validated['major_id'] !== $classroom->major_id)
+                    && ($protected->exists() || $submitted->exists()))) {
+                throw ValidationException::withMessages(['student_ids' => 'Keanggotaan kelas yang sudah memiliki rapor atau keputusan kenaikan tidak dapat dihapus atau dipindah tahun.']);
+            }
             $classroom->update($validated);
+
+            // Jika tahun ajaran kelas diubah, penempatan siswa ikut pindah ke tahun yang sama
+            ClassEnrollment::where('classroom_id', $classroom->id)
+                ->update(['academic_year_id' => $classroom->academic_year_id]);
 
             ClassEnrollment::where('classroom_id', $classroom->id)
                 ->whereNotIn('student_id', $studentIds)
@@ -168,37 +188,53 @@ class ClassroomController extends Controller
                 ->pluck('student_id')
                 ->all();
 
-            foreach (array_diff($studentIds, $existingIds) as $studentId) {
+            $addedStudentIds = array_values(array_diff($studentIds, $existingIds));
+            foreach ($addedStudentIds as $studentId) {
                 ClassEnrollment::create([
                     'classroom_id' => $classroom->id,
                     'academic_year_id' => $classroom->academic_year_id,
                     'student_id' => $studentId,
                 ]);
             }
+
+            return $addedStudentIds;
         });
+
+        $this->notifications->classroomAssigned($classroom, $addedStudentIds);
 
         toastr()->success('Berhasil memperbarui data kelas');
 
         return redirect()->route('classrooms.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            Classroom::whereIn('id', $ids)->delete();
-            toastr()->success('Berhasil menghapus '.count($ids).' data kelas');
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
 
-            return back();
-        }
-
-        $classroom = Classroom::findOrFail($id);
-        $classroom->delete();
-        toastr()->success('Berhasil menghapus data kelas');
+        [$deleted, $blocked] = $this->deleteEach(Classroom::whereIn('id', $ids)->get());
+        $this->flashDeleteResult($deleted, $blocked, 'kelas', 'Kelas yang masih punya siswa, penugasan, atau ujian tidak bisa dihapus. Keluarkan siswanya lewat menu Edit dulu.');
 
         return back();
+    }
+
+    /** Satu siswa hanya boleh punya satu kelas per tahun ajaran. */
+    private function ensureStudentsAvailable(array $studentIds, int $academicYearId, ?int $classroomId = null): void
+    {
+        if ($studentIds === []) {
+            return;
+        }
+
+        $taken = ClassEnrollment::with('student:id,name')
+            ->whereIn('student_id', $studentIds)
+            ->where('academic_year_id', $academicYearId)
+            ->when($classroomId, fn ($q) => $q->where('classroom_id', '!=', $classroomId))
+            ->get();
+
+        if ($taken->isNotEmpty()) {
+            $message = 'Siswa berikut sudah punya kelas di tahun ajaran ini: '.$taken->pluck('student.name')->implode(', ').'.';
+            toastr()->error($message);
+
+            throw ValidationException::withMessages(['student_ids' => $message]);
+        }
     }
 }

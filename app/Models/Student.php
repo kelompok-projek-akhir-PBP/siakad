@@ -19,4 +19,9 @@ class Student extends Model
     public function class_enrollments(){
         return $this->hasMany(ClassEnrollment::class);
     }
+
+    public function exam_attempts()
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
 }

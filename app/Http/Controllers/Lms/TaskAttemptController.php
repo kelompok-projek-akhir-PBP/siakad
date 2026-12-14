@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lms;
 
 use App\Http\Controllers\Controller;
 use App\Models\LmsTask;
+use App\Models\LmsTaskDraft;
 use App\Models\LmsTaskSubmission;
 use App\Services\Lms\RoomAccess;
 use App\Services\Lms\TaskGrader;
@@ -39,11 +40,34 @@ class TaskAttemptController extends Controller
                 return $question;
             });
 
+        $payload = $questions->map(fn ($question) => [
+            'id' => $question->id,
+            'text' => $question->question_text,
+            'options' => $question->options
+                ->map(fn ($option) => ['id' => $option->id, 'text' => $option->option_text])
+                ->values()
+                ->all(),
+        ])->values()->all();
+
+        $version = $this->grader->version($lmsTask);
+
+        $draft = LmsTaskDraft::where('lms_task_id', $lmsTask->id)
+            ->where('student_id', $studentId)
+            ->first();
+
+        $draftData = ($draft && $draft->version === $version) ? [
+            'answers' => $draft->answers ?? [],
+            'flags' => $draft->flags ?? [],
+            'updated_at' => (int) $draft->client_updated_at,
+        ] : null;
+
         return view('pages.lms.tasks.work', [
             'task' => $lmsTask,
             'room' => $room->load(['subject', 'classroom.major']),
-            'questions' => $questions,
-            'version' => $this->grader->version($lmsTask),
+            'questions' => $payload,
+            'version' => $version,
+            'draft' => $draftData,
+            'remainingSeconds' => max(0, $lmsTask->due_at->getTimestamp() - now()->getTimestamp()),
         ]);
     }
 
@@ -58,27 +82,29 @@ class TaskAttemptController extends Controller
         ]);
 
         if ($lmsTask->published_at === null) {
-            toastr()->error('Tugas ini sedang disembunyikan oleh guru, jawabanmu tidak dapat dikumpulkan.');
+            toastr()->error('Tugas ini sedang disembunyikan oleh guru, jadi belum bisa dikumpulkan. Jawabanmu masih tersimpan.');
             return redirect()->route('lms.rooms.show', $room);
         }
 
         if ($lmsTask->due_at->isPast()) {
-            toastr()->error('Tenggat sudah lewat, tugas tidak dapat dikumpulkan.');
+            toastr()->error('Tenggat sudah lewat, tugas tidak bisa dikumpulkan lagi.');
             return redirect()->route('lms.tasks.show', $lmsTask);
         }
 
         if ($request->input('version') !== $this->grader->version($lmsTask)) {
-            toastr()->error('Soal tugas ini diperbarui oleh guru. Silakan kerjakan ulang dari awal.');
+            toastr()->error('Guru baru saja mengubah soal tugas ini. Silakan kerjakan ulang dari awal.');
             return redirect()->route('lms.tasks.work', $lmsTask);
         }
 
         try {
             $submission = $this->grader->grade($lmsTask, $studentId, $request->input('answers', []));
         } catch (UniqueConstraintViolationException) {
+            $this->forgetDraft($lmsTask, $studentId);
             toastr()->warning('Kamu sudah mengumpulkan tugas ini.');
             return redirect()->route('lms.tasks.show', $lmsTask);
         }
 
+        $this->forgetDraft($lmsTask, $studentId);
         toastr()->success('Tugas berhasil dikumpulkan. Nilaimu: '.(float) $submission->score);
         return redirect()->route('lms.tasks.show', $lmsTask);
     }
@@ -97,5 +123,10 @@ class TaskAttemptController extends Controller
         return LmsTaskSubmission::where('lms_task_id', $task->id)
             ->where('student_id', $studentId)
             ->exists();
+    }
+
+    private function forgetDraft(LmsTask $task, int $studentId): void
+    {
+        LmsTaskDraft::where('lms_task_id', $task->id)->where('student_id', $studentId)->delete();
     }
 }

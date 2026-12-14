@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Controllers\Concerns\DeletesRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\Semester\SemesterStoreRequest;
 use App\Http\Requests\MasterData\Semester\SemesterUpdateRequest;
 use App\Models\AcademicYear;
 use App\Models\Semester;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SemesterController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use DeletesRecords;
+
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->input('per_page', 10)));
@@ -31,44 +32,33 @@ class SemesterController extends Controller
         return view('pages.master-data.semester.index', compact('semesters', 'academicYears'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(SemesterStoreRequest $request)
     {
         $requestData = $request->validated();
-        if (isset($request->is_active_checkbox)) {
-            $currentActive = Semester::where('is_active', true)->first();
-            if (isset($currentActive)) {
-                $currentActive->update(['is_active' => false]);
+
+        DB::transaction(function () use ($request, $requestData) {
+            if ($request->has('is_active_checkbox')) {
+                Semester::where('is_active', true)->update(['is_active' => false]);
+                $requestData['is_active'] = true;
             }
-            $requestData['is_active'] = true;
-        }
-        Semester::create($requestData);
+            Semester::create($requestData);
+        });
+
         toastr()->success('Berhasil membuat semester baru');
 
         return back();
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $semester = Semester::findOrFail($id);
@@ -77,43 +67,30 @@ class SemesterController extends Controller
         return view('pages.master-data.semester.edit', compact('semester', 'academicYears'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(SemesterUpdateRequest $request, string $id)
     {
-        $requestData = $request->Validated();
+        $requestData = $request->validated();
         $semester = Semester::findOrFail($id);
-        if (isset($request->is_active_checkbox)) {
-            $currentActive = Semester::where('is_active', true)->first();
-            if (isset($currentActive)) {
-                $currentActive->update(['is_active' => false]);
+
+        DB::transaction(function () use ($request, $requestData, $semester) {
+            if ($request->has('is_active_checkbox')) {
+                Semester::where('is_active', true)->where('id', '!=', $semester->id)->update(['is_active' => false]);
+                $requestData['is_active'] = true;
             }
-            $requestData['is_active'] = true;
-        }
-        $semester->update($requestData);
-        toastr()->success('Berhasil memperbarui data semeter');
+            $semester->update($requestData);
+        });
+
+        toastr()->success('Berhasil memperbarui data semester');
 
         return redirect()->route('semesters.index');
-
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
-        if ($request->filled('ids')) {
-            $ids = (array) $request->input('ids');
-            Semester::whereIn('id', $ids)->delete();
-            toastr()->success('Berhasil menghapus '.count($ids).' data semester');
+        $ids = $request->filled('ids') ? (array) $request->input('ids') : [$id];
 
-            return back();
-        }
-
-        $semester = Semester::findOrFail($id);
-        $semester->delete();
-        toastr()->success('Berhasil menghapus data semester');
+        [$deleted, $blocked] = $this->deleteEach(Semester::whereIn('id', $ids)->get());
+        $this->flashDeleteResult($deleted, $blocked, 'semester', 'Semester yang sudah punya penugasan, ujian, atau rapor tidak bisa dihapus.');
 
         return back();
     }

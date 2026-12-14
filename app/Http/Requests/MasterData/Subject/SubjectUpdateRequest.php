@@ -5,6 +5,7 @@ namespace App\Http\Requests\MasterData\Subject;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SubjectUpdateRequest extends FormRequest
 {
@@ -23,15 +24,30 @@ class SubjectUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $subject_id = $this->route('subject');
+        $subjectId = $this->route('id');
 
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')->ignore($subject_id)],
-            'kkm' => 'required|integer',
-            'weight_activity' => 'required|integer',
-            'weight_lesson' => 'required|integer',
-            'weight_exam' => 'required|integer',
+            'name' => ['required', 'string', 'max:255', Rule::unique('subjects', 'name')->ignore($subjectId)],
+            'description' => 'nullable|string|max:1000',
+            'kkm' => 'required|integer|between:0,100',
+            'weight_activity' => 'required|integer|between:0,100',
+            'weight_lesson' => 'required|integer|between:0,100',
+            'weight_exam' => 'required|integer|between:0,100',
             'is_active_checkbox' => 'nullable',
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $total = (int) $this->weight_activity + (int) $this->weight_lesson + (int) $this->weight_exam;
+            if ($total !== 100) {
+                $validator->errors()->add('weight_exam', "Total bobot harus 100% (sekarang {$total}%).");
+            }
+        }];
     }
 }
