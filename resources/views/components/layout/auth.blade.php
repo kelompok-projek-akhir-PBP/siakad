@@ -24,7 +24,7 @@
 @endphp
 
 <x-layout.app :title="$title">
-    <div class="min-h-screen lg:grid lg:grid-cols-5">
+    <div class="min-h-dvh lg:grid lg:grid-cols-5">
 
         {{-- Panel kiri: hanya tampil di layar lebar --}}
         <aside class="relative hidden lg:flex lg:col-span-2 flex-col justify-between overflow-hidden bg-secondary p-10 text-white">
@@ -70,7 +70,7 @@
         </div>
         </aside>
 
-        <main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-secondary p-5 sm:p-10 lg:col-span-3 lg:min-h-0 lg:bg-canvas">
+        <main class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-secondary p-5 sm:p-10 lg:col-span-3 lg:min-h-0 lg:bg-canvas">
             @if ($selectedBg)
                 <img src="{{ $selectedBg['image'] }}" alt="" class="absolute inset-0 h-full w-full object-cover lg:hidden">
                 <div class="absolute inset-0 bg-secondary/75 lg:hidden"></div>
