@@ -1,58 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIAKAD SMK — Sistem Informasi Akademik Sekolah
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web Sistem Informasi Akademik Sekolah Menengah Kejuruan (**SIAKAD SMK**) berbasis **Laravel 13** yang mengintegrasikan pengelolaan data akademik, Learning Management System (LMS), Computer Based Test (CBT), serta administrasi pembayaran SPP.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur - Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Autentikasi, Hak Akses, dan Dashboard
+Mengatur siapa yang boleh masuk dan apa yang boleh dilakukan.
+- **Login**: masuk dengan email dan password atau akun Google. dengan fitur ingat saya serta lupa dan reset password. Akun dibuat oleh Admin; tidak ada pendaftaran mandiri.
+- **Role dan permission**: lima role (Superadmin, Admin, Staf, Guru, Siswa) dengan permission rinci per modul menggunakan Spatie Laravel Permission; role dan permission dapat diubah melalui halaman Role.
+- **Dashboard per role**: dashboard terpisah untuk Superadmin, Admin, Guru, dan Siswa, berisi ringkasan data, jadwal, ujian, dan akses cepat.
+- **Notifikasi, profil, dan kartu identitas**: ikon lonceng dengan penanda belum dibaca, halaman profil (ganti foto dan password), serta unduhan kartu identitas dalam PDF.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Master Data
+Data dasar yang menjadi acuan seluruh modul.
+- **Tahun ajaran dan semester**: hanya satu tahun ajaran dan satu semester aktif pada satu waktu.
+- **Mata pelajaran, jurusan, dan jam pelajaran**: mata pelajaran dengan KKM dan bobot nilai, jurusan dengan singkatan untuk penamaan kelas, serta slot jam pelajaran termasuk istirahat.
+- **Siswa dan guru**: pengelolaan biodata dengan foto profil, status, dan impor massal dari file menggunakan template.
 
-## Learning Laravel
+### 3. Manajemen Akademik
+Penataan kelas, pengajar, dan jadwal.
+- **Kelas**: dengan format nama [Tingkat] [Singkatan Jurusan] [Nomor], wali kelas, dan penempatan siswa.
+- **Penugasan mengajar**: menghubungkan kelas, mata pelajaran, guru pengampu, dan target JP per minggu.
+- **Jadwal pelajaran**: penyusunan jadwal mingguan dengan seret-dan-lepas, validasi bentrok kelas dan guru, penanda slot istirahat, serta progres pemenuhan target JP.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 4. Presensi
+Pencatatan kehadiran siswa berdasarkan sesi pelajaran.
+- **Sesi presensi**: guru membuka sesi dari jadwal dan mencatat status Hadir, Sakit, Izin, atau Alpa untuk tiap siswa.
+- **Rekap**: rekap kehadiran menjadi dasar rekap ketidakhadiran pada rapor dan evaluasi kenaikan kelas.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 5. Penilaian, Rapor, dan Kenaikan Kelas
+Alur nilai dari guru hingga keputusan akhir tahun.
+- **Penilaian**: komponen nilai berasal dari asesmen yang dapat diambil otomatis dari tugas LMS yang terbit dan ujian CBT UTS/UAS yang telah diumumkan. Guru mengatur kebijakan penilaian (KKM dan bobot keaktifan, pelajaran, ujian, serta bobot UTS dan UAS), dapat mengoreksi nilai atau membebaskan siswa dari suatu asesmen disertai alasan, lalu mengajukan nilai yang mengunci data.
+- **Rapor digital**: Wali Kelas menyiapkan dan menerbitkan rapor setelah seluruh nilai mata pelajaran diajukan. Rapor menyimpan salinan identitas, nilai, KKM, rekap presensi, dan catatan wali. Rapor dapat dibuka kembali dengan alasan dan tercatat sebagai revisi.
+- **Kenaikan kelas dan kelulusan**: sistem memberi rekomendasi berdasarkan jumlah mata pelajaran tidak tuntas dan persentase Alpa (batas dapat diatur), lalu keputusan final diterapkan pada semester genap dengan menempatkan siswa ke kelas tahun berikutnya atau mengubah status menjadi lulus.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 6. Learning Management System (LMS)
+Pembelajaran digital asinkron antara guru dan siswa.
+- **Ruang pembelajaran**: terbentuk otomatis untuk setiap kombinasi kelas dan mata pelajaran dari data penugasan.
+- **Materi**: berupa catatan teks, file lampiran, dan tautan; dapat disimpan sebagai draf atau langsung diterbitkan.
+- **Tugas pilihan ganda**: dengan tenggat, pengacakan soal dan pilihan per siswa, penilaian otomatis, serta daftar pengumpulan untuk guru.
 
-## Agentic Development
+### 7. Computer Based Test (CBT)
+Ujian online yang dikelola Admin.
+- **Pengelolaan ujian**: pembuatan ujian, kategori (UTS, UAS, atau lainnya), bank soal pilihan ganda, kelas peserta, jadwal buka dan tutup, serta token ujian.
+- **Sesi ujian siswa**: timer mengikuti waktu server, soal dan pilihan diacak per siswa, jawaban disimpan berkala dalam bentuk paket (batch), dan sesi dapat dilanjutkan setelah terputus.
+- **Deteksi pelanggaran**: peringatan dicatat saat siswa keluar dari fullscreen atau berpindah halaman; pada kelipatan 5 peringatan siswa dikeluarkan dari sesi dan perlu memasukkan token untuk melanjutkan.
+- **Penilaian dan pengumuman**: penilaian otomatis, pengumuman hasil oleh Admin, serta halaman hasil dan statistik.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 8. Keuangan: SPP
+Penagihan dan pembayaran SPP secara online.
+- **Tarif dan tagihan**: Admin atau Staf menetapkan tarif SPP, menugaskannya ke siswa, lalu menerbitkan tagihan per periode secara massal; tagihan dapat dibatalkan dengan alasan.
+- **Pembayaran**: siswa membayar tagihan melalui checkout Xendit; status pembayaran diperbarui lewat webhook dan dapat direkonsiliasi manual bila hasilnya belum pasti.
+- **Laporan**: laporan tagihan dan transaksi SPP serta notifikasi tagihan baru kepada siswa.
 
-```bash
-composer require laravel/boost --dev
+### 9. Audit dan Integritas Data
+Menjaga data tetap konsisten dan dapat ditelusuri.
+- **Audit log**: perubahan penting pada nilai, rapor, kenaikan kelas, dan keuangan dicatat beserta pelaku, waktu, dan alasan.
+- **Konsistensi**: proses kritis (pengajuan nilai, penerbitan rapor, pembayaran) berjalan dalam transaksi database dengan penguncian baris, dan relasi data memakai foreign key yang membatasi penghapusan.
 
-php artisan boost:install
-```
+---
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Cara menjalankan Website
 
-## Contributing
+1. **Clone repository dan masuk ke direktori project:**
+   ```bash
+   git clone https://github.com/kelompok-projek-akhir-PBP/siakad
+   cd siakad
+   ```
+2. **Install dependencies:**
+   ```bash
+   composer install
+   npm install
+   ```
+3. **Setup environment:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+4. **Siapkan database:**
+   
+   Opsi A (SQLite, bawaan): buat file database kosong.
+   ```bash
+   touch database/database.sqlite
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   Opsi B (MySQL): buat database kosong, lalu ubah pengaturan berikut pada file .env.
+   ```bash
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=nama_database
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+5. ** Migrasi database dan isi data simulasi (termasuk akun demo):**
+   ```bash
+   php artisan migrate --seed
+   ```
+6. **Jalankan aplikasi (server Laravel, Vite, dan proses pendukung berjalan bersamaan):**
+   ```bash
+   composer run dev
+   ```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Screenshot Tampilan Website
+**Halaman Login**
